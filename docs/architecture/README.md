@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK has no source code or runtime dependencies. Standard Maven source directories will be introduced with the first approved implementation. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient` configuration and builder tests, with no runtime dependencies. JUnit Jupiter and AssertJ are test-only dependencies. No HTTP operations, Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -17,6 +17,6 @@ The SDK has no source code or runtime dependencies. Standard Maven source direct
 
 ## Pending decisions
 
-Public signatures, endpoint scope, transport design, serialization dependencies, error contracts, concurrency guarantees, and testing dependencies remain subject to maintainer approval. Track significant decisions in [ADRs](../adr/README.md).
+The minimum client builder contract and configuration tests are approved; see [ADR 0001](../adr/0001-client-configuration.md). The immutable configuration can be shared between threads, while the builder is not thread-safe. Further signatures, endpoints, transport, serialization, HTTP error contracts, and integration testing dependencies remain subject to maintainer approval.
 
 No Coolify version has been tested. There is no compatibility guarantee or publication configuration yet.

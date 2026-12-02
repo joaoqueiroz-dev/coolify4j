@@ -48,7 +48,7 @@ Alternatively, from a terminal with Java and Maven on PATH:
 mvn clean verify
 ```
 
-Expected result: both reactor projects succeed. The empty SDK produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-SNAPSHOT.jar`. Messages about no sources, no tests, or an empty JAR are expected. This build does not validate SDK behavior.
+Expected result: both reactor projects succeed, configuration tests run without failures, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-SNAPSHOT.jar`. No network access to a Coolify instance is needed. HTTP behavior is not tested yet.
 
 This is a library: there is no `main` method, application run configuration, or Spring Boot server to start. Start development by importing and building the Maven reactor.
 
