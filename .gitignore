@@ -1,0 +1,34 @@
+# Maven output
+**/target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Other local IDE configuration
+.classpath
+.project
+.settings/
+.vscode/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+settings.local.xml
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
