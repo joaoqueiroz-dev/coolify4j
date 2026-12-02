@@ -8,9 +8,9 @@ Coolify4j is an independent, community-maintained Java SDK for the Coolify REST 
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in its foundation stage. The parent POM aggregates only `coolify4j-sdk`. There is no SDK implementation, test suite, CI, or published artifact yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, a nested builder, and configuration tests. HTTP operations, CI, and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
 
-The maintainer authorized repository scaffolding and documentation. Earlier discovery recommendations remain proposals, not blanket approval to implement the SDK. Confirm intended feature scope before starting production functionality. Do not create future integration modules without approval.
+The maintainer authorized scaffolding, documentation, and the minimum client configuration with JUnit Jupiter and AssertJ tests. Earlier discovery recommendations remain proposals, not blanket approval to implement the SDK. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
 ## Communication and decisions
 
@@ -22,11 +22,18 @@ The maintainer authorized repository scaffolding and documentation. Earlier disc
 - Record significant decisions in `docs/adr/`; unapproved decisions have status `Proposed`.
 - Preserve user changes and avoid unrelated modifications.
 
+## Git workflow
+
+- `main` contains production code; `development` is the integration branch.
+- Before changing tracked files for a new task, create a `codex/` work branch from the latest `development`.
+- Commit and push task changes on the work branch and open its PR against `development` when authorized. Do not commit directly to `main` or `development`.
+- Promotion from `development` to `main` uses a separate maintainer-approved PR. Do not merge PRs without authorization.
+
 ## Technical rules
 
 - Target Java 17. Use Maven and centralize shared configuration in the parent POM.
 - Do not add Spring, Jakarta EE, Lombok, or application frameworks to the SDK.
-- Java HttpClient, Jackson, JUnit Jupiter, AssertJ, WireMock, and JaCoCo are candidates. Only the compiler plugin is configured; dependency selection remains subject to the approved task.
+- JUnit Jupiter and AssertJ are configured as test dependencies, with compiler and Surefire plugins. Java HttpClient, Jackson, WireMock, and JaCoCo remain candidates for later approved tasks.
 - Prefer strongly typed, immutable models and documented public contracts.
 - Centralize transport, URI encoding, authentication, serialization, and error handling when implemented.
 - Keep implementation details outside the supported public API. Use package-private visibility where practical.

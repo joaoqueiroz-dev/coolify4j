@@ -6,14 +6,14 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in its foundation stage. It contains a Maven parent and the `coolify4j-sdk` module, with no SDK implementation or automated tests yet.
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a builder, and configuration tests. HTTP operations are not implemented yet.
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
 - No artifacts have been published to Maven Central.
 - No Coolify versions have been validated through real integration tests.
 
-Public API design, dependencies, and endpoint coverage require maintainer approval before implementation. There is no working client usage example or installable release yet.
+Further public API design, dependencies, and endpoint coverage require maintainer approval. There is no installable release yet.
 
 ## Getting started
 
@@ -27,7 +27,27 @@ From a terminal with Java and Maven configured:
 mvn clean verify
 ```
 
-This checks the Maven foundation and produces an empty SDK JAR. It does not validate SDK behavior. There is no application entry point or server to start.
+This runs configuration tests and packages the SDK JAR. There is no application entry point or server to start.
+
+## Client configuration
+
+```java
+import dev.joaoqueiroz.coolify4j.CoolifyClient;
+import java.time.Duration;
+
+CoolifyClient client = CoolifyClient.builder()
+    .baseUrl("https://coolify.example.com")
+    .apiToken(System.getenv("COOLIFY_TOKEN"))
+    .connectTimeout(Duration.ofSeconds(5))
+    .requestTimeout(Duration.ofSeconds(30))
+    .build();
+```
+
+Construction validates configuration locally and makes no network requests. It does not verify token validity or permissions. Supply the complete token without a Bearer prefix. Tokens are preserved exactly and must contain only non-whitespace printable ASCII characters.
+
+The HTTPS instance URL may have no path, `/`, `/api/v1`, or `/api/v1/`; it is normalized to `/api/v1` without a trailing slash. Custom ports and IPv6 hosts are supported. HTTP, other paths (including reverse-proxy prefixes), credentials, query strings, and fragments are rejected. Invalid configuration throws `IllegalArgumentException` at `build()` without echoing its input.
+
+Connection and request timeouts default to 5 and 30 seconds and must be positive. The client is immutable and can be shared between threads; its mutable builder cannot. Reusing a builder does not change existing clients. Client and builder text representations redact configuration. No public token getter is provided; credentials remain in memory for the lifetime of their holders and are not securely erased.
 
 ## Repository layout
 
