@@ -20,7 +20,7 @@ See [IntelliJ IDEA setup](docs/development/intellij-idea.md). From the root Mave
 mvn clean verify
 ```
 
-There are no source files or automated tests yet. The build checks the repository foundation only. A Maven Wrapper and CI are not configured yet.
+The build runs configuration tests using JUnit Jupiter and AssertJ. These are test-only dependencies; the SDK has no runtime dependencies. HTTP integration tests, a Maven Wrapper, and CI are not configured yet.
 
 ## Engineering conventions
 
@@ -37,11 +37,26 @@ There are no source files or automated tests yet. The build checks the repositor
 
 ## Pull requests
 
-1. Create a focused branch, such as `docs/intellij-setup` or `feat/project-listing`.
+### Branch workflow
+
+- `main` holds production code.
+- `development` is the integration branch and receives pull requests from work branches.
+- Create each work branch from the latest `development`. Coding agents use the `codex/` prefix, for example `codex/feat-client-configuration`; other contributors may use `feat/`, `fix/`, or `docs/` prefixes.
+- Open work pull requests against `development`, not `main`. Keep changes out of both shared branches until reviewed and merged.
+- Promote validated changes from `development` to `main` through a separate maintainer-approved pull request. A merge does not authorize artifact publication or release creation.
+
+```shell
+git switch development
+git pull --ff-only origin development
+git switch -c feat/project-listing
+```
+
+1. Create a focused work branch from `development`.
 2. Implement the agreed change and update related documentation.
 3. Run relevant checks, including `mvn clean verify` when build or code changes apply.
 4. Describe the problem, resulting behavior, validation, and limitations in the PR.
 5. Add notable changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
+6. Push the work branch and open a pull request with `development` as the base branch.
 
 Record significant architectural decisions in `docs/adr/`. Unapproved decisions must have status `Proposed`. The maintainer reviews and approves changes before merge. Do not publish artifacts, create releases, or push tags without explicit authorization.
 

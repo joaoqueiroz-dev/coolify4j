@@ -13,4 +13,4 @@ Use sequential names such as `0001-http-client-selection.md` and include:
 
 Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded records to their replacements and retain history.
 
-No ADRs have been accepted yet. The Maven scaffold follows the requested repository organization; it does not approve the complete SDK design.
+- [0001: Minimum client configuration](0001-client-configuration.md) — Accepted for the builder contract and test dependencies; documented implementation policies remain revisable during review.
