@@ -6,6 +6,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Core server management with typed create/update builders, request enums, metadata, and operation acknowledgements.
+- Explicit conservative server deletion options and shared RFC-style query component encoding.
 - Complete project-scoped environment management with typed metadata, requests, and acknowledgements.
 - Endpoint-specific PATCH success statuses and shared local HTTPS test fixtures.
 - Project creation, partial update, and deletion with typed immutable requests and operation-specific acknowledgements.

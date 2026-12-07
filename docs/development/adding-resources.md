@@ -23,6 +23,7 @@ The supported API is organized by resource. HTTP and serialization details are s
 - `ApiUri`: encodes individual path segments while preserving the configured origin.
 - `JsonCodec`: strict known-field decoding with tolerance for additive fields.
 - `Environments` / `DefaultEnvironments`: a second resource sharing the same transport. All methods take a project identifier; name-based lookups permit encoded spaces. Environment PATCH supplies its expected 200 status explicitly instead of using the project-specific 201 default.
+- `Servers` / `DefaultServers`: core server operations reuse the same transport and typed request fields. Deletion passes explicit boolean query values to ApiUri.withQuery, which encodes keys and values separately while preserving the origin and encoded path. Temporary internal payload maps contain only fixed known keys; public models remain strongly typed.
 - Write methods: map typed request values to a small internal payload with exactly the allowed keys; preserve explicit nulls. Use postObject/patchObject/deleteObject and operation-specific acknowledgement records rather than inventing a complete resource response.
 
 These internal classes are public only where Java package boundaries require it; their package and Javadocs exclude them from the supported public API. There is no public transport SPI or generic endpoint registry.

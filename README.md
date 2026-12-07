@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and complete list/get/create/update/delete operations for projects and project-scoped environments. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -128,6 +128,48 @@ The environment model exposes `id`, `uuid`, `name`, and `description`; list resp
 Names are looked up before UUIDs by the server. Spaces and reserved characters in a nonblank name are encoded as one path segment; the SDK does not normalize them. Server naming rules may lowercase/trim names and replace slashes, so use the returned UUID for subsequent operations. For the literal name `environments`, use its UUID for lookup because that name collides with the list route. Control characters and dot segments are rejected locally.
 
 The server refuses deletion while resources exist (400); successful deletion also removes shared environment variables. No cleanup orchestration, retries, or real-instance validation is provided. As with project writes, a timeout or invalid response does not establish that the remote operation failed.
+
+## Manage servers
+
+Server endpoints are team-level: tokens limited to selected projects/resources may receive 403 even with read permission. The returned `Server` contains only id, uuid, name, description, ip, port, and user; nested settings, credentials, logs, and resource payloads are ignored.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.server.Server;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerOptions;
+import dev.joaoqueiroz.coolify4j.resource.server.ServerRole;
+
+List<Server> servers = client.servers().list();
+Server server = client.servers().get("server-identifier");
+
+// Registers an existing SSH server, not a new cloud-provider instance.
+CreateServerResponse createdServer = client.servers().create(CreateServerRequest.builder()
+    .ip("203.0.113.10")
+    .privateKeyUuid("existing-team-key-identifier")
+    .name("Development server")
+    .serverRole(ServerRole.BOTH)
+    .build());
+
+client.servers().update(createdServer.uuid(), UpdateServerRequest.builder()
+    .description("Updated description")
+    .wildcardDomain(null)
+    .build());
+
+// A real deletion, not a dry run. Optional destructive flags are all false.
+client.servers().delete(createdServer.uuid(), DeleteServerOptions.defaults());
+```
+
+Create requires an IP/hostname and the UUID of an existing team SSH key. Other create fields are optional; omitted defaults are decided by Coolify. Creation and update return only a UUID acknowledgement (201), not a complete Server or proof that validation finished. Name controls and invalid ports are rejected locally; server-specific hostname, name, user, role, key, timezone, and configuration rules remain authoritative. Use `serverRole` instead of deprecated `is_build_server`. `sshHostKey` is accepted during create only; without it, upstream uses trust on first use.
+
+The update builder tracks each field independently: unset keys are omitted, null is sent explicitly, and false/zero are not mistaken for absence. Null handling is field-specific on the server: domain/public-IP fields can be cleared, advanced settings may ignore null or reject it, and a null key UUID does not guarantee that the SSH key is removed. No blanket clearing semantics are promised. See the [server contract inventory](docs/api/supported-endpoints.md#server-contract-reference) for field coverage.
+
+`delete(uuid)` is equivalent to `delete(uuid, DeleteServerOptions.defaults())`. Every SDK deletion flag defaults to false and is sent explicitly: `force`, `delete_from_provider`, `remove_ssh_key`, and `remove_resources_from_server`. The last intentionally differs from upstream's true default. Explicit choices use `DeleteServerOptions.builder()`. Force may delete primary resources; provider deletion may destroy a cloud instance; key removal may modify authorized_keys; physical cleanup may stop/remove resources or additional application destinations. Even all-false deletion changes server records/links and can queue work; it is not non-destructive or a dry run.
+
+Reads require read, registration/update require write, and deletion requires delete; force/provider deletion and proxy changes can additionally require deploy. Local-host, nonempty, transferred, or provider-linked servers have server-side restrictions. `instantValidate` can queue validation, changing proxy type can queue remote proxy work, and accepted deletion can queue cleanup/provider jobs. A successful HTTP response does not prove these jobs completed. Inspect remote state after a timeout before considering another write.
+
+Cloud-provider provisioning endpoints, validation/reset-host-key endpoints, proxy maintenance, registries, migrations, and shared variables remain outside this core server delivery.
 
 ## Repository layout
 
