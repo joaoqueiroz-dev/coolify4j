@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK contains `CoolifyClient`, shared synchronous transport and JSON encoding/decoding, and project list/get/create/update/delete operations. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient`, shared synchronous transport and JSON encoding/decoding, and project/environment list/get/create/update/delete operations. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -24,5 +24,7 @@ The configuration and first HTTP delivery are approved in scope; see [ADR 0001](
 List and object GET methods share one request execution path. Each decodes the expected JSON root shape; project lookup reuses the existing metadata record and intentionally ignores nested environment data.
 
 Project writes share the same execution path, with explicit per-operation statuses and JSON encoding. Typed request contracts are separate from internal payload maps. The update builder tracks supplied fields independently from null values; distinct immutable acknowledgement records reflect each actual response. See [ADR 0003](../adr/0003-project-write-contracts.md).
+
+`CoolifyClient` constructs one ApiTransport shared by Projects and Environments, not one transport per resource. Environment operations reuse the existing JSON and HTTP policies; only PATCH's endpoint-specific success status needed an internal overload. Environment metadata deliberately omits nested resources and dates until their public contracts are approved. The name-based selector accepts encoded spaces, unlike opaque project identifiers. Local HTTPS tests share certificate generation through a test-only fixture without changing production TLS behavior.
 
 No Coolify version has been tested. There is no compatibility guarantee or publication configuration yet.

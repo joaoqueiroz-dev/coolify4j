@@ -86,7 +86,20 @@ public final class ApiTransport {
      * @return decoded response
      */
     public <T> T patchObject(Class<T> type, Object body, String... segments) {
-        return json.readObject(execute("PATCH", 201, json.write(body), segments), type);
+        return patchObject(type, body, 201, segments);
+    }
+
+    /**
+     * Sends JSON using PATCH with the endpoint's explicit expected status.
+     * @param type response model class
+     * @param body internal request payload
+     * @param expectedStatus endpoint success status
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T patchObject(Class<T> type, Object body, int expectedStatus, String... segments) {
+        return json.readObject(execute("PATCH", expectedStatus, json.write(body), segments), type);
     }
 
     /**

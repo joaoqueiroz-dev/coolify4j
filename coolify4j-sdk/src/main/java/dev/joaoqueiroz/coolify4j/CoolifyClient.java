@@ -8,6 +8,8 @@ import java.util.Locale;
 
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
 import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
+import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
+import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 
 /**
@@ -23,6 +25,7 @@ public final class CoolifyClient {
     private final Duration connectTimeout;
     private final Duration requestTimeout;
     private final Projects projects;
+    private final Environments environments;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -38,7 +41,17 @@ public final class CoolifyClient {
                 ? HttpClient.newBuilder().connectTimeout(connectTimeout)
                         .followRedirects(HttpClient.Redirect.NEVER).build()
                 : httpClient;
-        this.projects = new DefaultProjects(new ApiTransport(transport, baseUrl, apiToken, requestTimeout));
+        ApiTransport api = new ApiTransport(transport, baseUrl, apiToken, requestTimeout);
+        this.projects = new DefaultProjects(api);
+        this.environments = new DefaultEnvironments(api);
+    }
+
+    /**
+     * Returns environment operations scoped explicitly by project on each call.
+     * @return thread-safe environment operations sharing this client's transport
+     */
+    public Environments environments() {
+        return environments;
     }
 
     /**

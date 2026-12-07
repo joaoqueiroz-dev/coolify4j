@@ -1,14 +1,10 @@
 package dev.joaoqueiroz.coolify4j;
 
 import java.net.http.HttpClient;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.KeyStore;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Executors;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManagerFactory;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterAll;
@@ -45,33 +41,9 @@ class ProjectsHttpTest {
 
     @BeforeAll
     static void startServer() throws Exception {
-        Path keyStorePath = tlsDirectory.resolve("local-test.p12");
-        String keytool = Path.of(System.getProperty("java.home"), "bin",
-                System.getProperty("os.name").startsWith("Windows") ? "keytool.exe" : "keytool").toString();
-        Process generateCertificate = new ProcessBuilder(keytool, "-genkeypair", "-alias", "local-test",
-                "-keyalg", "RSA", "-keysize", "2048", "-validity", "2", "-dname", "CN=localhost",
-                "-ext", "SAN=dns:localhost", "-storetype", "PKCS12", "-storepass", "password",
-                "-keypass", "password", "-keystore", keyStorePath.toString())
-                .redirectErrorStream(true).start();
-        generateCertificate.getInputStream().readAllBytes();
-        if (generateCertificate.waitFor() != 0) {
-            throw new IllegalStateException("Could not generate the local test TLS certificate.");
-        }
-        server = new WireMockServer(wireMockConfig().dynamicHttpsPort().httpDisabled(true)
-                .keystorePath(keyStorePath.toString()).keystoreType("PKCS12")
-                .keystorePassword("password").keyManagerPassword("password"));
-        server.start();
-        // Trust only this locally generated certificate, in this client's context.
-        KeyStore trustStore = KeyStore.getInstance("PKCS12");
-        try (var input = Files.newInputStream(keyStorePath)) {
-            trustStore.load(input, "password".toCharArray());
-        }
-        TrustManagerFactory trust = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-        trust.init(trustStore);
-        SSLContext tls = SSLContext.getInstance("TLS");
-        tls.init(null, trust.getTrustManagers(), null);
-        httpClient = HttpClient.newBuilder().sslContext(tls)
-                .connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
+        LocalHttpsFixture fixture = LocalHttpsFixture.start(tlsDirectory);
+        server = fixture.server();
+        httpClient = fixture.httpClient();
     }
 
     @AfterAll
