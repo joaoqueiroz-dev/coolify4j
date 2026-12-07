@@ -22,6 +22,7 @@ The supported API is organized by resource. HTTP and serialization details are s
 - `ApiTransport`: authentication, request timeout, execution, status handling, and content type validation.
 - `ApiUri`: encodes individual path segments while preserving the configured origin.
 - `JsonCodec`: strict known-field decoding with tolerance for additive fields.
+- `Environments` / `DefaultEnvironments`: a second resource sharing the same transport. All methods take a project identifier; name-based lookups permit encoded spaces. Environment PATCH supplies its expected 200 status explicitly instead of using the project-specific 201 default.
 - Write methods: map typed request values to a small internal payload with exactly the allowed keys; preserve explicit nulls. Use postObject/patchObject/deleteObject and operation-specific acknowledgement records rather than inventing a complete resource response.
 
 These internal classes are public only where Java package boundaries require it; their package and Javadocs exclude them from the supported public API. There is no public transport SPI or generic endpoint registry.
@@ -34,6 +35,6 @@ For new response forms, queries, or writes, extend the shared implementation onl
 
 ## Safety and limitations
 
-The current transport supports GET list/object operations (200), project POST/PATCH object operations (201), and bodyless DELETE object operations (200). They share private request execution with an explicit expected status. JSON encoding and root decoding remain in JsonCodec. Request serialization failures and response decoding failures use a safe serialization exception; parser causes are discarded because they can contain secrets. Original transport causes are retained. Error response bodies and headers are not exposed.
+The current transport supports GET list/object operations (200), POST object operations (201), PATCH object operations with an explicit endpoint status (project 201, environment 200), and bodyless DELETE object operations (200). They share private request execution. JSON encoding and root decoding remain in JsonCodec. Request serialization failures and response decoding failures use a safe serialization exception; parser causes are discarded because they can contain secrets. Original transport causes are retained. Error response bodies and headers are not exposed.
 
 No SDK retry loop is present. The JDK may perform its own protocol-level recovery; the SDK does not promise exactly-once execution. Responses are currently buffered in memory and are not paginated or subject to an SDK size cap. Revisit streaming and bounds with a concrete endpoint requirement. The Java 17 HTTP client has no public close API; clients should be reused rather than created per request.

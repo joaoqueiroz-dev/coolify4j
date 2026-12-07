@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing, lookup, creation, update, and deletion. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and complete list/get/create/update/delete operations for projects and project-scoped environments. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -95,6 +95,39 @@ Create and update require `write`; delete requires `delete`. Creation returns on
 Create requires a nonblank name locally; a null creation description is omitted. Server-side length, character, normalization, and permission rules remain authoritative. The SDK does not duplicate all validation rules or trim supplied content.
 
 Deletion is refused with HTTP 400 while the project contains resources. Successful deletion also removes environments, project settings, and shared project variables. The SDK does not remove deployed resources first or retry a failed write. A timeout, communication failure, or malformed acknowledgement can occur after a remote change; inspect server state before deciding whether to repeat an operation. The SDK does not promise exactly-once execution.
+
+## Manage environments
+
+Environment operations always require the parent project identifier. Reads require `read`, create/update require `write`, and delete requires `delete`.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.environment.Environment;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentRequest;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentResponse;
+import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentRequest;
+
+List<Environment> environments = client.environments().list("project-identifier");
+Environment staging = client.environments().get("project-identifier", "staging");
+
+// Writes require an authorized instance and appropriate permissions.
+CreateEnvironmentResponse createdEnvironment = client.environments().create("project-identifier",
+    new CreateEnvironmentRequest("Staging Blue"));
+
+client.environments().update("project-identifier", createdEnvironment.uuid(),
+    UpdateEnvironmentRequest.builder().description("Integration environment").build());
+
+client.environments().update("project-identifier", createdEnvironment.uuid(),
+    UpdateEnvironmentRequest.builder().description(null).build());
+
+// Only delete an environment you intend to remove and which contains no resources.
+client.environments().delete("project-identifier", createdEnvironment.uuid());
+```
+
+The environment model exposes `id`, `uuid`, `name`, and `description`; list responses omit description. Additional fields, dates, and nested application/database/service payloads are ignored. Create accepts only name and returns uuid (201); update returns uuid/name/description (200); delete returns a message (200). Duplicate names can produce HTTP 409. Omitted update fields are preserved, and explicit null is sent unchanged.
+
+Names are looked up before UUIDs by the server. Spaces and reserved characters in a nonblank name are encoded as one path segment; the SDK does not normalize them. Server naming rules may lowercase/trim names and replace slashes, so use the returned UUID for subsequent operations. For the literal name `environments`, use its UUID for lookup because that name collides with the list route. Control characters and dot segments are rejected locally.
+
+The server refuses deletion while resources exist (400); successful deletion also removes shared environment variables. No cleanup orchestration, retries, or real-instance validation is provided. As with project writes, a timeout or invalid response does not establish that the remote operation failed.
 
 ## Repository layout
 
