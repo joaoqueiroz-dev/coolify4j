@@ -1,0 +1,83 @@
+package dev.joaoqueiroz.coolify4j.internal.http;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
+
+import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
+import dev.joaoqueiroz.coolify4j.internal.serialization.JsonCodec;
+
+/** Shared synchronous HTTP execution; not a supported public SDK contract. */
+public final class ApiTransport {
+    private final HttpClient client;
+    private final URI baseUrl;
+    private final String token;
+    private final Duration requestTimeout;
+    private final JsonCodec json = new JsonCodec();
+
+    /**
+     * Creates a transport using a shared HTTP client.
+     *
+     * @param client HTTP client with redirects disabled
+     * @param baseUrl normalized HTTPS API base
+     * @param token complete API token
+     * @param requestTimeout per-request timeout
+     */
+    public ApiTransport(HttpClient client, URI baseUrl, String token, Duration requestTimeout) {
+        if (client.followRedirects() != HttpClient.Redirect.NEVER) {
+            throw new IllegalArgumentException("HTTP redirects must be disabled.");
+        }
+        this.client = client;
+        this.baseUrl = baseUrl;
+        this.token = token;
+        this.requestTimeout = requestTimeout;
+    }
+
+    /**
+     * Executes a GET returning a typed JSON list. No SDK retries are performed.
+     *
+     * @param type model class
+     * @param segments separately encoded endpoint path segments
+     * @param <T> model type
+     * @return immutable results
+     */
+    public <T> List<T> getList(Class<T> type, String... segments) {
+        HttpRequest request = HttpRequest.newBuilder(ApiUri.append(baseUrl, segments))
+                .timeout(requestTimeout).header("Accept", "application/json")
+                .header("Authorization", "Bearer " + token).GET().build();
+        HttpResponse<byte[]> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        } catch (HttpTimeoutException exception) {
+            throw new CoolifyConnectionException("Coolify request timed out.", exception);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new CoolifyConnectionException("Coolify request was interrupted.", exception);
+        } catch (IOException exception) {
+            throw new CoolifyConnectionException("Could not communicate with Coolify.", exception);
+        }
+        if (response.statusCode() != 200) {
+            throw new CoolifyApiException(response.statusCode());
+        }
+        String mediaType = response.headers().firstValue("Content-Type").orElse("")
+                .split(";", 2)[0].strip().toLowerCase(Locale.ROOT);
+        if (!mediaType.equals("application/json") && !(mediaType.startsWith("application/")
+                && mediaType.endsWith("+json"))) {
+            throw new CoolifySerializationException();
+        }
+        return json.readList(response.body(), type);
+    }
+
+    @Override
+    public String toString() {
+        return "ApiTransport[configuration=redacted]";
+    }
+}

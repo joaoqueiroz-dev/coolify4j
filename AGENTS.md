@@ -8,9 +8,9 @@ Coolify4j is an independent, community-maintained Java SDK for the Coolify REST 
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, a nested builder, and configuration tests. HTTP operations, CI, and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP transport and JSON decoding, project listing, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
 
-The maintainer authorized scaffolding, documentation, and the minimum client configuration with JUnit Jupiter and AssertJ tests. Earlier discovery recommendations remain proposals, not blanket approval to implement the SDK. Confirm intended scope for further functionality. Do not create future integration modules without approval.
+The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, project listing, and local WireMock tests. Earlier discovery recommendations remain proposals, not blanket approval to implement all endpoints. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
 ## Communication and decisions
 
@@ -25,17 +25,25 @@ The maintainer authorized scaffolding, documentation, and the minimum client con
 ## Git workflow
 
 - `main` contains production code; `development` is the integration branch.
-- Before changing tracked files for a new task, create a `codex/` work branch from the latest `development`.
+- Before changing tracked files for a new task, create a work branch from the latest `development` with a prefix matching the work: `feat/`, `bugfix/`, `docs/`, `refactor/`, or `chore/`. The maintainer's convention replaces the earlier `codex/` prefix.
 - Commit and push task changes on the work branch and open its PR against `development` when authorized. Do not commit directly to `main` or `development`.
 - Promotion from `development` to `main` uses a separate maintainer-approved PR. Do not merge PRs without authorization.
+
+## Issue and board workflow
+
+- Before implementing work, create or reuse its issue in `joaoqueiroz-dev/coolify4j` and add it to the [coolify4j Project](https://github.com/orgs/joaoqueiroz-dev/projects/11).
+- Move the issue through the actual board statuses: `Backlog` for unscheduled proposals, `Ready` for approved work, `In progress` while implementing, `In review` when a reviewable PR is open, and `Done` after the delivery is merged and accepted.
+- Reference the issue in the work branch's PR. Keep an issue open while review is pending; integration PRs target `development`, not the default `main` branch, so do not assume closing keywords will close it automatically.
+- Report a blocked board update rather than claiming it succeeded. Do not change unrelated issues or project settings.
 
 ## Technical rules
 
 - Target Java 17. Use Maven and centralize shared configuration in the parent POM.
 - Do not add Spring, Jakarta EE, Lombok, or application frameworks to the SDK.
-- JUnit Jupiter and AssertJ are configured as test dependencies, with compiler and Surefire plugins. Java HttpClient, Jackson, WireMock, and JaCoCo remain candidates for later approved tasks.
+- Java HttpClient handles transport and Jackson 3 handles JSON internally. JUnit Jupiter, AssertJ, and WireMock are test dependencies, with compiler and Surefire plugins. JaCoCo remains a candidate for later approved tasks.
 - Prefer strongly typed, immutable models and documented public contracts.
 - Centralize transport, URI encoding, authentication, serialization, and error handling when implemented.
+- Add resources through public resource contracts/models and small internal implementations sharing `ApiTransport`; do not duplicate HTTP or JSON logic or expose Jackson types. See `docs/development/adding-resources.md`.
 - Keep implementation details outside the supported public API. Use package-private visibility where practical.
 - Design and verify thread safety rather than assuming it.
 - Do not hide errors behind null, empty results, or success. Preserve causes safely when translating failures.

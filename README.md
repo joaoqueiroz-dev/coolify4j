@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a builder, and configuration tests. HTTP operations are not implemented yet.
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -27,7 +27,7 @@ From a terminal with Java and Maven configured:
 mvn clean verify
 ```
 
-This runs configuration tests and packages the SDK JAR. There is no application entry point or server to start.
+This runs configuration and local HTTPS tests and packages the SDK JAR. Tests generate a temporary localhost certificate using the JDK's `keytool`; no Coolify instance is contacted. There is no application entry point or server to start.
 
 ## Client configuration
 
@@ -48,6 +48,19 @@ Construction validates configuration locally and makes no network requests. It d
 The HTTPS instance URL may have no path, `/`, `/api/v1`, or `/api/v1/`; it is normalized to `/api/v1` without a trailing slash. Custom ports and IPv6 hosts are supported. HTTP, other paths (including reverse-proxy prefixes), credentials, query strings, and fragments are rejected. Invalid configuration throws `IllegalArgumentException` at `build()` without echoing its input.
 
 Connection and request timeouts default to 5 and 30 seconds and must be positive. The client is immutable and can be shared between threads; its mutable builder cannot. Reusing a builder does not change existing clients. Client and builder text representations redact configuration. No public token getter is provided; credentials remain in memory for the lifetime of their holders and are not securely erased.
+
+## List projects
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.project.Project;
+import java.util.List;
+
+List<Project> projects = client.projects().list();
+```
+
+This performs an authenticated `GET /api/v1/projects`, requiring read permission. The result is immutable; fields may be null if omitted or explicitly null, and unknown fields are ignored. Identifiers are opaque strings. New resources follow the [resource implementation guide](docs/development/adding-resources.md).
+
+HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw `CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types, and unexpected success-response shapes or content types throw `CoolifySerializationException`. Error bodies and parser causes are intentionally excluded from diagnostics. No SDK retries are performed; redirects are not followed and normal JDK TLS verification remains enabled.
 
 ## Repository layout
 
