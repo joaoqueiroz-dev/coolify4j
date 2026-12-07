@@ -18,6 +18,7 @@ The supported API is organized by resource. HTTP and serialization details are s
 - `Projects`: public synchronous resource contract.
 - `Project`: immutable record containing known response properties.
 - `DefaultProjects`: delegates `list()` to `transport.getList(Project.class, "projects")`.
+- `DefaultProjects.get(uuid)`: validates the identifier and delegates to `transport.getObject(Project.class, "projects", uuid)`.
 - `ApiTransport`: authentication, request timeout, execution, status handling, and content type validation.
 - `ApiUri`: encodes individual path segments while preserving the configured origin.
 - `JsonCodec`: strict known-field decoding with tolerance for additive fields.
@@ -32,6 +33,6 @@ For new response forms, queries, or writes, extend the shared implementation onl
 
 ## Safety and limitations
 
-The current transport accepts only GET list operations expecting status 200. It rejects redirects, unexpected statuses, wrong content types, and malformed JSON. Parser causes are discarded because they can contain secrets; original transport causes are retained. Error response bodies and headers are not exposed.
+The current transport supports GET list and object operations expecting status 200. Both use the same private request execution path and differ only in JSON root decoding. It rejects redirects, unexpected statuses, wrong content types, and malformed JSON. Parser causes are discarded because they can contain secrets; original transport causes are retained. Error response bodies and headers are not exposed.
 
 No SDK retry loop is present. The JDK may perform its own protocol-level recovery; the SDK does not promise exactly-once execution. Responses are currently buffered in memory and are not paginated or subject to an SDK size cap. Revisit streaming and bounds with a concrete endpoint requirement. The Java 17 HTTP client has no public close API; clients should be reused rather than created per request.
