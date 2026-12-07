@@ -30,6 +30,19 @@ public final class JsonCodec {
     }
 
     /**
+     * Encodes an internal payload without exposing values in parser diagnostics.
+     * @param value internal request payload
+     * @return UTF-8 JSON bytes
+     */
+    public byte[] write(Object value) {
+        try {
+            return mapper.writeValueAsBytes(value);
+        } catch (JacksonException | IllegalArgumentException exception) {
+            throw new CoolifySerializationException();
+        }
+    }
+
+    /**
      * Decodes one JSON object, rejecting null, scalar, and array roots.
      *
      * @param body response bytes

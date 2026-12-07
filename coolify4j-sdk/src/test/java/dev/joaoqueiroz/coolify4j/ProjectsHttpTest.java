@@ -19,11 +19,18 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.Arguments;
 
 import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
 import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
 import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
 import dev.joaoqueiroz.coolify4j.resource.project.Project;
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.DeleteProjectResponse;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
@@ -85,6 +92,174 @@ class ProjectsHttpTest {
 
     private CoolifyClient.Builder builder() {
         return CoolifyClient.builder().baseUrl(server.baseUrl()).apiToken(TOKEN);
+    }
+
+    @Test
+    void createsProjectAndReturnsOnlyItsIdentifier() {
+        server.stubFor(post("/api/v1/projects").willReturn(aResponse().withStatus(201)
+                .withHeader("Content-Type", "application/json").withBody("{\"uuid\":\"created\",\"future\":true}")));
+        assertThat(client().projects().create(new CreateProjectRequest("Projeto", "Descrição")))
+                .isEqualTo(new CreateProjectResponse("created"));
+        server.verify(1, postRequestedFor(urlEqualTo("/api/v1/projects"))
+                .withHeader("Authorization", equalTo("Bearer " + TOKEN))
+                .withHeader("Accept", equalTo("application/json"))
+                .withHeader("Content-Type", equalTo("application/json"))
+                .withRequestBody(equalToJson("{\"name\":\"Projeto\",\"description\":\"Descrição\"}")));
+    }
+
+    @Test
+    void omitsOptionalCreateDescriptionAndEscapesJsonValues() {
+        server.stubFor(post("/api/v1/projects").willReturn(aResponse().withStatus(201)
+                .withHeader("Content-Type", "application/json").withBody("{\"uuid\":\"created\"}")));
+        client().projects().create(new CreateProjectRequest("Quoted \"name\"", null));
+        server.verify(1, postRequestedFor(urlEqualTo("/api/v1/projects"))
+                .withRequestBody(equalToJson("{\"name\":\"Quoted \\\"name\\\"\"}")));
+    }
+
+    @Test
+    void updatesOnlySuppliedFieldsAndReturnsTheUpdateAcknowledgement() {
+        server.stubFor(patch("/api/v1/projects/project-abc").willReturn(aResponse().withStatus(201)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"uuid\":\"project-abc\",\"name\":\"Renamed\",\"description\":\"Existing\"}")));
+        var response = client().projects().update("project-abc",
+                UpdateProjectRequest.builder().name("Renamed").build());
+        assertThat(response).isEqualTo(new UpdateProjectResponse("project-abc", "Renamed", "Existing"));
+        server.verify(1, patchRequestedFor(urlEqualTo("/api/v1/projects/project-abc"))
+                .withHeader("Authorization", equalTo("Bearer " + TOKEN))
+                .withHeader("Content-Type", equalTo("application/json"))
+                .withRequestBody(equalToJson("{\"name\":\"Renamed\"}")));
+    }
+
+    @Test
+    void sendsExplicitNullDescriptionWithoutSendingName() {
+        server.stubFor(patch("/api/v1/projects/project-abc").willReturn(aResponse().withStatus(201)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"uuid\":\"project-abc\",\"name\":\"Existing\",\"description\":null}")));
+        assertThat(client().projects().update("project-abc",
+                UpdateProjectRequest.builder().description(null).build()).description()).isNull();
+        server.verify(1, patchRequestedFor(urlEqualTo("/api/v1/projects/project-abc"))
+                .withRequestBody(equalToJson("{\"description\":null}")));
+    }
+
+    @Test
+    void sendsBothUpdateFieldsIncludingExplicitNullName() {
+        server.stubFor(patch("/api/v1/projects/project-abc").willReturn(aResponse().withStatus(201)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"uuid\":\"project-abc\",\"name\":\"\",\"description\":\"Updated\"}")));
+        client().projects().update("project-abc",
+                UpdateProjectRequest.builder().name(null).description("Updated").build());
+        server.verify(1, patchRequestedFor(urlEqualTo("/api/v1/projects/project-abc"))
+                .withRequestBody(equalToJson("{\"name\":null,\"description\":\"Updated\"}")));
+    }
+
+    @Test
+    void deletesWithoutBodyAndReturnsServerAcknowledgement() {
+        server.stubFor(delete("/api/v1/projects/project-abc")
+                .willReturn(okJson("{\"message\":\"Project deleted.\"}")));
+        assertThat(client().projects().delete("project-abc"))
+                .isEqualTo(new DeleteProjectResponse("Project deleted."));
+        server.verify(1, deleteRequestedFor(urlEqualTo("/api/v1/projects/project-abc"))
+                .withHeader("Authorization", equalTo("Bearer " + TOKEN))
+                .withHeader("Content-Type", absent()));
+        assertThat(server.getAllServeEvents().get(0).getRequest().getBody()).isEmpty();
+    }
+
+    private static java.util.stream.Stream<Arguments> writeFailures() {
+        return java.util.stream.Stream.of("POST", "PATCH", "DELETE").flatMap(method ->
+                java.util.stream.IntStream.of(400, 401, 403, 404, 422, 429, 500)
+                        .mapToObj(status -> Arguments.of(method, status)));
+    }
+
+    private Object writeOperation(CoolifyClient client, String method, String uuid) {
+        return switch (method) {
+            case "POST" -> client.projects().create(new CreateProjectRequest("Example", null));
+            case "PATCH" -> client.projects().update(uuid,
+                    UpdateProjectRequest.builder().name("Updated").build());
+            case "DELETE" -> client.projects().delete(uuid);
+            default -> throw new IllegalArgumentException("Unknown test method.");
+        };
+    }
+
+    private String writePath(String method) {
+        return method.equals("POST") ? "/api/v1/projects" : "/api/v1/projects/project-abc";
+    }
+
+    @ParameterizedTest
+    @MethodSource("writeFailures")
+    void preservesWriteFailuresWithoutRetriesOrContentLeaks(String method, int status) {
+        server.stubFor(request(method, urlEqualTo(writePath(method))).willReturn(aResponse().withStatus(status)
+                .withBody("remote-secret " + TOKEN)));
+        assertThatThrownBy(() -> writeOperation(client(), method, "project-abc"))
+                .isInstanceOfSatisfying(CoolifyApiException.class, exception -> {
+                    assertThat(exception.statusCode()).isEqualTo(status);
+                    assertThat(exception.toString()).doesNotContain(TOKEN, "remote-secret");
+                });
+        assertThat(server.getAllServeEvents()).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    void rejectsMissingAcknowledgementFields(String method) {
+        server.stubFor(request(method, urlEqualTo(writePath(method))).willReturn(aResponse()
+                .withStatus(method.equals("DELETE") ? 200 : 201)
+                .withHeader("Content-Type", "application/json").withBody("{}")));
+        assertThatThrownBy(() -> writeOperation(client(), method, "project-abc"))
+                .isInstanceOf(CoolifySerializationException.class).hasNoCause();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    void rejectsUnexpectedWriteSuccessStatus(String method) {
+        int unexpected = method.equals("DELETE") ? 201 : 200;
+        server.stubFor(request(method, urlEqualTo(writePath(method)))
+                .willReturn(aResponse().withStatus(unexpected)));
+        assertThatThrownBy(() -> writeOperation(client(), method, "project-abc"))
+                .isInstanceOfSatisfying(CoolifyApiException.class,
+                        exception -> assertThat(exception.statusCode()).isEqualTo(unexpected));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    void doesNotFollowWriteRedirectsOrForwardCredentials(String method) {
+        server.stubFor(request(method, urlEqualTo(writePath(method))).willReturn(aResponse().withStatus(307)
+                .withHeader("Location", server.baseUrl() + "/capture")));
+        assertThatThrownBy(() -> writeOperation(client(), method, "project-abc"))
+                .isInstanceOf(CoolifyApiException.class);
+        server.verify(0, anyRequestedFor(urlEqualTo("/capture")));
+        assertThat(server.getAllServeEvents()).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    void writeTimeoutDoesNotTriggerSdkRetry(String method) {
+        // Warm up TLS so the timeout occurs while the server is handling a write.
+        server.stubFor(get("/api/v1/projects").willReturn(okJson("[]")));
+        CoolifyClient client = new CoolifyClient(builder().requestTimeout(Duration.ofMillis(500)), httpClient);
+        client.projects().list();
+        server.stubFor(request(method, urlEqualTo(writePath(method))).willReturn(aResponse()
+                .withStatus(method.equals("DELETE") ? 200 : 201).withFixedDelay(2000)));
+        assertThatThrownBy(() -> writeOperation(client, method, "project-abc"))
+                .isInstanceOf(CoolifyConnectionException.class)
+                .hasCauseInstanceOf(java.net.http.HttpTimeoutException.class);
+        assertThat(server.getAllServeEvents().stream().filter(event ->
+                event.getRequest().getMethod().getName().equals(method)).count()).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsNullWriteRequestsBeforeSending() {
+        assertThatIllegalArgumentException().isThrownBy(() -> client().projects().create(null));
+        assertThatIllegalArgumentException().isThrownBy(() -> client().projects().update("abc", null));
+        assertThat(server.getAllServeEvents()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", ".", "..", "a b", "a\n"})
+    void validatesUpdateAndDeleteIdentifiersBeforeSending(String identifier) {
+        assertThatIllegalArgumentException().isThrownBy(() -> client().projects().update(identifier,
+                UpdateProjectRequest.builder().description(null).build()));
+        assertThatIllegalArgumentException().isThrownBy(() -> client().projects().delete(identifier));
+        assertThat(server.getAllServeEvents()).isEmpty();
     }
 
     @Test
