@@ -50,7 +50,7 @@ public final class ApiTransport {
      * @return immutable results
      */
     public <T> List<T> getList(Class<T> type, String... segments) {
-        return json.readList(executeGet(segments), type);
+        return json.readList(execute("GET", 200, null, segments), type);
     }
 
     /**
@@ -62,13 +62,53 @@ public final class ApiTransport {
      * @return decoded object
      */
     public <T> T getObject(Class<T> type, String... segments) {
-        return json.readObject(executeGet(segments), type);
+        return json.readObject(execute("GET", 200, null, segments), type);
     }
 
-    private byte[] executeGet(String... segments) {
-        HttpRequest request = HttpRequest.newBuilder(ApiUri.append(baseUrl, segments))
+    /**
+     * Sends JSON using POST and decodes the expected 201 object response.
+     * @param type response model class
+     * @param body internal request payload
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T postObject(Class<T> type, Object body, String... segments) {
+        return json.readObject(execute("POST", 201, json.write(body), segments), type);
+    }
+
+    /**
+     * Sends JSON using PATCH and decodes the expected 201 object response.
+     * @param type response model class
+     * @param body internal request payload
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T patchObject(Class<T> type, Object body, String... segments) {
+        return json.readObject(execute("PATCH", 201, json.write(body), segments), type);
+    }
+
+    /**
+     * Sends a bodyless DELETE and decodes the expected 200 object response.
+     * @param type response model class
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T deleteObject(Class<T> type, String... segments) {
+        return json.readObject(execute("DELETE", 200, null, segments), type);
+    }
+
+    private byte[] execute(String method, int expectedStatus, byte[] body, String... segments) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(ApiUri.append(baseUrl, segments))
                 .timeout(requestTimeout).header("Accept", "application/json")
-                .header("Authorization", "Bearer " + token).GET().build();
+                .header("Authorization", "Bearer " + token);
+        if (body != null) {
+            builder.header("Content-Type", "application/json");
+        }
+        HttpRequest request = builder.method(method, body == null
+                ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(body)).build();
         HttpResponse<byte[]> response;
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
@@ -80,7 +120,7 @@ public final class ApiTransport {
         } catch (IOException exception) {
             throw new CoolifyConnectionException("Could not communicate with Coolify.", exception);
         }
-        if (response.statusCode() != 200) {
+        if (response.statusCode() != expectedStatus) {
             throw new CoolifyApiException(response.statusCode());
         }
         String mediaType = response.headers().firstValue("Content-Type").orElse("")

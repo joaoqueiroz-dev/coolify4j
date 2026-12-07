@@ -6,6 +6,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Project creation, partial update, and deletion with typed immutable requests and operation-specific acknowledgements.
+- JSON request encoding, per-operation expected status handling, and local HTTPS write-contract tests without SDK retries.
 - Project lookup by opaque UUID with local identifier validation and shared JSON object decoding.
 - Shared Java HttpClient transport, safe HTTP exceptions, Jackson decoding, and typed project listing.
 - Local HTTPS contract tests, an endpoint inventory, and a guide for adding resources.

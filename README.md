@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing and lookup. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing, lookup, creation, update, and deletion. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -64,6 +64,37 @@ This performs an authenticated `GET /api/v1/projects`, requiring read permission
 `get(uuid)` performs `GET /api/v1/projects/{uuid}` and returns the same project metadata model. Nested environments and other additional fields are ignored. The identifier must be nonblank, cannot contain whitespace or control characters, and cannot be `.` or `..`; it is encoded as one path segment without requiring RFC 4122 UUID syntax. Invalid identifiers fail locally with `IllegalArgumentException`. A missing project produces `CoolifyApiException` with status 404, not a null result.
 
 HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw `CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types, and unexpected success-response shapes or content types throw `CoolifySerializationException`. Error bodies and parser causes are intentionally excluded from diagnostics. No SDK retries are performed; redirects are not followed and normal JDK TLS verification remains enabled.
+
+## Manage projects
+
+The following examples execute writes when used against a configured instance. Use an authorized isolated instance and the required token permissions.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.DeleteProjectResponse;
+
+CreateProjectResponse created = client.projects()
+    .create(new CreateProjectRequest("Example project", "Development infrastructure"));
+
+UpdateProjectResponse updated = client.projects().update(created.uuid(),
+    UpdateProjectRequest.builder().name("Renamed project").build());
+
+// Omit name; explicitly clear description.
+client.projects().update(created.uuid(),
+    UpdateProjectRequest.builder().description(null).build());
+
+// Delete only a project you intend to remove, without deployed resources.
+DeleteProjectResponse deleted = client.projects().delete(created.uuid());
+```
+
+Create and update require `write`; delete requires `delete`. Creation returns only `uuid`, not a complete `Project`; the server also creates default settings and a production environment. Update returns `uuid`, `name`, and `description` with HTTP 201. Fields not set on its builder are omitted; explicitly setting a field to null sends JSON null. The inspected server allows nullable update fields, but name has additional normalization, so null name is not guaranteed to remain null remotely. An update must supply at least one field; its request is immutable and builder reuse does not change existing requests.
+
+Create requires a nonblank name locally; a null creation description is omitted. Server-side length, character, normalization, and permission rules remain authoritative. The SDK does not duplicate all validation rules or trim supplied content.
+
+Deletion is refused with HTTP 400 while the project contains resources. Successful deletion also removes environments, project settings, and shared project variables. The SDK does not remove deployed resources first or retry a failed write. A timeout, communication failure, or malformed acknowledgement can occur after a remote change; inspect server state before deciding whether to repeat an operation. The SDK does not promise exactly-once execution.
 
 ## Repository layout
 
