@@ -23,4 +23,14 @@ public final class DefaultProjects implements Projects {
     public List<Project> list() {
         return transport.getList(Project.class, "projects");
     }
+
+    @Override
+    public Project get(String uuid) {
+        if (uuid == null || uuid.isBlank() || uuid.equals(".") || uuid.equals("..")
+                || uuid.codePoints().anyMatch(character -> Character.isWhitespace(character)
+                        || Character.isSpaceChar(character) || Character.isISOControl(character))) {
+            throw new IllegalArgumentException("Project identifier must be nonblank and cannot contain whitespace, controls, or dot segments.");
+        }
+        return transport.getObject(Project.class, "projects", uuid);
+    }
 }

@@ -50,6 +50,22 @@ public final class ApiTransport {
      * @return immutable results
      */
     public <T> List<T> getList(Class<T> type, String... segments) {
+        return json.readList(executeGet(segments), type);
+    }
+
+    /**
+     * Executes a GET returning one typed JSON object. No SDK retries are performed.
+     *
+     * @param type model class
+     * @param segments separately encoded endpoint path segments
+     * @param <T> model type
+     * @return decoded object
+     */
+    public <T> T getObject(Class<T> type, String... segments) {
+        return json.readObject(executeGet(segments), type);
+    }
+
+    private byte[] executeGet(String... segments) {
         HttpRequest request = HttpRequest.newBuilder(ApiUri.append(baseUrl, segments))
                 .timeout(requestTimeout).header("Accept", "application/json")
                 .header("Authorization", "Bearer " + token).GET().build();
@@ -73,7 +89,7 @@ public final class ApiTransport {
                 && mediaType.endsWith("+json"))) {
             throw new CoolifySerializationException();
         }
-        return json.readList(response.body(), type);
+        return response.body();
     }
 
     @Override

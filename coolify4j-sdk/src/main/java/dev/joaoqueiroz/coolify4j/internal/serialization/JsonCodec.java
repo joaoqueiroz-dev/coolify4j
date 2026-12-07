@@ -30,6 +30,28 @@ public final class JsonCodec {
     }
 
     /**
+     * Decodes one JSON object, rejecting null, scalar, and array roots.
+     *
+     * @param body response bytes
+     * @param type SDK model class
+     * @param <T> model type
+     * @return decoded object
+     * @throws CoolifySerializationException if the response is malformed or incompatible
+     */
+    public <T> T readObject(byte[] body, Class<T> type) {
+        try {
+            var tree = mapper.readTree(body);
+            if (tree == null || !tree.isObject()) {
+                throw new CoolifySerializationException();
+            }
+            return mapper.convertValue(tree, type);
+        } catch (JacksonException | IllegalArgumentException exception) {
+            // Do not retain parser causes that can contain response values.
+            throw new CoolifySerializationException();
+        }
+    }
+
+    /**
      * Decodes a JSON array of objects without exposing parser input in diagnostics.
      *
      * @param body response bytes

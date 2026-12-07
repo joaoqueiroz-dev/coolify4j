@@ -8,9 +8,9 @@ Coolify4j is an independent, community-maintained Java SDK for the Coolify REST 
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP transport and JSON decoding, project listing, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP transport and JSON decoding, project listing and lookup, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
 
-The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, project listing, and local WireMock tests. Earlier discovery recommendations remain proposals, not blanket approval to implement all endpoints. Confirm intended scope for further functionality. Do not create future integration modules without approval.
+The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, project listing and lookup by UUID, and local WireMock tests. Earlier discovery recommendations remain proposals, not blanket approval to implement all endpoints. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
 ## Communication and decisions
 

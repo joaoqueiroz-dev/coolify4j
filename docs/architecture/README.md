@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK contains `CoolifyClient`, shared synchronous transport and JSON decoding, and project listing. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient`, shared synchronous transport and JSON decoding, and project listing and lookup. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -20,5 +20,7 @@ The SDK contains `CoolifyClient`, shared synchronous transport and JSON decoding
 The configuration and first HTTP delivery are approved in scope; see [ADR 0001](../adr/0001-client-configuration.md) and [ADR 0002](../adr/0002-shared-http-resource-design.md). The configuration, resource implementations, transport, and codec support concurrent use; the builder is not thread-safe. Further endpoints and changes to public contracts remain subject to maintainer approval.
 
 `CoolifyClient` constructs one JDK HTTP client and one `ApiTransport`. It exposes public resource interfaces, starting with `Projects`, backed by small internal implementations. Those implementations supply the path and model type to the transport. `ApiUri` encodes separate path segments and `JsonCodec` owns Jackson configuration. New methods should extend these components only for concrete requirements, not introduce a generic endpoint registry or plugin system. See [Adding resources](../development/adding-resources.md).
+
+List and object GET methods share one request execution path. Each decodes the expected JSON root shape; project lookup reuses the existing metadata record and intentionally ignores nested environment data.
 
 No Coolify version has been tested. There is no compatibility guarantee or publication configuration yet.

@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, a shared HTTP transport, and project listing and lookup. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -56,9 +56,12 @@ import dev.joaoqueiroz.coolify4j.resource.project.Project;
 import java.util.List;
 
 List<Project> projects = client.projects().list();
+Project project = client.projects().get("project-identifier");
 ```
 
 This performs an authenticated `GET /api/v1/projects`, requiring read permission. The result is immutable; fields may be null if omitted or explicitly null, and unknown fields are ignored. Identifiers are opaque strings. New resources follow the [resource implementation guide](docs/development/adding-resources.md).
+
+`get(uuid)` performs `GET /api/v1/projects/{uuid}` and returns the same project metadata model. Nested environments and other additional fields are ignored. The identifier must be nonblank, cannot contain whitespace or control characters, and cannot be `.` or `..`; it is encoded as one path segment without requiring RFC 4122 UUID syntax. Invalid identifiers fail locally with `IllegalArgumentException`. A missing project produces `CoolifyApiException` with status 404, not a null result.
 
 HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw `CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types, and unexpected success-response shapes or content types throw `CoolifySerializationException`. Error bodies and parser causes are intentionally excluded from diagnostics. No SDK retries are performed; redirects are not followed and normal JDK TLS verification remains enabled.
 
