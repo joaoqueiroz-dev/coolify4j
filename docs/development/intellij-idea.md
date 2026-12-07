@@ -48,7 +48,7 @@ Alternatively, from a terminal with Java and Maven on PATH:
 mvn clean verify
 ```
 
-Expected result: both reactor projects succeed, configuration tests run without failures, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-SNAPSHOT.jar`. No network access to a Coolify instance is needed. HTTP behavior is not tested yet.
+Expected result: both reactor projects succeed, configuration and local HTTPS tests pass, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-SNAPSHOT.jar`. No Coolify instance is needed. Tests use the JDK's `keytool` to generate an ephemeral localhost certificate and trust it only in the test client.
 
 This is a library: there is no `main` method, application run configuration, or Spring Boot server to start. Start development by importing and building the Maven reactor.
 

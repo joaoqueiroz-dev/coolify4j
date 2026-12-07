@@ -2,14 +2,19 @@ package dev.joaoqueiroz.coolify4j;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Locale;
 
+import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
+import dev.joaoqueiroz.coolify4j.resource.project.Projects;
+
 /**
- * Immutable configuration for a Coolify API client.
+ * Synchronous Coolify API client with immutable configuration.
  *
  * <p>Construction performs local validation only: it does not contact Coolify or
- * verify credentials. HTTP operations are not implemented yet. Instances may be
+ * verify credentials. Resource operations execute requests on demand. Instances may be
  * shared between threads; builders are mutable and are not thread-safe.
  */
 public final class CoolifyClient {
@@ -17,12 +22,32 @@ public final class CoolifyClient {
     private final String apiToken;
     private final Duration connectTimeout;
     private final Duration requestTimeout;
+    private final Projects projects;
 
     private CoolifyClient(Builder builder) {
+        this(builder, null);
+    }
+
+    // Internal dependency-injection seam for trusted test TLS contexts.
+    CoolifyClient(Builder builder, HttpClient httpClient) {
         this.baseUrl = normalizeBaseUrl(builder.baseUrl);
         this.apiToken = validateToken(builder.apiToken);
         this.connectTimeout = positiveDuration(builder.connectTimeout, "connectTimeout");
         this.requestTimeout = positiveDuration(builder.requestTimeout, "requestTimeout");
+        HttpClient transport = httpClient == null
+                ? HttpClient.newBuilder().connectTimeout(connectTimeout)
+                        .followRedirects(HttpClient.Redirect.NEVER).build()
+                : httpClient;
+        this.projects = new DefaultProjects(new ApiTransport(transport, baseUrl, apiToken, requestTimeout));
+    }
+
+    /**
+     * Returns project operations sharing this client's transport and configuration.
+     *
+     * @return thread-safe project operations
+     */
+    public Projects projects() {
+        return projects;
     }
 
     /**

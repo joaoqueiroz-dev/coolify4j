@@ -14,3 +14,4 @@ Use sequential names such as `0001-http-client-selection.md` and include:
 Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded records to their replacements and retain history.
 
 - [0001: Minimum client configuration](0001-client-configuration.md) — Accepted for the builder contract and test dependencies; documented implementation policies remain revisable during review.
+- [0002: Shared HTTP execution and resource contracts](0002-shared-http-resource-design.md) — Proposed implementation design within the approved HTTP/project-listing scope.

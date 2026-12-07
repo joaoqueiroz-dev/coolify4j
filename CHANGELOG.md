@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Shared Java HttpClient transport, safe HTTP exceptions, Jackson decoding, and typed project listing.
+- Local HTTPS contract tests, an endpoint inventory, and a guide for adding resources.
+- Issue tracking through the coolify4j board and work-specific branch prefixes.
 - Documented the `main`, `development`, and work-branch pull request workflow.
 - Maven parent and SDK module targeting Java 17, with no runtime dependencies.
 - Immutable `CoolifyClient` configuration and nested builder with HTTPS URL normalization, token validation, positive timeouts, and redacted text representations.

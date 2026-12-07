@@ -20,7 +20,7 @@ See [IntelliJ IDEA setup](docs/development/intellij-idea.md). From the root Mave
 mvn clean verify
 ```
 
-The build runs configuration tests using JUnit Jupiter and AssertJ. These are test-only dependencies; the SDK has no runtime dependencies. HTTP integration tests, a Maven Wrapper, and CI are not configured yet.
+The build runs configuration and local HTTP tests using JUnit Jupiter, AssertJ, and WireMock. The SDK uses Jackson 3 at runtime. HTTPS tests generate an ephemeral localhost certificate using the JDK's `keytool`; no production credentials or Coolify instance are needed. A Maven Wrapper and CI are not configured yet.
 
 ## Engineering conventions
 
@@ -41,7 +41,7 @@ The build runs configuration tests using JUnit Jupiter and AssertJ. These are te
 
 - `main` holds production code.
 - `development` is the integration branch and receives pull requests from work branches.
-- Create each work branch from the latest `development`. Coding agents use the `codex/` prefix, for example `codex/feat-client-configuration`; other contributors may use `feat/`, `fix/`, or `docs/` prefixes.
+- Create each work branch from the latest `development`. Use a prefix matching the work: `feat/` for features, `bugfix/` for bug fixes, `docs/` for documentation, `refactor/` for refactoring, and `chore/` for maintenance. This applies to coding agents too.
 - Open work pull requests against `development`, not `main`. Keep changes out of both shared branches until reviewed and merged.
 - Promote validated changes from `development` to `main` through a separate maintainer-approved pull request. A merge does not authorize artifact publication or release creation.
 
@@ -51,12 +51,18 @@ git pull --ff-only origin development
 git switch -c feat/project-listing
 ```
 
-1. Create a focused work branch from `development`.
+1. Create or reuse an issue, add it to the [coolify4j board](https://github.com/orgs/joaoqueiroz-dev/projects/11), then create a focused branch from `development`.
 2. Implement the agreed change and update related documentation.
 3. Run relevant checks, including `mvn clean verify` when build or code changes apply.
 4. Describe the problem, resulting behavior, validation, and limitations in the PR.
 5. Add notable changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
 6. Push the work branch and open a pull request with `development` as the base branch.
+
+### Issue status
+
+Use the existing board statuses: **Backlog** for unscheduled ideas, **Ready** for approved work, **In progress** while implementing, **In review** after opening the PR, and **Done** after merge and acceptance. Link the PR to its issue and leave the issue open during review. Because work PRs target `development`, issue closing keywords may not close an issue automatically; confirm its final state after merge.
+
+See [Adding resources](docs/development/adding-resources.md) for implementation conventions and [Supported endpoints](docs/api/supported-endpoints.md) for contract references.
 
 Record significant architectural decisions in `docs/adr/`. Unapproved decisions must have status `Proposed`. The maintainer reviews and approves changes before merge. Do not publish artifacts, create releases, or push tags without explicit authorization.
 
