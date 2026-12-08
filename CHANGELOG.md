@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Core application management across six creation origins, typed configuration, metadata, updates, deletion and start/stop/restart acknowledgements.
+- Explicit application cleanup choices, alternate creation outcomes, and local HTTPS behavioral tests.
+
 - Private-key list/get/create/update/delete with typed immutable contracts, redacted representations, and local HTTPS tests.
 
 - Deployment listing, lookup, paginated application history, triggering, and cancellation with immutable contracts.

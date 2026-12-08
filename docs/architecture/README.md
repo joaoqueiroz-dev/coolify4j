@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK contains `CoolifyClient`, shared synchronous transport/JSON/query handling, and core project/environment/server list/get/create/update/delete operations, deployment management, and private-key management. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient`, shared synchronous transport/JSON/query handling, and core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, and core application management. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -34,3 +34,5 @@ Servers share the same ApiTransport/JsonCodec as the other resources. Modern req
 Deployments share that transport, with paginated history and explicit HTTP 200 POST operations. Typed trigger results retain partial outcomes and separate unassociated tag messages. Internal snake_case naming maps idiomatic Java metadata without public Jackson annotations. See [ADR 0005](../adr/0005-deployment-contracts.md).
 
 PrivateKeys reuses shared transport with immutable sensitive metadata and partial updates. Explicit material accessors are available, while text representations redact content. See [ADR 0006](../adr/0006-private-key-management.md).
+
+Applications reuse shared transport and one immutable configuration contract across six creation origins and partial update. Presence flags preserve explicit values, while an internal mapper owns fixed wire keys. Alternate creation statuses retain message-only outcomes. See [ADR 0007](../adr/0007-application-management.md).
