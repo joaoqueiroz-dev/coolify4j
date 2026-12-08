@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK contains `CoolifyClient`, shared synchronous transport/JSON/query handling, and core project/environment/server list/get/create/update/delete operations and deployment management. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient`, shared synchronous transport/JSON/query handling, and core project/environment/server list/get/create/update/delete operations, deployment management, and private-key management. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -32,3 +32,5 @@ No Coolify version has been tested. There is no compatibility guarantee or publi
 Servers share the same ApiTransport/JsonCodec as the other resources. Modern request fields use typed immutable builders, while temporary heterogeneous JSON payload maps stay internal. Update models track supplied fields independently of value, and enum types restrict outgoing role/proxy values without exposing Jackson. Metadata deliberately omits nested sensitive settings. Query encoding is shared in ApiUri and deletion sends all flags explicitly with conservative SDK defaults. See [ADR 0004](../adr/0004-server-management-contracts.md).
 
 Deployments share that transport, with paginated history and explicit HTTP 200 POST operations. Typed trigger results retain partial outcomes and separate unassociated tag messages. Internal snake_case naming maps idiomatic Java metadata without public Jackson annotations. See [ADR 0005](../adr/0005-deployment-contracts.md).
+
+PrivateKeys reuses shared transport with immutable sensitive metadata and partial updates. Explicit material accessors are available, while text representations redact content. See [ADR 0006](../adr/0006-private-key-management.md).

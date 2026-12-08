@@ -19,3 +19,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [0004: Core server management contracts](0004-server-management-contracts.md) — Proposed field, acknowledgement, and deletion-option policies within the approved core server scope.
 
 - [ADR 0005: Deployment contracts and partial outcomes](0005-deployment-contracts.md) — Proposed.
+
+- [ADR 0006: Private-key management and sensitive material](0006-private-key-management.md) — Proposed.
