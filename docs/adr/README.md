@@ -16,3 +16,4 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [0001: Minimum client configuration](0001-client-configuration.md) — Accepted for the builder contract and test dependencies; documented implementation policies remain revisable during review.
 - [0002: Shared HTTP execution and resource contracts](0002-shared-http-resource-design.md) — Proposed implementation design within the approved HTTP/project-listing scope.
 - [0003: Project write contracts](0003-project-write-contracts.md) — Proposed detailed request and acknowledgement design within the approved create/update/delete scope.
+- [0004: Core server management contracts](0004-server-management-contracts.md) — Proposed field, acknowledgement, and deletion-option policies within the approved core server scope.

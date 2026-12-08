@@ -9,6 +9,7 @@ import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
 import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
@@ -113,8 +114,25 @@ public final class ApiTransport {
         return json.readObject(execute("DELETE", 200, null, segments), type);
     }
 
+    /**
+     * Sends a bodyless DELETE with encoded query options.
+     * @param type response model class
+     * @param query unencoded query names and values
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return acknowledgement object
+     */
+    public <T> T deleteObject(Class<T> type, Map<String, String> query, String... segments) {
+        return json.readObject(execute("DELETE", 200, null,
+                ApiUri.withQuery(ApiUri.append(baseUrl, segments), query)), type);
+    }
+
     private byte[] execute(String method, int expectedStatus, byte[] body, String... segments) {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(ApiUri.append(baseUrl, segments))
+        return execute(method, expectedStatus, body, ApiUri.append(baseUrl, segments));
+    }
+
+    private byte[] execute(String method, int expectedStatus, byte[] body, URI uri) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
                 .timeout(requestTimeout).header("Accept", "application/json")
                 .header("Authorization", "Bearer " + token);
         if (body != null) {

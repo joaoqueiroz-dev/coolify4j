@@ -4,7 +4,7 @@
 
 The root Maven project is both parent and aggregator. Its only child, `coolify4j-sdk`, uses JAR packaging and inherits the Java 17 compilation target and UTF-8 encoding.
 
-The SDK contains `CoolifyClient`, shared synchronous transport and JSON encoding/decoding, and project/environment list/get/create/update/delete operations. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
+The SDK contains `CoolifyClient`, shared synchronous transport/JSON/query handling, and core project/environment/server list/get/create/update/delete operations. Jackson 3 is the JSON runtime dependency; JUnit Jupiter, AssertJ, and WireMock are test-only dependencies. No Spring Boot starter, Maven plugin, BOM, or example module exists.
 
 ## Design constraints
 
@@ -28,3 +28,5 @@ Project writes share the same execution path, with explicit per-operation status
 `CoolifyClient` constructs one ApiTransport shared by Projects and Environments, not one transport per resource. Environment operations reuse the existing JSON and HTTP policies; only PATCH's endpoint-specific success status needed an internal overload. Environment metadata deliberately omits nested resources and dates until their public contracts are approved. The name-based selector accepts encoded spaces, unlike opaque project identifiers. Local HTTPS tests share certificate generation through a test-only fixture without changing production TLS behavior.
 
 No Coolify version has been tested. There is no compatibility guarantee or publication configuration yet.
+
+Servers share the same ApiTransport/JsonCodec as the other resources. Modern request fields use typed immutable builders, while temporary heterogeneous JSON payload maps stay internal. Update models track supplied fields independently of value, and enum types restrict outgoing role/proxy values without exposing Jackson. Metadata deliberately omits nested sensitive settings. Query encoding is shared in ApiUri and deletion sends all flags explicitly with conservative SDK defaults. See [ADR 0004](../adr/0004-server-management-contracts.md).

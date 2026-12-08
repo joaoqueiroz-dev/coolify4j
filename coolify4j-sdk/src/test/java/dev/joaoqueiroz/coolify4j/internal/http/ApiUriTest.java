@@ -15,6 +15,22 @@ class ApiUriTest {
     private final URI base = URI.create("https://coolify.example.com:8443/api/v1");
 
     @Test
+    void encodesQueryKeysAndValuesWithoutChangingTheOriginOrEncodedPath() {
+        URI path = ApiUri.append(base, "servers", "a/b");
+        URI result = ApiUri.withQuery(path, java.util.Map.of("key &", "a=b?# %é"));
+        assertThat(result).hasToString("https://coolify.example.com:8443/api/v1/servers/a%2Fb?key%20%26=a%3Db%3F%23%20%25%C3%A9");
+        assertThat(result.getHost()).isEqualTo(base.getHost());
+        assertThat(result.getRawFragment()).isNull();
+        assertThat(ApiUri.withQuery(path, java.util.Map.of())).isEqualTo(path);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"https://example.com/api/v1?old=true", "https://example.com/api/v1#fragment"})
+    void rejectsExistingQueryOrFragmentBeforeAddingParameters(String uri) {
+        assertThatIllegalArgumentException().isThrownBy(() -> ApiUri.withQuery(URI.create(uri), java.util.Map.of("a", "b")));
+    }
+
+    @Test
     void encodesEachSegmentWithoutAllowingHostOrPathInjection() {
         URI result = ApiUri.append(base, "projects", "a/b ?#é%");
 

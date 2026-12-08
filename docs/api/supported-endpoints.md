@@ -76,6 +76,46 @@ Read errors include 400/401/404/422; create and update additionally document 409
 
 Delete returns 400 if the environment contains resources. An empty environment's deletion also removes shared environment variables via its model hook. The SDK neither performs a preflight query nor orchestrates resource deletion. These are synchronous controller operations, with no SDK polling or retry loop and no asserted idempotency guarantees. Remote mutation may have occurred before a timeout or decoding failure.
 
+## Server contract reference
+
+Core server operations were inspected on 2026-12-07 at commit [41fe331f8cfd26540eb6aaa0d3128458974380c1](https://github.com/coollabsio/coolify/tree/41fe331f8cfd26540eb6aaa0d3128458974380c1). Primary references: [controller](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Http/Controllers/Api/ServersController.php), [OpenAPI](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/openapi.json), [routes](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/routes/api.php), and [IP/hostname validation](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Rules/ValidServerIp.php).
+
+| SDK operation | Method/path relative to /api/v1 | Permission | Success |
+|---|---|---|---|
+| `servers().list()` | GET /servers | read | 200 array |
+| `servers().get(uuid)` | GET /servers/{uuid} | read | 200 object |
+| `servers().create(request)` | POST /servers | write | 201 uuid |
+| `servers().update(uuid, request)` | PATCH /servers/{uuid} | write; deploy for proxy changes | 201 uuid |
+| `servers().delete(uuid, options)` | DELETE /servers/{uuid} | delete; deploy for force/provider deletion | 200 message |
+
+Official docs: [list](https://coolify.io/docs/api/endpoints/servers/list-servers), [get](https://coolify.io/docs/api/endpoints/servers/get-server-by-uuid), [create](https://coolify.io/docs/api/endpoints/servers/create-server), [update](https://coolify.io/docs/api/endpoints/servers/update-server-by-uuid), and [delete](https://coolify.io/docs/api/endpoints/servers/delete-server-by-uuid).
+
+All operations send Bearer authentication and Accept application/json; POST/PATCH send JSON, DELETE sends no body and four explicit query flags. Servers are team-level endpoints and reject tokens limited to selected project/resource scope. Role, permission, team membership, instance/API access, and IP restrictions remain server-side.
+
+### Response scope and discrepancies
+
+Read metadata exposes id (Long), uuid, name, description, ip, port (Integer), and user. Missing/null/redacted values remain null; nested settings/resources/logs/credentials and future fields are ignored. This deliberately avoids exposing sensitive settings as a generic map. The undocumented get query `resources` is not sent or supported.
+
+OpenAPI describes a full Server for PATCH success, but the inspected controller returns only uuid with 201. UpdateServerResponse follows the controller, avoiding a fabricated full server or extra GET. CreateServerResponse also contains uuid; DeleteServerResponse contains message. A nonblank acknowledgement is required. No release compatibility is inferred from source review or mocks.
+
+### Request coverage
+
+Create supports modern fields name, description, ip, port, user, private_key_uuid, server_role, instant_validate, proxy_type, and ssh_host_key. IP (IPv4, IPv6, or RFC-style hostname) and private key UUID are required by the controller despite the OpenAPI's incomplete required-property declarations. SDK checks those as nonblank, rejects port outside 1–65535 and server-name controls, and delegates detailed validation/normalization to the server. Omitted values leave server defaults intact: generated name, root user, SSH port 22, role both, instant validation false, and upstream proxy defaults. Without a supplied SSH host key the server uses trust on first use; SDK does not retrieve keys or SSH-connect itself.
+
+Update supports the modern shared fields except ssh_host_key, plus concurrent_builds, dynamic_timeout, deployment_queue_limit, server_disk_usage_notification_threshold, server_disk_usage_check_frequency, server_disk_usage_notification_interval_hours, connection_timeout, is_terminal_enabled, wildcard_domain, public_ipv4, public_ipv6, server_timezone, and backup_compression_cpu_percentage. is_terminal_enabled is verified in the controller although absent from OpenAPI. Deprecated is_build_server is intentionally replaced by explicit ServerRole. Roles are deployment/build/both; proxy types are traefik/caddy/none. Response role fields are not restricted by request enums because nested settings are outside the metadata contract.
+
+Partial-update presence is tracked independently of nullable values. All explicitly supplied keys are sent; the server may reject or ignore null for some keys. In this revision wildcard_domain and public IPs support clearing (public IP changes are ignored for localhost); advanced settings filter nulls, private_key_uuid changes only when filled, and server-role/proxy/instant-validation logic is conditional. Therefore explicit JSON null does not universally mean remote clearing. Empty updates are rejected locally. Builders do not replicate server regex, cron, role-transition, provider, subscription, timezone, or configuration validators.
+
+### Deletion and asynchronous effects
+
+SDK defaults: force=false, delete_from_provider=false, remove_ssh_key=false, remove_resources_from_server=false. The final flag intentionally overrides upstream's true default; all four flags are sent so caller choices are unambiguous. Options do not bypass server restrictions. Nonempty primary resources require force; the Coolify host cannot be deleted; provider deletion requires a supported linked provider and team provider credentials; SSH key removal requires no defined resources and can abort deletion if it fails. Transferred servers use an archive-only path and reject provider/key-removal choices.
+
+Force/provider deletion additionally checks deploy permission in the controller and route-level delete permission still applies. Some OpenAPI descriptions mention write instead of delete; the SDK does not infer authorization from those descriptions. Key removal is skipped when provider deletion is selected. Additional-destination applications are detached rather than deleting the entire application; physical removal behavior follows remove_resources_from_server.
+
+Create with instant_validate queues validation. Update may queue validation or proxy changes. Delete can remove records and dispatch cleanup/provider work; 200 acknowledges the request, not remote completion. Default options do not imply a dry run or guarantee zero remote effects. HTTP/decoding failure after any write can leave an uncertain result. No SDK retry loop, preflight cleanup, job polling, or idempotency guarantee is added.
+
+Documented failures include 400/401/404/422 and operation-specific 403; middleware/upstream services can also produce 429 and 5xx. All unexpected statuses are preserved. The approved scope is core registration/metadata/update/deletion, not all /servers subresources: cloud provisioning, validation/reset-host-key endpoints, resources/domains, proxy maintenance, registries, migration, monitoring, destinations, and shared variables remain separate work.
+
 ## Validation matrix
 
 | Validation | Result |
