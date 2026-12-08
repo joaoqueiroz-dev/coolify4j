@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment management. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -170,6 +170,32 @@ The update builder tracks each field independently: unset keys are omitted, null
 Reads require read, registration/update require write, and deletion requires delete; force/provider deletion and proxy changes can additionally require deploy. Local-host, nonempty, transferred, or provider-linked servers have server-side restrictions. `instantValidate` can queue validation, changing proxy type can queue remote proxy work, and accepted deletion can queue cleanup/provider jobs. A successful HTTP response does not prove these jobs completed. Inspect remote state after a timeout before considering another write.
 
 Cloud-provider provisioning endpoints, validation/reset-host-key endpoints, proxy maintenance, registries, migrations, and shared variables remain outside this core server delivery.
+
+## Manage deployments
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployment;
+import dev.joaoqueiroz.coolify4j.resource.deployment.DeploymentHistory;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentRequest;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentResponse;
+
+List<Deployment> active = client.deployments().list();
+Deployment execution = client.deployments().get("deployment-identifier");
+DeploymentHistory history = client.deployments()
+    .listForApplication("application-identifier", 0, 10);
+
+// Writes require an authorized instance and deploy permission.
+TriggerDeploymentResponse triggered = client.deployments().trigger("resource-identifier");
+TriggerDeploymentResponse tagged = client.deployments().trigger(
+    TriggerDeploymentRequest.builder().tag("staging").build());
+client.deployments().cancel("deployment-identifier");
+```
+
+Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; logs and configuration snapshots are ignored.
+
+Trigger accepts exactly one selection: a UUID list or a tag list. Options include force (false by default), cancel-previous policy (NONE by default), positive pull-request ID for UUID previews, and an optional Docker tag requiring a preview. Commas within individual selectors are rejected because the API uses comma-separated selectors. Preview changes can additionally require `write` permission. Server validation remains authoritative.
+
+HTTP 200 does not mean every selected resource was queued or finished. `triggered.deployments()` contains per-resource outcomes, some without deployment UUIDs; upstream can omit missing selections or return an existing execution. Tag responses normalize `details` into the same list while retaining unassociated messages separately in `messages()`. Inspect both; `hasDeploymentUuid()` indicates only that an identifier is present. Batches are not transactional, and even a 429 can follow earlier queued work. Cancellation acknowledges a request for a queued/in-progress execution; it does not guarantee all remote cleanup completed. No automatic retries, polling, or real-instance verification is provided.
 
 ## Repository layout
 

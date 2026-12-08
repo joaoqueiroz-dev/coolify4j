@@ -116,6 +116,30 @@ Create with instant_validate queues validation. Update may queue validation or p
 
 Documented failures include 400/401/404/422 and operation-specific 403; middleware/upstream services can also produce 429 and 5xx. All unexpected statuses are preserved. The approved scope is core registration/metadata/update/deletion, not all /servers subresources: cloud provisioning, validation/reset-host-key endpoints, resources/domains, proxy maintenance, registries, migration, monitoring, destinations, and shared variables remain separate work.
 
+## Deployment contract reference
+
+Inspected on 2026-12-07 at commit [41fe331f8cfd26540eb6aaa0d3128458974380c1](https://github.com/coollabsio/coolify/tree/41fe331f8cfd26540eb6aaa0d3128458974380c1): [DeployController](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Http/Controllers/Api/DeployController.php), [routes](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/routes/api.php), [Application](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Models/Application.php), and [OpenAPI](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/openapi.json).
+
+| SDK operation | Method/path relative to /api/v1 | Permission | Success |
+|---|---|---|---|
+| `deployments().list()` | GET /deployments | read | 200 array of active executions |
+| `deployments().get(uuid)` | GET /deployments/{uuid} | read | 200 metadata |
+| `deployments().listForApplication(uuid, skip, take)` | GET /deployments/applications/{uuid} | read | 200 count/deployments |
+| `deployments().trigger(request)` | POST /deploy | deploy; write for some preview changes | 200 outcomes/messages |
+| `deployments().cancel(uuid)` | POST /deployments/{uuid}/cancel | deploy | 200 message/deployment_uuid/status |
+
+Official docs: [active list](https://coolify.io/docs/api/endpoints/deployments/list-deployments), [lookup](https://coolify.io/docs/api/endpoints/deployments/get-deployment-by-uuid), [application history](https://coolify.io/docs/api/endpoints/deployments/list-deployments-by-app-uuid), [trigger](https://coolify.io/docs/api/endpoints/deployments/deploy-by-tag-or-uuid), and [cancel](https://coolify.io/docs/api/endpoints/deployments/cancel-deployment-by-uuid).
+
+Bearer authentication and Accept application/json apply throughout. Trigger uses a JSON body supported by the controller's input handling although OpenAPI omits requestBody. Cancel sends no body. GET /deploy is deliberately unused because mutation requires POST. Resource/team access restrictions remain server-side.
+
+The active list includes queued/in_progress only. History uses skip>=0 and take>=1 (defaults 0/10), with count representing the total before pagination and newest entries first. No undocumented upper bound is imposed. Metadata exposes id (Long), deployment_uuid, status, commit, server_id (Long), and application_id (String). Missing metadata remains null; unknown statuses are preserved. Logs, dates with unspecified formats, and configuration snapshots are ignored, including sensitive fields available under read:sensitive.
+
+Trigger requires exactly one comma-separated uuid or tag selection. The SDK accepts immutable selector lists and rejects embedded commas. It sends force=false and cancel_previous=none by default; supported cancellation policies are none/queued/building. Positive pull_request_id applies only to UUID previews; docker_tag requires that preview and applies upstream only to Docker-image applications. Preview creation/changes can additionally require write. No client-side Docker syntax or complete server-validation replica is provided.
+
+The actual UUID response has a deployments array with optional message/resource_uuid/deployment_uuid. A meaningful item need not contain an execution UUID; unknown selections may be omitted and deduplication may return an existing execution. Tag responses instead have message as an array and optional details with resource/execution UUIDs. The SDK normalizes details into deployments and retains global tag messages separately, without guessing their association. Missing required envelopes or malformed known fields produce safe serialization errors.
+
+Trigger HTTP 200 is not aggregate success or completion. Batches are not transactional; queue-full 429 can occur after earlier resources were queued. Cancellation accepts queued/in_progress executions, records cancellation and attempts cleanup/GitHub synchronization, but caught side-effect failures mean acknowledgement is not proof of complete remote termination. Terminal/conflicting statuses can produce 400. Errors include 400/401/403/404/422/429/5xx; all unexpected statuses remain HTTP errors. No automatic retry, polling, idempotency guarantee, or real deployment operation is included in validation.
+
 ## Validation matrix
 
 | Validation | Result |
