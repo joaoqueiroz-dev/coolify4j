@@ -4,6 +4,8 @@ import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 
 import java.net.URI;
+import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
+import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.time.Duration;
@@ -33,6 +35,7 @@ public final class CoolifyClient {
     private final Duration requestTimeout;
     private final PrivateKeys privateKeys;
     private final Projects projects;
+    private final Applications applications;
     private final Environments environments;
     private final Servers servers;
     private final Deployments deployments;
@@ -54,6 +57,7 @@ public final class CoolifyClient {
         ApiTransport api = new ApiTransport(transport, baseUrl, apiToken, requestTimeout);
         this.privateKeys = new DefaultPrivateKeys(api);
         this.projects = new DefaultProjects(api);
+        this.applications = new DefaultApplications(api);
         this.environments = new DefaultEnvironments(api);
         this.servers = new DefaultServers(api);
         this.deployments = new DefaultDeployments(api);
@@ -61,6 +65,9 @@ public final class CoolifyClient {
 
     /** @return thread-safe private-key operations sharing this client's transport */
     public PrivateKeys privateKeys() { return privateKeys; }
+
+    /** @return thread-safe core application operations sharing this client's transport */
+    public Applications applications() { return applications; }
 
     /** @return thread-safe deployment operations sharing this client's transport */
     public Deployments deployments() {

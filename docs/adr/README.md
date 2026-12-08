@@ -21,3 +21,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0005: Deployment contracts and partial outcomes](0005-deployment-contracts.md) — Proposed.
 
 - [ADR 0006: Private-key management and sensitive material](0006-private-key-management.md) — Proposed.
+
+- [ADR 0007: Core application management](0007-application-management.md) — Proposed.

@@ -55,6 +55,59 @@ public final class ApiTransport {
     }
 
     /**
+     * Reads a list with explicitly encoded query parameters.
+     * @param type model type
+     * @param query query values
+     * @param segments path segments
+     * @param <T> result type
+     * @return immutable results
+     */
+    public <T> List<T> getList(Class<T> type, Map<String, String> query, String... segments) {
+        return json.readList(execute("GET", 200, null,
+                ApiUri.withQuery(ApiUri.append(baseUrl, segments), query)), type);
+    }
+
+    /**
+     * Decoded internal response retaining the status for endpoint-specific envelopes.
+     * @param status HTTP status
+     * @param value decoded object
+     * @param <T> result type
+     */
+    public record ObjectResponse<T>(int status, T value) {
+        @Override public String toString() { return "ObjectResponse[content=redacted]"; }
+    }
+
+    /**
+     * Sends a JSON POST accepting the explicit normal and alternate success statuses.
+     * @param type model type
+     * @param body payload
+     * @param expectedStatus normal status
+     * @param alternateStatus documented alternate status
+     * @param segments path segments
+     * @param <T> result type
+     * @return decoded object with status
+     */
+    public <T> ObjectResponse<T> postResponse(Class<T> type, Object body, int expectedStatus,
+                                             int alternateStatus, String... segments) {
+        HttpResponse<byte[]> response = send("POST", expectedStatus, alternateStatus, json.write(body),
+                ApiUri.append(baseUrl, segments));
+        return new ObjectResponse<>(response.statusCode(), json.readObject(response.body(), type));
+    }
+
+    /**
+     * Sends a bodyless POST with encoded query options.
+     * @param type model type
+     * @param query query values
+     * @param segments path segments
+     * @param <T> result type
+     * @return decoded acknowledgement (200)
+     */
+    public <T> T postWithQuery(Class<T> type, Map<String, String> query, String... segments) {
+        return json.readObject(execute("POST", 200, null,
+                ApiUri.withQuery(ApiUri.append(baseUrl, segments), query)), type);
+    }
+
+    /**
      * Executes a GET returning one typed JSON object. No SDK retries are performed.
      *
      * @param type model class
@@ -159,6 +212,10 @@ public final class ApiTransport {
     }
 
     private byte[] execute(String method, int expectedStatus, byte[] body, URI uri) {
+        return send(method, expectedStatus, expectedStatus, body, uri).body();
+    }
+
+    private HttpResponse<byte[]> send(String method, int expectedStatus, int alternateStatus, byte[] body, URI uri) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
                 .timeout(requestTimeout).header("Accept", "application/json")
                 .header("Authorization", "Bearer " + token);
@@ -178,7 +235,7 @@ public final class ApiTransport {
         } catch (IOException exception) {
             throw new CoolifyConnectionException("Could not communicate with Coolify.", exception);
         }
-        if (response.statusCode() != expectedStatus) {
+        if (response.statusCode() != expectedStatus && response.statusCode() != alternateStatus) {
             throw new CoolifyApiException(response.statusCode());
         }
         String mediaType = response.headers().firstValue("Content-Type").orElse("")
@@ -187,7 +244,7 @@ public final class ApiTransport {
                 && mediaType.endsWith("+json"))) {
             throw new CoolifySerializationException();
         }
-        return response.body();
+        return response;
     }
 
     @Override

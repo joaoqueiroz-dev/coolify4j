@@ -164,6 +164,50 @@ Update presence is separate from value. Description null is sent explicitly; sup
 
 Changed material can trigger filesystem storage and SSH connection refresh; synchronization exceptions may be caught after persistence. A 201 is not proof of completed remote synchronization. Deletion refuses in-use keys (422), checking servers, applications, S3 storage and Git integrations. Otherwise it force-deletes the record and removes the stored key file; the SDK does not detach users or edit remote authorized_keys. Failures include 400/401/403/404/422/429/5xx, with all unexpected statuses preserved and bodies excluded from diagnostics. Timeout/decoding failure after a write leaves an uncertain outcome. No SDK retry, polling, or documented idempotency guarantee is assumed.
 
+## Application contract reference
+
+Inspected on 2026-12-08 at [41fe331f8cfd26540eb6aaa0d3128458974380c1](https://github.com/coollabsio/coolify/tree/41fe331f8cfd26540eb6aaa0d3128458974380c1): [ApplicationsController](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Http/Controllers/Api/ApplicationsController.php), [shared validation](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/bootstrap/helpers/api.php), [deployment queue helper](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/bootstrap/helpers/applications.php), [routes](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/routes/api.php), and [OpenAPI](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/openapi.json).
+
+| SDK operation | Method/path relative to /api/v1 | Permission | Success |
+|---|---|---|---|
+| `applications().list()` / `listByTag(tag)` | GET /applications; optional tag query | read | 200 array |
+| `applications().get(uuid)` | GET /applications/{uuid} | read | 200 metadata |
+| `create(PUBLIC_GIT)` | POST /applications/public | write | 201 uuid/domains; alternate 200 message |
+| `create(GITHUB_APP)` | POST /applications/private-github-app | write | same |
+| `create(GITEA_APP)` | POST /applications/private-gitea-app | write | same |
+| `create(DEPLOY_KEY)` | POST /applications/private-deploy-key | write | same |
+| `create(DOCKERFILE)` | POST /applications/dockerfile | write | same |
+| `create(DOCKER_IMAGE)` | POST /applications/dockerimage | write | same |
+| `applications().update(uuid, configuration)` | PATCH /applications/{uuid} | write | 200 uuid or alternate message |
+| `applications().delete(uuid, options)` | DELETE /applications/{uuid} | delete | 200 queued message |
+| `applications().start(uuid, options)` | POST /applications/{uuid}/start | deploy | 200 message/deployment_uuid |
+| `applications().restart(uuid)` | POST /applications/{uuid}/restart | deploy | 200 message/deployment_uuid |
+| `applications().stop(uuid, options)` | POST /applications/{uuid}/stop | deploy | 200 queued message |
+
+Official docs: [list](https://coolify.io/docs/api/endpoints/applications/list-applications), [get](https://coolify.io/docs/api/endpoints/applications/get-application-by-uuid), [public Git](https://coolify.io/docs/api/endpoints/applications/create-public-application), [GitHub App](https://coolify.io/docs/api/endpoints/applications/create-private-github-app-application), [Gitea App](https://coolify.io/docs/api/endpoints/applications/create-private-gitea-app-application), [deploy key](https://coolify.io/docs/api/endpoints/applications/create-private-deploy-key-application), [Dockerfile](https://coolify.io/docs/api/endpoints/applications/create-dockerfile-application), [image](https://coolify.io/docs/api/endpoints/applications/create-dockerimage-application), [update](https://coolify.io/docs/api/endpoints/applications/update-application-by-uuid), [delete](https://coolify.io/docs/api/endpoints/applications/delete-application-by-uuid), [start](https://coolify.io/docs/api/endpoints/applications/start-application-by-uuid), [stop](https://coolify.io/docs/api/endpoints/applications/stop-application-by-uuid), [restart](https://coolify.io/docs/api/endpoints/applications/restart-application-by-uuid).
+
+Bearer authentication and Accept application/json apply throughout. Creation/update send JSON; execution actions are bodyless POST with encoded query options. GET start/stop/restart routes explicitly reject mutation and are unused. Scope is team/resource restricted. Placement, use of team credentials/build servers, environment configuration and sensitive values have additional policy checks. Instant deployment on create/update requires deploy as well as write. Delete route middleware requires delete despite a stale OpenAPI permission description.
+
+Read metadata exposes id (Long, hidden by the inspected controller and therefore normally null), uuid/name/description/fqdn/status/build_pack/git_repository/git_branch (String), and environment_id (Long). Unknown statuses/build packs remain strings; missing/redacted values remain null. Nested settings/resources, logs, credential fields and configuration snapshots are ignored even with sensitive permission. List supports exact tag filtering but no documented pagination.
+
+### Creation and configuration
+
+All origins require project_uuid/server_uuid and at least one environment_name/environment_uuid. Upstream searches environment name first. destination_uuid is needed for multiple destinations. Git origins require repository/branch/build_pack, plus github_app_uuid, gitea_app_uuid, or private_key_uuid for their private mode. GitHub/Gitea sources and SSH keys must already exist with appropriate access. The public/custom-host origin alone accepts git_https_username/password. Dockerfile-only requires base64 Dockerfile; Docker image requires docker_registry_image_name. No client-side encoding, remote source creation, or server provisioning is inferred.
+
+ApplicationConfiguration covers source references; name/description; domains/noindex and typed Compose service-domain entries; build pack and static image; Git/registry references and credentials; build/start/install commands; ports/network aliases; directories and Dockerfile/Compose configuration; health-check fields (including controller-verified cmd type and integer port); resource limits; labels/container options; deployment hooks; webhook secrets; HTTP basic auth/hash costs; redirect/domain flags; preview template/restart count; and the controller's application-setting fields for Git, queue cancellation, cache/build secrets, environment display, image retention/scanning, proxy, GPU and container naming. Documented integer fields retain integer types; limits_cpus remains a string. Detailed ranges, regexes, command restrictions, normalization and cross-field/server rules remain authoritative upstream.
+
+Presence flags preserve omitted/null/false/zero/empty-list distinctions. Lists are immutable snapshots without null entries. Null does not universally clear a remote field: some settings convert it to false, ignore it or reject it. Sending both GitHub/Gitea source fields is rejected locally. The server supports only a restricted set of source transitions. Update rejects creation-only private_key_uuid, tags, autogenerate_domain and docker_compose_raw instead of silently ignoring them. Top-level domains are not appropriate for Compose build packs; use docker_compose_domains. Dockerfile and custom Nginx content must be base64 where required; raw Compose content follows its separate server contract.
+
+Creation sends instant_deploy=false when omitted. Normal success requires 201 plus nonblank UUID. With explicit instant deployment, the controller can return 200 with a message after creating a resource and skipping its deployment; the SDK retains this alternate outcome without a UUID. PATCH expects 200 (not 201) and may likewise return message-only after applying changes. No follow-up read or fabricated full resource is used. Other undocumented success statuses fail as HTTP errors. Standard failures include 400/401/403/404/409/422/429/5xx; shared transport preserves unexpected statuses without bodies.
+
+### Actions, cleanup and uncertainty
+
+Start sends force=false/instant_deploy=false by default. Restart queues restart_only. Queue-full produces 429; skipped start/restart can return an existing deployment UUID with a message. These acknowledgements neither guarantee new work nor completed deployment. Stop dispatches work and explicitly sends docker_cleanup=false by default (upstream true); callers can opt in.
+
+Delete soft-deletes the application and dispatches DeleteResourceJob. The SDK sends all five cleanup options explicitly: delete_configurations=false, delete_volumes=false, docker_cleanup=false, delete_connected_networks=false, delete_backups=false. The first four override upstream true defaults. Explicit options can remove data, networks, configurations and server/S3 backups. Even all-false deletion changes remote state and queues work; it is not a dry run. No preflight, detach orchestration or automatic retry is added.
+
+Create/update can queue DNS work, Compose file loading or deployment and can persist state before a later failure. Timeout/decoding failure never establishes that the write did not occur. No idempotency guarantee, automatic retries or job polling is asserted. Variables, volumes, previews, tags, additional destinations, cloning, move/migration, rollback and logs remain separate resource scopes. No running Coolify release was tested.
+
 ## Validation matrix
 
 | Validation | Result |
