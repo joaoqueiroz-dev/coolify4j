@@ -6,6 +6,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Private-key list/get/create/update/delete with typed immutable contracts, redacted representations, and local HTTPS tests.
+
 - Deployment listing, lookup, paginated application history, triggering, and cancellation with immutable contracts.
 - Separate handling of UUID/tag trigger envelopes and partial outcomes, plus local HTTPS contract tests.
 

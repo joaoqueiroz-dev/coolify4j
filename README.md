@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment management. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment and SSH private-key management. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -196,6 +196,30 @@ Reads require `read`. The active list contains queued/in-progress executions; ap
 Trigger accepts exactly one selection: a UUID list or a tag list. Options include force (false by default), cancel-previous policy (NONE by default), positive pull-request ID for UUID previews, and an optional Docker tag requiring a preview. Commas within individual selectors are rejected because the API uses comma-separated selectors. Preview changes can additionally require `write` permission. Server validation remains authoritative.
 
 HTTP 200 does not mean every selected resource was queued or finished. `triggered.deployments()` contains per-resource outcomes, some without deployment UUIDs; upstream can omit missing selections or return an existing execution. Tag responses normalize `details` into the same list while retaining unassociated messages separately in `messages()`. Inspect both; `hasDeploymentUuid()` indicates only that an identifier is present. Batches are not transactional, and even a 429 can follow earlier queued work. Cancellation acknowledges a request for a queued/in-progress execution; it does not guarantee all remote cleanup completed. No automatic retries, polling, or real-instance verification is provided.
+
+## Manage SSH private keys
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.privatekey.CreatePrivateKeyRequest;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.UpdatePrivateKeyRequest;
+
+var keys = client.privateKeys().list();
+var key = client.privateKeys().get("key-identifier");
+
+// Writes require an authorized instance and appropriate team permissions.
+var createdKey = client.privateKeys().create(new CreatePrivateKeyRequest(
+    System.getenv("COOLIFY_SSH_PRIVATE_KEY"), "Development key", null));
+client.privateKeys().update(createdKey.uuid(), UpdatePrivateKeyRequest.builder()
+    .description("Development infrastructure").build());
+// Delete only an unused key you intend to remove.
+client.privateKeys().delete(createdKey.uuid());
+```
+
+Reads require `read`; private material can be absent unless sensitive access is allowed. Treat returned key content as a secret: models, requests, builders, and acknowledgements redact their text representations, but explicit getters still return in-memory strings without secure erasure. Do not log those values. Public metadata includes fingerprint, key type/size, weakness and Git-related flags; unknown key types remain strings. Dates and team IDs are not exposed.
+
+Create requires nonblank private material, with optional name/description. Null optional values are omitted and leave defaults to Coolify. The SDK transmits material unchanged; the inspected creation endpoint accepts plain text or base64. That base64 conversion is not present in the update controller. Cryptographic validity, supported algorithms, duplicate fingerprints, and name rules remain server-side.
+
+Updates track supplied fields: omission preserves the remote field and explicit null description is sent. Supplied name and private material must be nonblank. Replacing material may update server-side key files and refresh SSH connections; a UUID acknowledgement (201) does not prove those side effects completed. Create/update require `write` plus an authorized team role; delete requires `delete` plus that role. Deletion returns 422 while the key is referenced by servers, applications, storage, or Git integrations. The SDK does not detach references or rotate authorized_keys automatically. A timeout or malformed response after a write leaves its outcome uncertain; no SDK retry is performed.
 
 ## Repository layout
 

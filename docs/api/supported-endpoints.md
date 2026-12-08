@@ -140,6 +140,30 @@ The actual UUID response has a deployments array with optional message/resource_
 
 Trigger HTTP 200 is not aggregate success or completion. Batches are not transactional; queue-full 429 can occur after earlier resources were queued. Cancellation accepts queued/in_progress executions, records cancellation and attempts cleanup/GitHub synchronization, but caught side-effect failures mean acknowledgement is not proof of complete remote termination. Terminal/conflicting statuses can produce 400. Errors include 400/401/403/404/422/429/5xx; all unexpected statuses remain HTTP errors. No automatic retry, polling, idempotency guarantee, or real deployment operation is included in validation.
 
+## Private-key contract reference
+
+Inspected on 2026-12-08 at [41fe331f8cfd26540eb6aaa0d3128458974380c1](https://github.com/coollabsio/coolify/tree/41fe331f8cfd26540eb6aaa0d3128458974380c1): [SecurityController](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Http/Controllers/Api/SecurityController.php), [PrivateKey model](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Models/PrivateKey.php), [policy](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/app/Policies/PrivateKeyPolicy.php), [routes](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/routes/api.php), and [OpenAPI](https://github.com/coollabsio/coolify/blob/41fe331f8cfd26540eb6aaa0d3128458974380c1/openapi.json).
+
+| SDK operation | Method/path relative to /api/v1 | Permission | Success |
+|---|---|---|---|
+| `privateKeys().list()` | GET /security/keys | read | 200 array |
+| `privateKeys().get(uuid)` | GET /security/keys/{uuid} | read | 200 object |
+| `privateKeys().create(request)` | POST /security/keys | write | 201 uuid |
+| `privateKeys().update(uuid, request)` | PATCH /security/keys/{uuid} | write | 201 uuid |
+| `privateKeys().delete(uuid)` | DELETE /security/keys/{uuid} | delete | 200 message |
+
+Official docs: [list](https://coolify.io/docs/api/endpoints/private-keys/list-private-keys), [get](https://coolify.io/docs/api/endpoints/private-keys/get-private-key-by-uuid), [create](https://coolify.io/docs/api/endpoints/private-keys/create-private-key), [update](https://coolify.io/docs/api/endpoints/private-keys/update-private-key), [delete](https://coolify.io/docs/api/endpoints/private-keys/delete-private-key-by-uuid).
+
+All operations use Bearer authentication and Accept application/json. POST/PATCH send JSON; DELETE is bodyless. Keys are team-scoped; limited tokens can be rejected by shared access middleware. Creation requires admin/owner policy; update/delete enforce team admin/owner policy, with special system-resource restrictions. Private material is hidden unless sensitive access is authorized. Permissions alone do not bypass role/team policy.
+
+List has no documented pagination. Read fields are id (Long), uuid, name, description, private_key, public_key, fingerprint, key_type (String), key_bits (Integer), is_weak and is_git_related (Boolean). Missing/redacted values remain null; future key types are preserved. Dates, team_id and additional fields are ignored. Explicit key accessors are sensitive; all object text representations are redacted. No secure memory erasure is promised.
+
+Create requires private_key and optionally name/description. Null optional inputs are omitted; upstream generates a name and defaults an unfilled description. The SDK rejects blank material or a supplied blank name, but does not parse, trim, decode, or generate keys. Creation checks duplicate fingerprints and attempts base64 decoding for non-PEM input. Update accepts only name/description/private_key and does not perform that controller-level base64 conversion. The model validates new/changed material, supported unencrypted formats, algorithms and minimum sizes; unchanged legacy material can still be renamed. Upstream rules remain authoritative.
+
+Update presence is separate from value. Description null is sent explicitly; supplied name/material must be nonblank. No-field requests fail locally. POST/PATCH acknowledgements require nonblank uuid, DELETE requires nonblank message. No follow-up GET or fabricated full model is used.
+
+Changed material can trigger filesystem storage and SSH connection refresh; synchronization exceptions may be caught after persistence. A 201 is not proof of completed remote synchronization. Deletion refuses in-use keys (422), checking servers, applications, S3 storage and Git integrations. Otherwise it force-deletes the record and removes the stored key file; the SDK does not detach users or edit remote authorized_keys. Failures include 400/401/403/404/422/429/5xx, with all unexpected statuses preserved and bodies excluded from diagnostics. Timeout/decoding failure after a write leaves an uncertain outcome. No SDK retry, polling, or documented idempotency guarantee is assumed.
+
 ## Validation matrix
 
 | Validation | Result |
