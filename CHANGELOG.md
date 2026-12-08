@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Deployment listing, lookup, paginated application history, triggering, and cancellation with immutable contracts.
+- Separate handling of UUID/tag trigger envelopes and partial outcomes, plus local HTTPS contract tests.
+
 - Core server management with typed create/update builders, request enums, metadata, and operation acknowledgements.
 - Explicit conservative server deletion options and shared RFC-style query component encoding.
 - Complete project-scoped environment management with typed metadata, requests, and acknowledgements.

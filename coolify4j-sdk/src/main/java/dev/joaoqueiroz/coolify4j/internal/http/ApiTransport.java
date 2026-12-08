@@ -67,6 +67,19 @@ public final class ApiTransport {
     }
 
     /**
+     * Executes GET with encoded query parameters and decodes one object.
+     * @param type response model class
+     * @param query unencoded query names and values
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T getObject(Class<T> type, Map<String, String> query, String... segments) {
+        return json.readObject(execute("GET", 200, null,
+                ApiUri.withQuery(ApiUri.append(baseUrl, segments), query)), type);
+    }
+
+    /**
      * Sends JSON using POST and decodes the expected 201 object response.
      * @param type response model class
      * @param body internal request payload
@@ -75,7 +88,21 @@ public final class ApiTransport {
      * @return decoded response
      */
     public <T> T postObject(Class<T> type, Object body, String... segments) {
-        return json.readObject(execute("POST", 201, json.write(body), segments), type);
+        return postObject(type, body, 201, segments);
+    }
+
+    /**
+     * Sends POST with the endpoint's expected status; a null body sends no content.
+     * @param type response model class
+     * @param body internal payload, or null for a bodyless POST
+     * @param expectedStatus documented success status
+     * @param segments endpoint path segments
+     * @param <T> response type
+     * @return decoded response
+     */
+    public <T> T postObject(Class<T> type, Object body, int expectedStatus, String... segments) {
+        return json.readObject(execute("POST", expectedStatus,
+                body == null ? null : json.write(body), segments), type);
     }
 
     /**

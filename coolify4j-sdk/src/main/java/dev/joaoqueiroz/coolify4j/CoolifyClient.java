@@ -13,6 +13,8 @@ import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
 import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 
 /**
  * Synchronous Coolify API client with immutable configuration.
@@ -29,6 +31,7 @@ public final class CoolifyClient {
     private final Projects projects;
     private final Environments environments;
     private final Servers servers;
+    private final Deployments deployments;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -48,6 +51,12 @@ public final class CoolifyClient {
         this.projects = new DefaultProjects(api);
         this.environments = new DefaultEnvironments(api);
         this.servers = new DefaultServers(api);
+        this.deployments = new DefaultDeployments(api);
+    }
+
+    /** @return thread-safe deployment operations sharing this client's transport */
+    public Deployments deployments() {
+        return deployments;
     }
 
     /** @return thread-safe server operations sharing this client's transport */
