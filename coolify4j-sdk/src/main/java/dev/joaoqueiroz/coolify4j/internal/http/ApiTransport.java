@@ -171,6 +171,20 @@ public final class ApiTransport {
     }
 
     /**
+     * Sends JSON using POST and decodes the endpoint's array acknowledgement.
+     *
+     * @param type           element model
+     * @param body           internal payload
+     * @param expectedStatus documented success status
+     * @param segments       path segments
+     * @param <T>            element type
+     * @return immutable decoded results
+     */
+    public <T> List<T> postList(Class<T> type, Object body, int expectedStatus, String... segments) {
+        return json.readList(execute("POST", expectedStatus, json.write(body), segments), type);
+    }
+
+    /**
      * Sends JSON using PATCH and decodes the expected 201 object response.
      *
      * @param type     response model class
