@@ -284,6 +284,10 @@ See [the previews endpoint inventory](application-previews.md) for implemented o
 
 See [the tags endpoint inventory](application-tags.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
 
+## Manage additional application destinations contract reference
+
+See [the destinations endpoint inventory](application-destinations.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
+
 ## Validation matrix
 
 | Validation | Result |

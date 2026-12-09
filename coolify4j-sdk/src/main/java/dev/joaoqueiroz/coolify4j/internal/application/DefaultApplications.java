@@ -18,6 +18,7 @@ import dev.joaoqueiroz.coolify4j.resource.application.StartApplicationOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.StopApplicationOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.StopApplicationResponse;
 import dev.joaoqueiroz.coolify4j.resource.application.UpdateApplicationResponse;
+import dev.joaoqueiroz.coolify4j.resource.application.destination.ApplicationDestinations;
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
 import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
@@ -28,6 +29,7 @@ import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
  */
 public final class DefaultApplications implements Applications {
     private final ApiTransport transport;
+    private final ApplicationDestinations destinations;
     private final ApplicationPreviews previews;
     private final ApplicationTags tags;
     private final ApplicationStorages storages;
@@ -40,10 +42,16 @@ public final class DefaultApplications implements Applications {
      */
     public DefaultApplications(ApiTransport transport) {
         this.transport = transport;
+        this.destinations = new DefaultApplicationDestinations(transport);
         this.previews = new DefaultApplicationPreviews(transport);
         this.tags = new DefaultApplicationTags(transport);
         this.storages = new DefaultApplicationStorages(transport);
         this.environmentVariables = new DefaultApplicationEnvironmentVariables(transport);
+    }
+
+    @Override
+    public ApplicationDestinations destinations() {
+        return destinations;
     }
 
     @Override

@@ -10,6 +10,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Additional application destination listing, attachment and detachment with typed immutable contracts and local HTTPS tests.
+
 - Application tag listing, assignment and association removal with typed immutable contracts and local HTTPS tests.
 
 - Application preview listing, lookup, creation/redeployment, domain replacement and deletion with typed immutable contracts and local HTTPS tests.
