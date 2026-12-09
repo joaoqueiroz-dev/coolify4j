@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables and storage/backups. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -257,7 +257,7 @@ client.applications().delete("application-identifier");
 
 Creation supports `PUBLIC_GIT`, `GITHUB_APP`, `GITEA_APP`, `DEPLOY_KEY`, `DOCKERFILE`, and `DOCKER_IMAGE`. Supply project/server UUIDs and an environment name or UUID. Git origins require repository, branch, and build pack; private origins additionally require their source/key UUID. Dockerfile-only creation requires base64-encoded Dockerfile content; image creation requires an image name. Existing source credentials and destination selection remain server-validated. See the [application contract inventory](docs/api/supported-endpoints.md#application-contract-reference).
 
-`ApplicationConfiguration` provides typed fields for source, build/runtime commands, domains, Compose routing, health checks, limits, authentication and application settings. Builders snapshot lists and distinguish omitted fields from explicit null, false, zero, and empty lists. Null clearing is field-specific upstream. Update rejects creation-only private-key selection, tags, automatic domain generation and raw Compose content; separate volume, preview and tag endpoints are outside this delivery. Sensitive values are accessible only through explicitly supplied request accessors; all model/request text representations redact content. Read metadata intentionally ignores credentials, nested settings, logs, and configuration bodies.
+`ApplicationConfiguration` provides typed fields for source, build/runtime commands, domains, Compose routing, health checks, limits, authentication and application settings. Builders snapshot lists and distinguish omitted fields from explicit null, false, zero, and empty lists. Null clearing is field-specific upstream. Update rejects creation-only private-key selection, tags, automatic domain generation and raw Compose content; separate preview and tag endpoints are outside this delivery. Sensitive values are accessible only through explicitly supplied request accessors; all model/request text representations redact content. Read metadata intentionally ignores credentials, nested settings, logs, and configuration bodies.
 
 Creation defaults `instant_deploy` to false. Normal creation returns UUID/domains (201), but an explicitly requested instant deployment can return only a message (200) after creation. Update returns UUID or a skipped-deployment message (200). A missing UUID on those alternate outcomes is preserved, not replaced with a fabricated identifier. Start/restart can return an existing deployment UUID when a request is skipped. Inspect the outcome; an acknowledgement never proves remote completion.
 
@@ -295,6 +295,38 @@ The list includes regular and preview variables. Update identifies a variable by
 Omitted value/comment differ from explicit null or empty text. Optional literal, multiline, shown-once, runtime and buildtime flags are omitted unless set; explicit false is preserved. When creating a variable, server defaults apply to omitted flags. On update/upsert of an existing variable, omitted values/flags are preserved. `shownOnce(true)` permanently locks value disclosure upstream; false cannot unlock it, although a replacement value can still be saved.
 
 Values and resolved values may be absent because of token permissions, resource policy, locks or shared-reference restrictions. The SDK retains null and never reconstructs a hidden secret. Explicit getters can contain secrets; all variable/request/response text representations redact content, and in-memory strings are not securely erased. Reads require `read` (plus authorized sensitive access to disclose values), writes require `write`, and deletion requires `delete`; environment-management policy also applies. Bulk upsert is one ordered request and is not transactional: earlier items can persist before a later error. No automatic retries, redeployment, or running-instance compatibility guarantee is provided. See the [variable contract inventory](docs/api/supported-endpoints.md#application-environment-variable-contract-reference).
+
+## Manage application storage and backups
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.storage.CreatePersistentStorageRequest;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.StorageBackupScheduleRequest;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.StorageReference;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.UpdatePersistentStorageRequest;
+
+var storages = client.applications().storages();
+var storageLists = storages.list("application-identifier");
+
+// Writes require an authorized instance and appropriate permissions.
+var volume = storages.createPersistent("application-identifier",
+    new CreatePersistentStorageRequest("data", "/data"));
+storages.updatePersistent("application-identifier",
+    UpdatePersistentStorageRequest.builder(StorageReference.byUuid("volume-identifier"))
+        .previewSuffixEnabled(false).build());
+
+storages.setBackupSchedule("application-identifier", "volume-identifier",
+    StorageBackupScheduleRequest.builder("0 2 * * *")
+        .enabled(true).stopDuringBackup(false).retentionAmountLocally(7).build());
+var queuedBackup = storages.runBackup("application-identifier", "volume-identifier");
+```
+
+Storage listing returns separate immutable `persistentStorages()` and `fileStorages()` lists. Typed creation/update methods prevent mixing volume fields with file fields. File creation explicitly selects `FileMountMode.MANAGED_FILE`, `DIRECTORY`, or `HOST_FILE`; directories and host files require `fsPath`, and only managed files accept supplied content. Paths/content are transmitted unchanged. The SDK never accesses the caller's filesystem or SSH-connects itself. Updates select by `StorageReference.byUuid(...)` or positive numeric `byId(...)` in the PATCH body, and support only supplied fields. File content omission differs from explicit null/empty content. Compose/Git-managed storages may be read-only except for preview suffix changes.
+
+Saving file content can initiate immediate or background remote writes. Reads may hide content or return binary/size placeholders. Treat paths/content and explicit accessors as sensitive; object text representations redact them. Creation/update acknowledgements are metadata, not proof of completed remote writes or mounted storage. File content and paths outside the resource directory can require additional deploy permission; detailed path, ownership and server-state rules remain upstream.
+
+`setBackupSchedule` creates or replaces a volume/directory schedule. It is a PUT replacement: omitted enabled/retention/S3 options can reset to server defaults rather than preserve existing settings; timeout and notification omission follow the server's specific policy. Options cover cron/human frequency, local/S3 retention, destinations, timeout, notifications and stopping containers. `saveS3(true)` requires usable existing team S3 destinations; disabling local backups requires S3. `stopDuringBackup(true)` additionally requires deploy and can stop containers. Running a backup requires an existing schedule plus write/deploy permissions; the returned UUID identifies the schedule, not a completed archive.
+
+`deleteBackupScheduleAndArchives(applicationUuid, storageUuid)` deliberately names the endpoint's destructive behavior: it removes the schedule **and local/S3 backup archives**. There is no preserve-archives option on that endpoint. Busy or recovering backups can cause 409. `delete(applicationUuid, storageUuid)` can remove managed files from the server and is blocked for read-only storage or storage with backup schedules. Outside host paths are protected upstream; the SDK does not automatically remove schedules to make deletion succeed. Persistent metadata deletion does not promise removal of the physical Docker volume. No retries, polling, restore, S3 provisioning or real-instance compatibility guarantees are provided. See the [storage contract inventory](docs/api/supported-endpoints.md#application-storage-and-backup-contract-reference).
 
 ## Repository layout
 

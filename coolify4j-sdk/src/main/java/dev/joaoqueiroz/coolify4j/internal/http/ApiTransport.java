@@ -198,6 +198,20 @@ public final class ApiTransport {
     }
 
     /**
+     * Sends a schedule replacement accepting its documented 200/201 statuses.
+     *
+     * @param type     response model
+     * @param body     internal JSON payload
+     * @param segments encoded path segments
+     * @param <T>      response type
+     * @return decoded acknowledgement
+     */
+    public <T> T putObject(Class<T> type, Object body, String... segments) {
+        HttpResponse<byte[]> response = send("PUT", 200, 201, json.write(body), ApiUri.append(baseUrl, segments));
+        return json.readObject(response.body(), type);
+    }
+
+    /**
      * Sends JSON using PATCH and decodes an array acknowledgement.
      *
      * @param type           element type

@@ -10,6 +10,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Application storage listing and typed persistent/file creation and updates, with explicit directory/host-file modes and UUID/ID selectors.
+- Volume/directory backup scheduling, queued backup requests and explicit schedule-and-archive deletion, with local HTTPS tests.
+
 - Application environment-variable listing, creation, key/preview update, bulk upsert and UUID deletion with typed sensitive contracts.
 - Presence-aware value/comment updates, build/runtime/preview flags and local HTTPS behavioral tests.
 

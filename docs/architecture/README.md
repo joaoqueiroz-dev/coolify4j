@@ -38,3 +38,5 @@ PrivateKeys reuses shared transport with immutable sensitive metadata and partia
 Applications reuse shared transport and one immutable configuration contract across six creation origins and partial update. Presence flags preserve explicit values, while an internal mapper owns fixed wire keys. Alternate creation statuses retain message-only outcomes. See [ADR 0007](../adr/0007-application-management.md).
 
 Application environment-variable operations hang from Applications and share the same transport. A typed item distinguishes omitted values from explicit null, update selects key/preview, and bulk uses one PATCH returning a list. See [ADR 0008](../adr/0008-application-environment-variables.md).
+
+Applications also expose typed storage operations, separating volume/file requests and metadata. Backup schedules use a concrete shared PUT decoder accepting 200/201; archive deletion is explicit in the public operation name. See [ADR 0009](../adr/0009-application-storage-and-backups.md).
