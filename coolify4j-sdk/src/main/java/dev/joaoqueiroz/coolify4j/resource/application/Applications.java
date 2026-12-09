@@ -4,7 +4,9 @@ import java.util.List;
 
 import dev.joaoqueiroz.coolify4j.resource.application.destination.ApplicationDestinations;
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
+import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
+import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
 
 /**
  * Synchronous thread-safe core application operations sharing the client's transport.
@@ -12,6 +14,16 @@ import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorage
  * No retries or completion polling are performed. Role/team/resource policy still applies.
  */
 public interface Applications {
+    /**
+     * @return application-scoped previews operations sharing this client's transport
+     */
+    ApplicationPreviews previews();
+
+    /**
+     * @return application-scoped tags operations sharing this client's transport
+     */
+    ApplicationTags tags();
+
     /**
      * @return application-scoped destinations operations sharing this client's transport
      */

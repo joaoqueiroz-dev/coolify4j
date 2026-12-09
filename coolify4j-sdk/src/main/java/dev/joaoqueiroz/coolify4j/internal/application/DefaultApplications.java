@@ -20,7 +20,9 @@ import dev.joaoqueiroz.coolify4j.resource.application.StopApplicationResponse;
 import dev.joaoqueiroz.coolify4j.resource.application.UpdateApplicationResponse;
 import dev.joaoqueiroz.coolify4j.resource.application.destination.ApplicationDestinations;
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
+import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
+import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
 
 /**
  * Internal application implementation; excluded from the supported public contract.
@@ -28,6 +30,8 @@ import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorage
 public final class DefaultApplications implements Applications {
     private final ApiTransport transport;
     private final ApplicationDestinations destinations;
+    private final ApplicationPreviews previews;
+    private final ApplicationTags tags;
     private final ApplicationStorages storages;
     private final ApplicationEnvironmentVariables environmentVariables;
 
@@ -39,6 +43,8 @@ public final class DefaultApplications implements Applications {
     public DefaultApplications(ApiTransport transport) {
         this.transport = transport;
         this.destinations = new DefaultApplicationDestinations(transport);
+        this.previews = new DefaultApplicationPreviews(transport);
+        this.tags = new DefaultApplicationTags(transport);
         this.storages = new DefaultApplicationStorages(transport);
         this.environmentVariables = new DefaultApplicationEnvironmentVariables(transport);
     }
@@ -46,6 +52,16 @@ public final class DefaultApplications implements Applications {
     @Override
     public ApplicationDestinations destinations() {
         return destinations;
+    }
+
+    @Override
+    public ApplicationPreviews previews() {
+        return previews;
+    }
+
+    @Override
+    public ApplicationTags tags() {
+        return tags;
     }
 
     @Override

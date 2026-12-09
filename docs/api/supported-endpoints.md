@@ -276,6 +276,14 @@ Run requires an existing schedule and dispatches VolumeBackupJob. Its uuid ident
 
 Errors include 400/401/403/404/409/422/429/5xx. All unexpected statuses are preserved, and sensitive response bodies/parser causes stay out of diagnostics. No retry, restore, archive browsing, S3 provisioning, database/service backup API, transaction guarantee or real-instance validation is included. Timeouts and invalid responses after writes leave the outcome uncertain.
 
+## Manage application previews contract reference
+
+See [the previews endpoint inventory](application-previews.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
+
+## Manage application tags contract reference
+
+See [the tags endpoint inventory](application-tags.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
+
 ## Manage additional application destinations contract reference
 
 See [the destinations endpoint inventory](application-destinations.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.

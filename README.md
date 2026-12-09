@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables and storage/backups. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -327,6 +327,14 @@ Saving file content can initiate immediate or background remote writes. Reads ma
 `setBackupSchedule` creates or replaces a volume/directory schedule. It is a PUT replacement: omitted enabled/retention/S3 options can reset to server defaults rather than preserve existing settings; timeout and notification omission follow the server's specific policy. Options cover cron/human frequency, local/S3 retention, destinations, timeout, notifications and stopping containers. `saveS3(true)` requires usable existing team S3 destinations; disabling local backups requires S3. `stopDuringBackup(true)` additionally requires deploy and can stop containers. Running a backup requires an existing schedule plus write/deploy permissions; the returned UUID identifies the schedule, not a completed archive.
 
 `deleteBackupScheduleAndArchives(applicationUuid, storageUuid)` deliberately names the endpoint's destructive behavior: it removes the schedule **and local/S3 backup archives**. There is no preserve-archives option on that endpoint. Busy or recovering backups can cause 409. `delete(applicationUuid, storageUuid)` can remove managed files from the server and is blocked for read-only storage or storage with backup schedules. Outside host paths are protected upstream; the SDK does not automatically remove schedules to make deletion succeed. Persistent metadata deletion does not promise removal of the physical Docker volume. No retries, polling, restore, S3 provisioning or real-instance compatibility guarantees are provided. See the [storage contract inventory](docs/api/supported-endpoints.md#application-storage-and-backup-contract-reference).
+
+## Manage application previews
+
+See the [manage application previews contracts and usage](docs/api/application-previews.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
+## Manage application tags
+
+See the [manage application tags contracts and usage](docs/api/application-tags.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
 
 ## Manage additional application destinations
 
