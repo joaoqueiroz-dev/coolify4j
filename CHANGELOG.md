@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Application environment-variable listing, creation, key/preview update, bulk upsert and UUID deletion with typed sensitive contracts.
+- Presence-aware value/comment updates, build/runtime/preview flags and local HTTPS behavioral tests.
+
 - Core application management across six creation origins, typed configuration, metadata, updates, deletion and start/stop/restart acknowledgements.
 - Explicit application cleanup choices, alternate creation outcomes, and local HTTPS behavioral tests.
 

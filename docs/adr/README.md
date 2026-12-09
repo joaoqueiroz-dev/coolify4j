@@ -23,3 +23,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0006: Private-key management and sensitive material](0006-private-key-management.md) — Proposed.
 
 - [ADR 0007: Core application management](0007-application-management.md) — Proposed.
+
+- [ADR 0008: Application environment-variable operations](0008-application-environment-variables.md) — Proposed.

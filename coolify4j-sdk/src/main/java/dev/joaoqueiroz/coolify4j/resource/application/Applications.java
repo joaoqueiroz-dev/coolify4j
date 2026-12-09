@@ -1,6 +1,7 @@
 package dev.joaoqueiroz.coolify4j.resource.application;
 
 import java.util.List;
+import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
 
 /**
  * Synchronous thread-safe core application operations sharing the client's transport.
@@ -8,6 +9,8 @@ import java.util.List;
  * No retries or completion polling are performed. Role/team/resource policy still applies.
  */
 public interface Applications {
+    /** @return application-scoped variable operations sharing this client's transport */
+    ApplicationEnvironmentVariables environmentVariables();
     /** @return immutable application metadata list; requires read */
     List<Application> list();
     /**

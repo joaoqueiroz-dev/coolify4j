@@ -36,3 +36,5 @@ Deployments share that transport, with paginated history and explicit HTTP 200 P
 PrivateKeys reuses shared transport with immutable sensitive metadata and partial updates. Explicit material accessors are available, while text representations redact content. See [ADR 0006](../adr/0006-private-key-management.md).
 
 Applications reuse shared transport and one immutable configuration contract across six creation origins and partial update. Presence flags preserve explicit values, while an internal mapper owns fixed wire keys. Alternate creation statuses retain message-only outcomes. See [ADR 0007](../adr/0007-application-management.md).
+
+Application environment-variable operations hang from Applications and share the same transport. A typed item distinguishes omitted values from explicit null, update selects key/preview, and bulk uses one PATCH returning a list. See [ADR 0008](../adr/0008-application-environment-variables.md).

@@ -3,6 +3,7 @@ package dev.joaoqueiroz.coolify4j.internal.application;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
 import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
 import dev.joaoqueiroz.coolify4j.resource.application.*;
@@ -10,11 +11,18 @@ import dev.joaoqueiroz.coolify4j.resource.application.*;
 /** Internal application implementation; excluded from the supported public contract. */
 public final class DefaultApplications implements Applications {
     private final ApiTransport transport;
+    private final ApplicationEnvironmentVariables environmentVariables;
     /**
      * Reuses the client transport.
      * @param transport shared transport
      */
-    public DefaultApplications(ApiTransport transport) { this.transport = transport; }
+    public DefaultApplications(ApiTransport transport) {
+        this.transport = transport;
+        this.environmentVariables = new DefaultApplicationEnvironmentVariables(transport);
+    }
+    @Override public ApplicationEnvironmentVariables environmentVariables() {
+        return environmentVariables;
+    }
     @Override public List<Application> list() {
         return transport.getList(Application.class, "applications");
     }

@@ -184,6 +184,19 @@ public final class ApiTransport {
     }
 
     /**
+     * Sends JSON using PATCH and decodes an array acknowledgement.
+     * @param type element type
+     * @param body internal payload
+     * @param expectedStatus documented endpoint status
+     * @param segments path segments
+     * @param <T> element type
+     * @return immutable decoded list
+     */
+    public <T> List<T> patchList(Class<T> type, Object body, int expectedStatus, String... segments) {
+        return json.readList(execute("PATCH", expectedStatus, json.write(body), segments), type);
+    }
+
+    /**
      * Sends a bodyless DELETE and decodes the expected 200 object response.
      * @param type response model class
      * @param segments endpoint path segments
