@@ -29,6 +29,19 @@ function Assert-Rejected([scriptblock] $Action, [string] $ExpectedMessage) {
     throw "Release validation accepted an invalid candidate: $ExpectedMessage"
 }
 
+function Set-FixturePomValue([string] $Path, [string] $XPath, [string] $Value) {
+    $fullPath = Join-Path $fixture $Path
+    [xml] $pom = Get-Content -LiteralPath $fullPath -Raw
+    $namespaces = [System.Xml.XmlNamespaceManager]::new($pom.NameTable)
+    $namespaces.AddNamespace('m', 'http://maven.apache.org/POM/4.0.0')
+    $node = $pom.SelectSingleNode($XPath, $namespaces)
+    if ($null -eq $node) {
+        throw "Required fixture metadata is missing: $Path $XPath"
+    }
+    $node.InnerText = $Value
+    $pom.Save($fullPath)
+}
+
 function Invoke-Validation(
     [string] $CandidateVersion = $version,
     [string] $CandidateRef = 'refs/heads/main',
@@ -50,14 +63,18 @@ try {
         New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
         Copy-Item -LiteralPath (Join-Path $repositoryRoot $relative) -Destination $destination
     }
+    # Model a release independently of the current development POM version and SCM tag.
+    $version = '9.8.7-test.1'
+    Set-FixturePomValue 'pom.xml' '/m:project/m:version' $version
+    Set-FixturePomValue 'pom.xml' '/m:project/m:scm/m:tag' "v$version"
+    Set-FixturePomValue 'coolify4j-sdk/pom.xml' '/m:project/m:parent/m:version' $version
+    Set-FixturePomValue 'build-tools/consumer-smoke/pom.xml' '/m:project/m:properties/m:coolify4j.version' $version
     $null = Invoke-FixtureGit @('init', '--initial-branch=main')
     $null = Invoke-FixtureGit @('config', 'user.name', 'Release Guard Check')
     $null = Invoke-FixtureGit @('config', 'user.email', 'build-check@example.invalid')
     $null = Invoke-FixtureGit @('add', 'pom.xml', 'coolify4j-sdk/pom.xml', 'build-tools/consumer-smoke/pom.xml')
     $null = Invoke-FixtureGit @('commit', '-m', 'Create isolated release fixture')
     $candidateCommit = (Invoke-FixtureGit @('rev-parse', 'HEAD')).Trim()
-    [xml] $pom = Get-Content (Join-Path $fixture 'pom.xml') -Raw
-    $version = $pom.project.version
     $null = Invoke-FixtureGit @('tag', "v$version")
 
     Invoke-Validation | Out-Null
@@ -79,6 +96,12 @@ try {
     $rootPomPath = Join-Path $fixture 'pom.xml'
     $originalPom = Get-Content $rootPomPath -Raw
     try {
+        Set-FixturePomValue 'pom.xml' '/m:project/m:scm/m:tag' 'HEAD'
+        Assert-Rejected { Invoke-Validation } 'metadata does not match'
+        [System.IO.File]::WriteAllText($rootPomPath, $originalPom)
+        Set-FixturePomValue 'pom.xml' '/m:project/m:version' '9.8.7-SNAPSHOT'
+        Assert-Rejected { Invoke-Validation } 'metadata does not match'
+        [System.IO.File]::WriteAllText($rootPomPath, $originalPom)
         $changed = $originalPom.Replace('<autoPublish>false</autoPublish>', '<autoPublish>true</autoPublish>')
         [System.IO.File]::WriteAllText($rootPomPath, $changed)
         Assert-Rejected { Invoke-Validation } 'publication policy'

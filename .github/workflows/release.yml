@@ -7,7 +7,6 @@ on:
         description: Candidate version matching the main POMs and existing v-version tag
         required: true
         type: string
-        default: 0.1.0-alpha.2
       upload:
         description: Upload for Sonatype validation (final publication remains manual)
         required: true

@@ -4,9 +4,25 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ## Unreleased
 
+### Added
+
+- Manual versioned Javadoc publication preparation for GitHub Pages, using verified Maven Central artifacts,
+  a retained version inventory, a documentation index and read-only CI checks.
+
 ### Changed
 
-- Prepared the unpublished `0.1.0-alpha.2` candidate while preserving the existing `v0.1.0-alpha.1` tag.
+- Started `0.1.0-alpha.3-SNAPSHOT` development with SCM `HEAD`, retaining published installation and Javadoc versions.
+- Made release-guard fixtures independent of the current development version and required an explicit release-workflow version.
+- Updated release and security documentation to record the first published alpha and distinguish it from development builds.
+
+## 0.1.0-alpha.2 — 2026-12-09
+
+First experimental release on Maven Central, including the parent POM, SDK JAR, sources, Javadoc and signatures.
+Consumption was verified on Java 17 and 21 using empty Maven caches. No real Coolify compatibility is claimed.
+
+### Changed
+
+- Prepared `0.1.0-alpha.2` while preserving the unpublished `v0.1.0-alpha.1` tag.
 
 - Completed Javadoc summaries for strict Java 17/21 release documentation, using standard inline return descriptions where appropriate.
 
@@ -18,14 +34,11 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
-- Manual versioned Javadoc publication preparation for GitHub Pages, using verified Maven Central artifacts,
-  a retained version inventory, a documentation index and read-only CI checks.
-
 - Manual GitHub Actions release signing with protected environment secrets, main/version/tag guards, reusable verification and optional upload for Portal validation.
 
 - First-alpha publication preparation with Central metadata, opt-in source/Javadoc artifacts, GPG signing and local-only bundle generation by default.
 - Java 17/21 verification workflow and a standalone Maven consumer check, without publication credentials or real Coolify calls.
-- Release and domain-verification guidance for `joaoqueiroz.dev`; no release has been published.
+- Release and domain-verification guidance for `joaoqueiroz.dev`.
 
 - Additional application destination listing, attachment and detachment with typed immutable contracts and local HTTPS tests.
 
@@ -58,12 +71,10 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 - Local HTTPS contract tests, an endpoint inventory, and a guide for adding resources.
 - Issue tracking through the coolify4j board and work-specific branch prefixes.
 - Documented the `main`, `development`, and work-branch pull request workflow.
-- Maven parent and SDK module targeting Java 17, with no runtime dependencies.
+- Maven parent and SDK module targeting Java 17.
 - Immutable `CoolifyClient` configuration and nested builder with HTTPS URL normalization, token validation, positive timeouts, and redacted text representations.
 - Configuration tests using JUnit Jupiter and AssertJ, executed by Maven Surefire.
 - Project overview, contribution guidance, security policy, and agent instructions.
 - Apache License 2.0.
 - IntelliJ IDEA setup guide and architecture documentation entry points.
 - Editor, Git, and pull request conventions.
-
-No release has been published.
