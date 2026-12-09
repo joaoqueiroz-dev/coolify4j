@@ -27,6 +27,10 @@ Use `mvn -Prelease "-Dgpg.skip=true" clean install` followed by
 Skipping signing is only for local/CI verification; such artifacts are not publishable release bundles.
 The [release guide](docs/development/releases.md) describes signing, namespace verification and publication authorization.
 
+For write-timeout checks, prepare the shared HTTPS transport with the ordinary test client's deadline before using a
+short-deadline client for the delayed mutation. Assert that the write reached the server once and that its timeout cause
+is preserved. Preparation must not consume the deadline intended to exercise the write itself.
+
 ## Engineering conventions
 
 - Write source code, comments, Javadocs, errors, commit messages, and shared documentation in English.

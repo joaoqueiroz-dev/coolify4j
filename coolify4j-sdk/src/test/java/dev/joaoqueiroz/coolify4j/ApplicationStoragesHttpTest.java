@@ -1,6 +1,7 @@
 package dev.joaoqueiroz.coolify4j;
 
 import java.math.BigDecimal;
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -410,13 +411,14 @@ class ApplicationStoragesHttpTest {
     @ValueSource(strings = {"createFile", "updateFile", "delete", "schedule", "run", "deleteSchedule"})
     void appliesWriteTimeoutWithoutRepeatingRemoteOperations(String operation) {
         server.stubFor(get(ROOT).willReturn(okJson("{\"persistent_storages\":[],\"file_storages\":[]}")));
-        var currentClient = client(Duration.ofMillis(500));
-        currentClient.applications().storages().list("app");
+        client().applications().storages().list("app");
         server.resetRequests();
+        var currentClient = client(Duration.ofMillis(500));
         server.stubFor(request(method(operation), urlEqualTo(path(operation)))
                 .willReturn(aResponse().withFixedDelay(2000)));
 
-        assertThatThrownBy(() -> invoke(currentClient, operation)).isInstanceOf(CoolifyConnectionException.class);
+        assertThatThrownBy(() -> invoke(currentClient, operation)).isInstanceOf(CoolifyConnectionException.class)
+                .hasCauseInstanceOf(HttpTimeoutException.class);
 
         server.verify(1, anyRequestedFor(urlEqualTo(path(operation))));
     }

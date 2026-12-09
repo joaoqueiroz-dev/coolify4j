@@ -297,8 +297,8 @@ class EnvironmentsHttpTest {
     @ValueSource(strings = {"create", "update", "delete"})
     void appliesTimeoutsWithoutRepeatingWrites(String operation) {
         server.stubFor(get("/api/v1/projects/proj/environments").willReturn(okJson("[]")));
+        client().environments().list("proj");
         CoolifyClient client = client(Duration.ofMillis(500));
-        client.environments().list("proj");
         server.stubFor(request(method(operation), urlEqualTo(path(operation)))
                 .willReturn(aResponse().withStatus(operation.equals("create") ? 201 : 200).withFixedDelay(2000)));
         assertThatThrownBy(() -> invoke(client, operation, "proj", "staging"))

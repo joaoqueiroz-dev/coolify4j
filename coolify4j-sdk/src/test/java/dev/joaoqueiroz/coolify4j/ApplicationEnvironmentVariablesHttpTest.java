@@ -1,5 +1,6 @@
 package dev.joaoqueiroz.coolify4j;
 
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
@@ -287,12 +288,14 @@ class ApplicationEnvironmentVariablesHttpTest {
     @ParameterizedTest
     @ValueSource(strings = {"create", "update", "bulk", "delete"})
     void timesOutWritesWithoutExtraSdkAttempts(String op) {
-        server.stubFor(get(ROOT).willReturn(okJson("[]")));
-        var c = client(Duration.ofMillis(500));
-        c.applications().environmentVariables().list("app");
+        // Preparation deliberately exceeds the mutation deadline and uses the ordinary client budget.
+        server.stubFor(get(ROOT).willReturn(okJson("[]").withFixedDelay(1000)));
+        client().applications().environmentVariables().list("app");
         server.resetRequests();
+        var c = client(Duration.ofMillis(500));
         server.stubFor(request(method(op), urlEqualTo(path(op))).willReturn(aResponse().withFixedDelay(2000)));
-        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class);
+        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class)
+                .hasCauseInstanceOf(HttpTimeoutException.class);
         server.verify(1, anyRequestedFor(urlEqualTo(path(op))));
     }
 
