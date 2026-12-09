@@ -280,8 +280,8 @@ class DeploymentsHttpTest {
     @ValueSource(strings = {"trigger", "cancel"})
     void appliesTimeoutWithoutRepeatingMutations(String operation) {
         server.stubFor(get("/api/v1/deployments").willReturn(okJson("[]")));
+        client().deployments().list();
         CoolifyClient client = client(Duration.ofMillis(500));
-        client.deployments().list();
         server.stubFor(post(path(operation)).willReturn(aResponse().withStatus(200).withFixedDelay(2000)));
         assertThatThrownBy(() -> invoke(client, operation)).isInstanceOf(CoolifyConnectionException.class)
                 .hasCauseInstanceOf(java.net.http.HttpTimeoutException.class);

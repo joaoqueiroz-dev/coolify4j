@@ -1,9 +1,14 @@
 # First release and Maven Central publishing
 
-The prepared candidate is `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.1`, targeting Java 17.
-It has not been published. The parent `dev.joaoqueiroz.coolify4j:coolify4j:0.1.0-alpha.1` POM must be published in
+The prepared candidate is `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.2`, targeting Java 17.
+It has not been published. The parent `dev.joaoqueiroz.coolify4j:coolify4j:0.1.0-alpha.2` POM must be published in
 the same bundle so consumers can resolve inherited dependency versions and metadata. The planned SCM tag is
-`v0.1.0-alpha.1`; preparing its POM reference does not create that tag.
+`v0.1.0-alpha.2`; preparing its POM reference does not create that tag.
+
+The existing `v0.1.0-alpha.1` tag stays on its original commit. Its first manual release run stopped during Java 21
+verification, before signing, because a test's HTTPS preparation incorrectly used its short mutation deadline.
+The `0.1.0-alpha.2` candidate corrects that test setup and requires a new approved promotion and tag; rerunning the old
+tag does not include the correction. No alpha has been published to Central.
 
 This guide separates local preparation, upload for validation and irreversible public publication. A work PR or merge
 does not authorize uploading, creating tags/releases, changing DNS or operating real infrastructure. The maintainer
@@ -165,7 +170,7 @@ promotion puts it on the default `main` branch. Before dispatch, the exact main 
 `vVERSION` tag, and the parent, SDK, consumer and SCM tag metadata must match the requested version.
 Creating/pushing that real tag still needs explicit maintainer authorization. Neither workflow creates tags/releases.
 
-Select **main**, enter the candidate version (initially `0.1.0-alpha.1`), and choose:
+Select **main**, enter the candidate version (currently `0.1.0-alpha.2`), and choose:
 
 - **Upload unchecked**: verify Java 17/21, approve the environment job, sign and save the ZIP as a GitHub Actions artifact
   for seven days. No upload to Sonatype occurs. Download the artifact and inspect its contained Central bundle.
@@ -207,7 +212,7 @@ not yet include an automated real-instance suite, and local WireMock tests canno
 2. Review public API, dependency licenses, known limitations and the exact tested Coolify version or untested status.
    Keep alpha expectations explicit. Finalize the changelog with the actual publication date only when releasing.
 3. Open and approve a separate promotion PR from `development` to `main`. Freeze the release commit; confirm parent,
-   SDK and consumer versions match `0.1.0-alpha.1`, and SCM references the planned `v0.1.0-alpha.1` tag.
+   SDK and consumer versions match `0.1.0-alpha.2`, and SCM references the planned `v0.1.0-alpha.2` tag.
 4. On the approved main commit, create/push the agreed tag only after authorization. Run verification and signed bundle
    creation locally or through the manual GitHub workflow with upload unchecked. Keep GitHub release creation separately
    authorized; neither Maven nor these workflows create tags or releases automatically.

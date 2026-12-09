@@ -40,6 +40,10 @@ A separate maintainer-approved PR promotes to main.
 
 ## Follow-up
 
+The first manual release run stopped before signing on an intermittent test-preparation timeout. The next unpublished
+candidate is `0.1.0-alpha.2`; the existing `v0.1.0-alpha.1` tag is preserved. This corrects test preparation and advances
+candidate metadata without changing SDK timeout or retry behavior.
+
 Confirm Portal access, configure a real maintainer signing key and token outside Git, validate an isolated Coolify version,
 review the signed bundle, and obtain explicit approval for promotion, tag/release creation and publication. No new
 runtime dependency or SDK integration module is introduced by this decision.

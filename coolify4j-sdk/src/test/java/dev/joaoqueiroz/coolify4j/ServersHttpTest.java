@@ -280,8 +280,8 @@ class ServersHttpTest {
     @ValueSource(strings = {"create", "update", "delete"})
     void appliesWriteTimeoutWithoutRetry(String operation) {
         server.stubFor(get("/api/v1/servers").willReturn(okJson("[]")));
+        client().servers().list();
         CoolifyClient client = client(Duration.ofMillis(500));
-        client.servers().list();
         server.stubFor(request(method(operation), urlPathEqualTo(path(operation))).willReturn(aResponse()
                 .withStatus(operation.equals("delete") ? 200 : 201).withFixedDelay(2000)));
         assertThatThrownBy(() -> invoke(client, operation, "srv")).isInstanceOf(CoolifyConnectionException.class)

@@ -8,7 +8,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
-- First release candidate: `0.1.0-alpha.1` (not published).
+- First release candidate: `0.1.0-alpha.2` (not published).
 - Minimum target Java version: 17.
 - No artifacts have been published to Maven Central.
 - No Coolify versions have been validated through real integration tests.

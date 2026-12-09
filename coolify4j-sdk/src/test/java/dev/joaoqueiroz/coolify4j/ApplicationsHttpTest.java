@@ -1,5 +1,6 @@
 package dev.joaoqueiroz.coolify4j;
 
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -372,11 +373,12 @@ class ApplicationsHttpTest {
     @ValueSource(strings = {"create:DOCKER_IMAGE", "update", "delete", "start", "stop", "restart"})
     void appliesWriteTimeoutWithoutRepeatingMutation(String op) {
         server.stubFor(get("/api/v1/applications").willReturn(okJson("[]")));
-        var c = client(Duration.ofMillis(500));
-        c.applications().list();
+        client().applications().list();
         server.resetRequests();
+        var c = client(Duration.ofMillis(500));
         server.stubFor(request(method(op), urlPathEqualTo(path(op))).willReturn(aResponse().withFixedDelay(2000)));
-        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class);
+        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class)
+                .hasCauseInstanceOf(HttpTimeoutException.class);
         server.verify(1, anyRequestedFor(urlPathEqualTo(path(op))));
     }
 

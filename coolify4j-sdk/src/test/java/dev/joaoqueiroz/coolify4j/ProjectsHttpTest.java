@@ -224,8 +224,8 @@ class ProjectsHttpTest {
     void writeTimeoutDoesNotTriggerSdkRetry(String method) {
         // Warm up TLS so the timeout occurs while the server is handling a write.
         server.stubFor(get("/api/v1/projects").willReturn(okJson("[]")));
+        client().projects().list();
         CoolifyClient client = new CoolifyClient(builder().requestTimeout(Duration.ofMillis(500)), httpClient);
-        client.projects().list();
         server.stubFor(request(method, urlEqualTo(writePath(method))).willReturn(aResponse()
                 .withStatus(method.equals("DELETE") ? 200 : 201).withFixedDelay(2000)));
         assertThatThrownBy(() -> writeOperation(client, method, "project-abc"))
