@@ -10,6 +10,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Additional application destination listing, attachment and detachment with typed immutable contracts and local HTTPS tests.
+
 - Application storage listing and typed persistent/file creation and updates, with explicit directory/host-file modes and UUID/ID selectors.
 - Volume/directory backup scheduling, queued backup requests and explicit schedule-and-archive deletion, with local HTTPS tests.
 
