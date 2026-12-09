@@ -6,9 +6,15 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Changed
 
+- Prepared the unpublished `0.1.0-alpha.2` candidate while preserving the existing `v0.1.0-alpha.1` tag.
+
 - Completed Javadoc summaries for strict Java 17/21 release documentation, using standard inline return descriptions where appropriate.
 
 - Standardized Java formatting across SDK sources and tests, with explicit imports, expanded blocks and shared EditorConfig rules for long-term readability.
+
+### Fixed
+
+- Separated HTTPS preparation from the 500 ms mutation deadline in write-timeout tests, retaining timeout causes and single-request assertions. Added a deliberately slower preparation response to reproduce the former failure reliably.
 
 ### Added
 

@@ -1,5 +1,6 @@
 package dev.joaoqueiroz.coolify4j;
 
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.stream.Stream;
@@ -219,11 +220,12 @@ class PrivateKeysHttpTest {
     @ValueSource(strings = {"create", "update", "delete"})
     void appliesWriteTimeoutWithoutRetry(String op) {
         server.stubFor(get("/api/v1/security/keys").willReturn(okJson("[]")));
-        CoolifyClient c = client(Duration.ofMillis(500));
-        c.privateKeys().list();
+        client().privateKeys().list();
         server.resetRequests();
+        CoolifyClient c = client(Duration.ofMillis(500));
         server.stubFor(request(method(op), urlEqualTo(path(op))).willReturn(aResponse().withFixedDelay(2000)));
-        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class);
+        assertThatThrownBy(() -> invoke(c, op)).isInstanceOf(CoolifyConnectionException.class)
+                .hasCauseInstanceOf(HttpTimeoutException.class);
         server.verify(1, anyRequestedFor(urlEqualTo(path(op))));
     }
 

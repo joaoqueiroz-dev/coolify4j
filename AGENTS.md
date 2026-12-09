@@ -4,7 +4,7 @@
 
 Coolify4j is an independent, community-maintained Java SDK for the Coolify REST API. It is not an official Coolify or coolLabs product.
 
-- Candidate coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.1` (not published).
+- Candidate coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.2` (not published).
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
