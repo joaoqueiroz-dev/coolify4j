@@ -34,6 +34,12 @@ Open **Settings > Build, Execution, Deployment > Build Tools > Maven** (`Ctrl+Al
 
 The JDK running IntelliJ does not automatically configure the project SDK, Maven runner, or terminal PATH. The repository does not include a Maven Wrapper yet.
 
+## Apply the shared Java style
+
+Keep **Editor > Code Style > Enable EditorConfig support** enabled. The root `.editorconfig` defines Java indentation, wrapping, braces and explicit-import conventions for sources and tests. Use **Reformat Code** (`Ctrl+Alt+L`) and **Optimize Imports** (`Ctrl+Alt+O`) before submitting a change. See [Java formatting](../../CONTRIBUTING.md#java-formatting) for the project conventions.
+
+For a full style check, IntelliJ's command-line formatter supports `format -d -allowDefaults -r -m "*.java" coolify4j-sdk/src`; run it through the IntelliJ launcher for your installation. The `-d` option validates without changing files. See the [official command-line formatter documentation](https://www.jetbrains.com/help/idea/command-line-formatter.html). It starts a background IDE instance and normally requires the GUI instance to be closed; isolated IDE configuration is an advanced alternative. Maven does not enforce formatting yet.
+
 ## Run the first build
 
 In the Maven tool window, select **Execute Maven Goal**, choose the root project, and enter:
@@ -48,7 +54,7 @@ Alternatively, from a terminal with Java and Maven on PATH:
 mvn clean verify
 ```
 
-Expected result: both reactor projects succeed. The empty SDK produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-SNAPSHOT.jar`. Messages about no sources, no tests, or an empty JAR are expected. This build does not validate SDK behavior.
+Expected result: both reactor projects succeed, configuration and local HTTPS tests pass, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-alpha.1.jar`. No Coolify instance is needed. Tests use the JDK's `keytool` to generate an ephemeral localhost certificate and trust it only in the test client. Keep the `release` profile disabled for ordinary development; see [release preparation](releases.md) for unsigned packaging checks and signing.
 
 This is a library: there is no `main` method, application run configuration, or Spring Boot server to start. Start development by importing and building the Maven reactor.
 

@@ -7,11 +7,46 @@
     <parent>
         <groupId>dev.joaoqueiroz.coolify4j</groupId>
         <artifactId>coolify4j</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0-alpha.1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>coolify4j-sdk</artifactId>
     <name>Coolify4j SDK</name>
     <description>Framework-independent Java SDK for the Coolify REST API.</description>
+    <dependencies>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.wiremock</groupId>
+            <artifactId>wiremock</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>META-INF</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
 </project>

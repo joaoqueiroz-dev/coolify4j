@@ -4,13 +4,13 @@
 
 Coolify4j is an independent, community-maintained Java SDK for the Coolify REST API. It is not an official Coolify or coolLabs product.
 
-- Coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-SNAPSHOT`.
+- Candidate coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.1` (not published).
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in its foundation stage. The parent POM aggregates only `coolify4j-sdk`. There is no SDK implementation, test suite, CI, or published artifact yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP/JSON/query handling, core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, core application management, application environment-variable management, application storage/backups, application previews, application tag associations, additional application destinations, and local tests. Java 17/21 CI and an opt-in release profile are configured; no artifacts have been published. The standalone consumer under `build-tools/` is a build check, not a future SDK module. Add source directories with real source files rather than placeholder classes.
 
-The maintainer authorized repository scaffolding and documentation. Earlier discovery recommendations remain proposals, not blanket approval to implement the SDK. Confirm intended feature scope before starting production functionality. Do not create future integration modules without approval.
+The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, core project/environment/server list/get/create/update/delete operations and deployment management, explicit server deletion options, deployment listing/lookup/history/trigger/cancellation, private-key list/get/create/update/delete, core application list/get/create/update/delete/start/stop/restart across six origins, application environment-variable list/create/update/bulk-upsert/delete, application persistent/file storage CRUD and backup scheduling/run/schedule-and-archive deletion, application preview list/get/create-or-redeploy/domain-update/delete, application tag list/assign/remove-association, additional application destination list/add/remove-association, and local WireMock tests. Complete each agreed resource scope in a cohesive PR before moving to another. Server cloud provisioning, proxy maintenance, registries, migrations, shared variables, and nested resource models are separate scopes, not implicitly approved. Earlier discovery recommendations remain proposals. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
 ## Communication and decisions
 
@@ -22,13 +22,32 @@ The maintainer authorized repository scaffolding and documentation. Earlier disc
 - Record significant decisions in `docs/adr/`; unapproved decisions have status `Proposed`.
 - Preserve user changes and avoid unrelated modifications.
 
+## Git workflow
+
+- `main` contains production code; `development` is the integration branch.
+- Before changing tracked files for a new task, create a work branch from the latest `development` with a prefix matching the work: `feat/`, `bugfix/`, `docs/`, `refactor/`, or `chore/`. The maintainer's convention replaces the earlier `codex/` prefix.
+- Commit and push task changes on the work branch and open its PR against `development` when authorized. Do not commit directly to `main` or `development`.
+- Promotion from `development` to `main` uses a separate maintainer-approved PR. Do not merge PRs without authorization.
+
+## Issue and board workflow
+
+- Before implementing work, create or reuse its issue in `joaoqueiroz-dev/coolify4j` and add it to the [coolify4j Project](https://github.com/orgs/joaoqueiroz-dev/projects/11).
+- Move the issue through the actual board statuses: `Backlog` for unscheduled proposals, `Ready` for approved work, `In progress` while implementing, `In review` when a reviewable PR is open, and `Done` after the delivery is merged and accepted.
+- Reference the issue in the work branch's PR. Keep an issue open while review is pending; integration PRs target `development`, not the default `main` branch, so do not assume closing keywords will close it automatically.
+- Report a blocked board update rather than claiming it succeeded. Do not change unrelated issues or project settings.
+
 ## Technical rules
+
+- Prioritize long-term readability and maintenance. Follow `.editorconfig` and the Java conventions in `CONTRIBUTING.md` for production code and tests.
+- Use four spaces, a 120-character line target, explicit imports, and braces for control-flow bodies. Put annotations on separate lines and expand method/constructor bodies; do not compress declarations, statements, or tests into single lines.
+- Use descriptive names and whitespace to separate responsibilities. Reformat and optimize imports before submitting code; do not trade readability for fewer lines.
 
 - Target Java 17. Use Maven and centralize shared configuration in the parent POM.
 - Do not add Spring, Jakarta EE, Lombok, or application frameworks to the SDK.
-- Java HttpClient, Jackson, JUnit Jupiter, AssertJ, WireMock, and JaCoCo are candidates. Only the compiler plugin is configured; dependency selection remains subject to the approved task.
+- Java HttpClient handles transport and Jackson 3 handles JSON internally. JUnit Jupiter, AssertJ, and WireMock are test dependencies, with compiler and Surefire plugins. JaCoCo remains a candidate for later approved tasks.
 - Prefer strongly typed, immutable models and documented public contracts.
 - Centralize transport, URI encoding, authentication, serialization, and error handling when implemented.
+- Add resources through public resource contracts/models and small internal implementations sharing `ApiTransport`; do not duplicate HTTP or JSON logic or expose Jackson types. See `docs/development/adding-resources.md`.
 - Keep implementation details outside the supported public API. Use package-private visibility where practical.
 - Design and verify thread safety rather than assuming it.
 - Do not hide errors behind null, empty results, or success. Preserve causes safely when translating failures.
@@ -52,6 +71,8 @@ Do not invent contracts or assume generated OpenAPI schemas are complete. Mainta
 - Do not publish artifacts, create releases, push tags, or deploy externally without explicit authorization.
 
 ## Verification and completion
+
+Maven Central preparation, release metadata, sources/Javadoc packaging, GPG configuration, Java 17/21 CI, a standalone consumer check and a manual GitHub signing/upload workflow are authorized. Actual upload/publication, release/tag creation, secret/environment administration, DNS changes and real infrastructure operations require separate explicit authorization. Follow `docs/development/releases.md`; `central.skipUpload` defaults to true and `autoPublish` is false. Verification CI skips signing and has no publishing credentials. The manual release workflow uses a separately configured protected environment, validates main/version/tag, and uploads only when explicitly requested by the operator; final publication remains manual in the Portal.
 
 Run `mvn clean verify` from the root when relevant. Configure Java and Maven, or use IntelliJ's bundled Maven. See `docs/development/intellij-idea.md`.
 

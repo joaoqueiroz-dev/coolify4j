@@ -6,14 +6,27 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in its foundation stage. It contains a Maven parent and the `coolify4j-sdk` module, with no SDK implementation or automated tests yet.
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
-- Development version: `0.1.0-SNAPSHOT`.
+- First release candidate: `0.1.0-alpha.1` (not published).
 - Minimum target Java version: 17.
 - No artifacts have been published to Maven Central.
 - No Coolify versions have been validated through real integration tests.
 
-Public API design, dependencies, and endpoint coverage require maintainer approval before implementation. There is no working client usage example or installable release yet.
+Further public API design, dependencies, and endpoint coverage require maintainer approval. There is no installable release yet.
+
+## Release preparation
+
+The [Verify workflow](.github/workflows/verify.yml) checks Java 17 and 21, unsigned source/Javadoc artifacts, and a
+[standalone Maven consumer](build-tools/consumer-smoke/README.md). It does not publish artifacts or contact Coolify.
+
+The opt-in `release` Maven profile attaches sources and strict Javadocs, signs the parent POM and SDK artifacts,
+and prepares a Central Portal bundle. Upload is disabled by default, and automatic publication is disabled.
+The manual [release workflow](.github/workflows/release.yml) can sign on GitHub using protected environment secrets.
+It checks an existing release tag against the dispatched main commit, reuses Java 17/21 verification, and either saves
+a signed bundle or explicitly uploads for Portal validation. Final publication remains manual in Sonatype.
+See the [release guide](docs/development/releases.md) for `joaoqueiroz.dev` DNS verification, signing, credentials,
+isolated compatibility validation, and the separate maintainer-approved publication steps.
 
 ## Getting started
 
@@ -27,7 +40,318 @@ From a terminal with Java and Maven configured:
 mvn clean verify
 ```
 
-This checks the Maven foundation and produces an empty SDK JAR. It does not validate SDK behavior. There is no application entry point or server to start.
+This runs configuration and local HTTPS tests and packages the SDK JAR. Tests generate a temporary localhost certificate using the JDK's `keytool`; no Coolify instance is contacted. There is no application entry point or server to start.
+
+## Client configuration
+
+```java
+import dev.joaoqueiroz.coolify4j.CoolifyClient;
+import java.time.Duration;
+
+CoolifyClient client = CoolifyClient.builder()
+    .baseUrl("https://coolify.example.com")
+    .apiToken(System.getenv("COOLIFY_TOKEN"))
+    .connectTimeout(Duration.ofSeconds(5))
+    .requestTimeout(Duration.ofSeconds(30))
+    .build();
+```
+
+Construction validates configuration locally and makes no network requests. It does not verify token validity or permissions. Supply the complete token without a Bearer prefix. Tokens are preserved exactly and must contain only non-whitespace printable ASCII characters.
+
+The HTTPS instance URL may have no path, `/`, `/api/v1`, or `/api/v1/`; it is normalized to `/api/v1` without a trailing slash. Custom ports and IPv6 hosts are supported. HTTP, other paths (including reverse-proxy prefixes), credentials, query strings, and fragments are rejected. Invalid configuration throws `IllegalArgumentException` at `build()` without echoing its input.
+
+Connection and request timeouts default to 5 and 30 seconds and must be positive. The client is immutable and can be shared between threads; its mutable builder cannot. Reusing a builder does not change existing clients. Client and builder text representations redact configuration. No public token getter is provided; credentials remain in memory for the lifetime of their holders and are not securely erased.
+
+## List projects
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.project.Project;
+import java.util.List;
+
+List<Project> projects = client.projects().list();
+Project project = client.projects().get("project-identifier");
+```
+
+This performs an authenticated `GET /api/v1/projects`, requiring read permission. The result is immutable; fields may be null if omitted or explicitly null, and unknown fields are ignored. Identifiers are opaque strings. New resources follow the [resource implementation guide](docs/development/adding-resources.md).
+
+`get(uuid)` performs `GET /api/v1/projects/{uuid}` and returns the same project metadata model. Nested environments and other additional fields are ignored. The identifier must be nonblank, cannot contain whitespace or control characters, and cannot be `.` or `..`; it is encoded as one path segment without requiring RFC 4122 UUID syntax. Invalid identifiers fail locally with `IllegalArgumentException`. A missing project produces `CoolifyApiException` with status 404, not a null result.
+
+HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw `CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types, and unexpected success-response shapes or content types throw `CoolifySerializationException`. Error bodies and parser causes are intentionally excluded from diagnostics. No SDK retries are performed; redirects are not followed and normal JDK TLS verification remains enabled.
+
+## Manage projects
+
+The following examples execute writes when used against a configured instance. Use an authorized isolated instance and the required token permissions.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.CreateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectRequest;
+import dev.joaoqueiroz.coolify4j.resource.project.UpdateProjectResponse;
+import dev.joaoqueiroz.coolify4j.resource.project.DeleteProjectResponse;
+
+CreateProjectResponse created = client.projects()
+    .create(new CreateProjectRequest("Example project", "Development infrastructure"));
+
+UpdateProjectResponse updated = client.projects().update(created.uuid(),
+    UpdateProjectRequest.builder().name("Renamed project").build());
+
+// Omit name; explicitly clear description.
+client.projects().update(created.uuid(),
+    UpdateProjectRequest.builder().description(null).build());
+
+// Delete only a project you intend to remove, without deployed resources.
+DeleteProjectResponse deleted = client.projects().delete(created.uuid());
+```
+
+Create and update require `write`; delete requires `delete`. Creation returns only `uuid`, not a complete `Project`; the server also creates default settings and a production environment. Update returns `uuid`, `name`, and `description` with HTTP 201. Fields not set on its builder are omitted; explicitly setting a field to null sends JSON null. The inspected server allows nullable update fields, but name has additional normalization, so null name is not guaranteed to remain null remotely. An update must supply at least one field; its request is immutable and builder reuse does not change existing requests.
+
+Create requires a nonblank name locally; a null creation description is omitted. Server-side length, character, normalization, and permission rules remain authoritative. The SDK does not duplicate all validation rules or trim supplied content.
+
+Deletion is refused with HTTP 400 while the project contains resources. Successful deletion also removes environments, project settings, and shared project variables. The SDK does not remove deployed resources first or retry a failed write. A timeout, communication failure, or malformed acknowledgement can occur after a remote change; inspect server state before deciding whether to repeat an operation. The SDK does not promise exactly-once execution.
+
+## Manage environments
+
+Environment operations always require the parent project identifier. Reads require `read`, create/update require `write`, and delete requires `delete`.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.environment.Environment;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentRequest;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentResponse;
+import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentRequest;
+
+List<Environment> environments = client.environments().list("project-identifier");
+Environment staging = client.environments().get("project-identifier", "staging");
+
+// Writes require an authorized instance and appropriate permissions.
+CreateEnvironmentResponse createdEnvironment = client.environments().create("project-identifier",
+    new CreateEnvironmentRequest("Staging Blue"));
+
+client.environments().update("project-identifier", createdEnvironment.uuid(),
+    UpdateEnvironmentRequest.builder().description("Integration environment").build());
+
+client.environments().update("project-identifier", createdEnvironment.uuid(),
+    UpdateEnvironmentRequest.builder().description(null).build());
+
+// Only delete an environment you intend to remove and which contains no resources.
+client.environments().delete("project-identifier", createdEnvironment.uuid());
+```
+
+The environment model exposes `id`, `uuid`, `name`, and `description`; list responses omit description. Additional fields, dates, and nested application/database/service payloads are ignored. Create accepts only name and returns uuid (201); update returns uuid/name/description (200); delete returns a message (200). Duplicate names can produce HTTP 409. Omitted update fields are preserved, and explicit null is sent unchanged.
+
+Names are looked up before UUIDs by the server. Spaces and reserved characters in a nonblank name are encoded as one path segment; the SDK does not normalize them. Server naming rules may lowercase/trim names and replace slashes, so use the returned UUID for subsequent operations. For the literal name `environments`, use its UUID for lookup because that name collides with the list route. Control characters and dot segments are rejected locally.
+
+The server refuses deletion while resources exist (400); successful deletion also removes shared environment variables. No cleanup orchestration, retries, or real-instance validation is provided. As with project writes, a timeout or invalid response does not establish that the remote operation failed.
+
+## Manage servers
+
+Server endpoints are team-level: tokens limited to selected projects/resources may receive 403 even with read permission. The returned `Server` contains only id, uuid, name, description, ip, port, and user; nested settings, credentials, logs, and resource payloads are ignored.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.server.Server;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerOptions;
+import dev.joaoqueiroz.coolify4j.resource.server.ServerRole;
+
+List<Server> servers = client.servers().list();
+Server server = client.servers().get("server-identifier");
+
+// Registers an existing SSH server, not a new cloud-provider instance.
+CreateServerResponse createdServer = client.servers().create(CreateServerRequest.builder()
+    .ip("203.0.113.10")
+    .privateKeyUuid("existing-team-key-identifier")
+    .name("Development server")
+    .serverRole(ServerRole.BOTH)
+    .build());
+
+client.servers().update(createdServer.uuid(), UpdateServerRequest.builder()
+    .description("Updated description")
+    .wildcardDomain(null)
+    .build());
+
+// A real deletion, not a dry run. Optional destructive flags are all false.
+client.servers().delete(createdServer.uuid(), DeleteServerOptions.defaults());
+```
+
+Create requires an IP/hostname and the UUID of an existing team SSH key. Other create fields are optional; omitted defaults are decided by Coolify. Creation and update return only a UUID acknowledgement (201), not a complete Server or proof that validation finished. Name controls and invalid ports are rejected locally; server-specific hostname, name, user, role, key, timezone, and configuration rules remain authoritative. Use `serverRole` instead of deprecated `is_build_server`. `sshHostKey` is accepted during create only; without it, upstream uses trust on first use.
+
+The update builder tracks each field independently: unset keys are omitted, null is sent explicitly, and false/zero are not mistaken for absence. Null handling is field-specific on the server: domain/public-IP fields can be cleared, advanced settings may ignore null or reject it, and a null key UUID does not guarantee that the SSH key is removed. No blanket clearing semantics are promised. See the [server contract inventory](docs/api/supported-endpoints.md#server-contract-reference) for field coverage.
+
+`delete(uuid)` is equivalent to `delete(uuid, DeleteServerOptions.defaults())`. Every SDK deletion flag defaults to false and is sent explicitly: `force`, `delete_from_provider`, `remove_ssh_key`, and `remove_resources_from_server`. The last intentionally differs from upstream's true default. Explicit choices use `DeleteServerOptions.builder()`. Force may delete primary resources; provider deletion may destroy a cloud instance; key removal may modify authorized_keys; physical cleanup may stop/remove resources or additional application destinations. Even all-false deletion changes server records/links and can queue work; it is not non-destructive or a dry run.
+
+Reads require read, registration/update require write, and deletion requires delete; force/provider deletion and proxy changes can additionally require deploy. Local-host, nonempty, transferred, or provider-linked servers have server-side restrictions. `instantValidate` can queue validation, changing proxy type can queue remote proxy work, and accepted deletion can queue cleanup/provider jobs. A successful HTTP response does not prove these jobs completed. Inspect remote state after a timeout before considering another write.
+
+Cloud-provider provisioning endpoints, validation/reset-host-key endpoints, proxy maintenance, registries, migrations, and shared variables remain outside this core server delivery.
+
+## Manage deployments
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployment;
+import dev.joaoqueiroz.coolify4j.resource.deployment.DeploymentHistory;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentRequest;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentResponse;
+
+List<Deployment> active = client.deployments().list();
+Deployment execution = client.deployments().get("deployment-identifier");
+DeploymentHistory history = client.deployments()
+    .listForApplication("application-identifier", 0, 10);
+
+// Writes require an authorized instance and deploy permission.
+TriggerDeploymentResponse triggered = client.deployments().trigger("resource-identifier");
+TriggerDeploymentResponse tagged = client.deployments().trigger(
+    TriggerDeploymentRequest.builder().tag("staging").build());
+client.deployments().cancel("deployment-identifier");
+```
+
+Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; logs and configuration snapshots are ignored.
+
+Trigger accepts exactly one selection: a UUID list or a tag list. Options include force (false by default), cancel-previous policy (NONE by default), positive pull-request ID for UUID previews, and an optional Docker tag requiring a preview. Commas within individual selectors are rejected because the API uses comma-separated selectors. Preview changes can additionally require `write` permission. Server validation remains authoritative.
+
+HTTP 200 does not mean every selected resource was queued or finished. `triggered.deployments()` contains per-resource outcomes, some without deployment UUIDs; upstream can omit missing selections or return an existing execution. Tag responses normalize `details` into the same list while retaining unassociated messages separately in `messages()`. Inspect both; `hasDeploymentUuid()` indicates only that an identifier is present. Batches are not transactional, and even a 429 can follow earlier queued work. Cancellation acknowledges a request for a queued/in-progress execution; it does not guarantee all remote cleanup completed. No automatic retries, polling, or real-instance verification is provided.
+
+## Manage SSH private keys
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.privatekey.CreatePrivateKeyRequest;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.UpdatePrivateKeyRequest;
+
+var keys = client.privateKeys().list();
+var key = client.privateKeys().get("key-identifier");
+
+// Writes require an authorized instance and appropriate team permissions.
+var createdKey = client.privateKeys().create(new CreatePrivateKeyRequest(
+    System.getenv("COOLIFY_SSH_PRIVATE_KEY"), "Development key", null));
+client.privateKeys().update(createdKey.uuid(), UpdatePrivateKeyRequest.builder()
+    .description("Development infrastructure").build());
+// Delete only an unused key you intend to remove.
+client.privateKeys().delete(createdKey.uuid());
+```
+
+Reads require `read`; private material can be absent unless sensitive access is allowed. Treat returned key content as a secret: models, requests, builders, and acknowledgements redact their text representations, but explicit getters still return in-memory strings without secure erasure. Do not log those values. Public metadata includes fingerprint, key type/size, weakness and Git-related flags; unknown key types remain strings. Dates and team IDs are not exposed.
+
+Create requires nonblank private material, with optional name/description. Null optional values are omitted and leave defaults to Coolify. The SDK transmits material unchanged; the inspected creation endpoint accepts plain text or base64. That base64 conversion is not present in the update controller. Cryptographic validity, supported algorithms, duplicate fingerprints, and name rules remain server-side.
+
+Updates track supplied fields: omission preserves the remote field and explicit null description is sent. Supplied name and private material must be nonblank. Replacing material may update server-side key files and refresh SSH connections; a UUID acknowledgement (201) does not prove those side effects completed. Create/update require `write` plus an authorized team role; delete requires `delete` plus that role. Deletion returns 422 while the key is referenced by servers, applications, storage, or Git integrations. The SDK does not detach references or rotate authorized_keys automatically. A timeout or malformed response after a write leaves its outcome uncertain; no SDK retry is performed.
+
+## Manage applications
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationConfiguration;
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationSource;
+import dev.joaoqueiroz.coolify4j.resource.application.CreateApplicationRequest;
+
+var applications = client.applications().list();
+var taggedApplications = client.applications().listByTag("staging");
+var application = client.applications().get("application-identifier");
+
+// Writes require an authorized instance and appropriate permissions.
+var createdApplication = client.applications().create(
+    CreateApplicationRequest.builder(ApplicationSource.DOCKER_IMAGE)
+        .projectUuid("project-identifier")
+        .serverUuid("server-identifier")
+        .environmentUuid("environment-identifier")
+        .configuration(ApplicationConfiguration.builder()
+            .name("Example application")
+            .dockerRegistryImageName("example/application")
+            .dockerRegistryImageTag("stable")
+            .portsExposes("8080")
+            .build())
+        .build());
+
+client.applications().update("application-identifier", ApplicationConfiguration.builder()
+    .description(null).isAutoDeployEnabled(false).build());
+var started = client.applications().start("application-identifier");
+client.applications().restart("application-identifier");
+client.applications().stop("application-identifier");
+// Deletes the application record and queues work; it is not a dry run.
+client.applications().delete("application-identifier");
+```
+
+Creation supports `PUBLIC_GIT`, `GITHUB_APP`, `GITEA_APP`, `DEPLOY_KEY`, `DOCKERFILE`, and `DOCKER_IMAGE`. Supply project/server UUIDs and an environment name or UUID. Git origins require repository, branch, and build pack; private origins additionally require their source/key UUID. Dockerfile-only creation requires base64-encoded Dockerfile content; image creation requires an image name. Existing source credentials and destination selection remain server-validated. See the [application contract inventory](docs/api/supported-endpoints.md#application-contract-reference).
+
+`ApplicationConfiguration` provides typed fields for source, build/runtime commands, domains, Compose routing, health checks, limits, authentication and application settings. Builders snapshot lists and distinguish omitted fields from explicit null, false, zero, and empty lists. Null clearing is field-specific upstream. Update rejects creation-only private-key selection, tags, automatic domain generation and raw Compose content; separate preview and tag endpoints are outside this delivery. Sensitive values are accessible only through explicitly supplied request accessors; all model/request text representations redact content. Read metadata intentionally ignores credentials, nested settings, logs, and configuration bodies.
+
+Creation defaults `instant_deploy` to false. Normal creation returns UUID/domains (201), but an explicitly requested instant deployment can return only a message (200) after creation. Update returns UUID or a skipped-deployment message (200). A missing UUID on those alternate outcomes is preserved, not replaced with a fabricated identifier. Start/restart can return an existing deployment UUID when a request is skipped. Inspect the outcome; an acknowledgement never proves remote completion.
+
+Reads require `read`, creation/update require `write`, deletion requires `delete`, and start/stop/restart require `deploy`. Instant deployment additionally requires deploy; server placement, team credentials, build servers and some configuration changes have further policies. SDK start defaults force/instant-deploy to false. Stop disables conditional Docker cleanup by default; explicit choices use `StartApplicationOptions` and `StopApplicationOptions`. `DeleteApplicationOptions.defaults()` explicitly disables configuration, volume, network, backup removal and Docker cleanup, overriding several upstream defaults. Application deletion and queued work still occur. There are no automatic retries, polling or real-instance compatibility claims.
+
+## Manage application environment variables
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.EnvironmentVariableRequest;
+
+var variables = client.applications().environmentVariables();
+var listedVariables = variables.list("application-identifier");
+
+// Writes require an authorized instance and environment-management permissions.
+var createdVariable = variables.create("application-identifier",
+    EnvironmentVariableRequest.builder("API_TOKEN")
+        .value(System.getenv("APPLICATION_API_TOKEN"))
+        .runtime(true).buildtime(false)
+        .build());
+
+// Update uses key plus preview selection; omitting value preserves it.
+variables.update("application-identifier", EnvironmentVariableRequest.builder("API_TOKEN")
+    .preview(false).comment("Runtime token").build());
+
+variables.upsertAll("application-identifier", List.of(
+    EnvironmentVariableRequest.builder("LOG_LEVEL").value("info").build(),
+    EnvironmentVariableRequest.builder("LOG_LEVEL").preview(true).value("debug").build()));
+
+// Delete only the application-owned variable you intend to remove, by its UUID.
+variables.delete("application-identifier", createdVariable.uuid());
+```
+
+The list includes regular and preview variables. Update identifies a variable by key and `preview` (false by default), while delete uses the variable UUID. Requests preserve key/value content unchanged; Coolify decides key normalization and validation. Creation may also create a preview copy server-side. Shared-variable endpoints and automatic deployment are not part of these operations.
+
+Omitted value/comment differ from explicit null or empty text. Optional literal, multiline, shown-once, runtime and buildtime flags are omitted unless set; explicit false is preserved. When creating a variable, server defaults apply to omitted flags. On update/upsert of an existing variable, omitted values/flags are preserved. `shownOnce(true)` permanently locks value disclosure upstream; false cannot unlock it, although a replacement value can still be saved.
+
+Values and resolved values may be absent because of token permissions, resource policy, locks or shared-reference restrictions. The SDK retains null and never reconstructs a hidden secret. Explicit getters can contain secrets; all variable/request/response text representations redact content, and in-memory strings are not securely erased. Reads require `read` (plus authorized sensitive access to disclose values), writes require `write`, and deletion requires `delete`; environment-management policy also applies. Bulk upsert is one ordered request and is not transactional: earlier items can persist before a later error. No automatic retries, redeployment, or running-instance compatibility guarantee is provided. See the [variable contract inventory](docs/api/supported-endpoints.md#application-environment-variable-contract-reference).
+
+## Manage application storage and backups
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.storage.CreatePersistentStorageRequest;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.StorageBackupScheduleRequest;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.StorageReference;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.UpdatePersistentStorageRequest;
+
+var storages = client.applications().storages();
+var storageLists = storages.list("application-identifier");
+
+// Writes require an authorized instance and appropriate permissions.
+var volume = storages.createPersistent("application-identifier",
+    new CreatePersistentStorageRequest("data", "/data"));
+storages.updatePersistent("application-identifier",
+    UpdatePersistentStorageRequest.builder(StorageReference.byUuid("volume-identifier"))
+        .previewSuffixEnabled(false).build());
+
+storages.setBackupSchedule("application-identifier", "volume-identifier",
+    StorageBackupScheduleRequest.builder("0 2 * * *")
+        .enabled(true).stopDuringBackup(false).retentionAmountLocally(7).build());
+var queuedBackup = storages.runBackup("application-identifier", "volume-identifier");
+```
+
+Storage listing returns separate immutable `persistentStorages()` and `fileStorages()` lists. Typed creation/update methods prevent mixing volume fields with file fields. File creation explicitly selects `FileMountMode.MANAGED_FILE`, `DIRECTORY`, or `HOST_FILE`; directories and host files require `fsPath`, and only managed files accept supplied content. Paths/content are transmitted unchanged. The SDK never accesses the caller's filesystem or SSH-connects itself. Updates select by `StorageReference.byUuid(...)` or positive numeric `byId(...)` in the PATCH body, and support only supplied fields. File content omission differs from explicit null/empty content. Compose/Git-managed storages may be read-only except for preview suffix changes.
+
+Saving file content can initiate immediate or background remote writes. Reads may hide content or return binary/size placeholders. Treat paths/content and explicit accessors as sensitive; object text representations redact them. Creation/update acknowledgements are metadata, not proof of completed remote writes or mounted storage. File content and paths outside the resource directory can require additional deploy permission; detailed path, ownership and server-state rules remain upstream.
+
+`setBackupSchedule` creates or replaces a volume/directory schedule. It is a PUT replacement: omitted enabled/retention/S3 options can reset to server defaults rather than preserve existing settings; timeout and notification omission follow the server's specific policy. Options cover cron/human frequency, local/S3 retention, destinations, timeout, notifications and stopping containers. `saveS3(true)` requires usable existing team S3 destinations; disabling local backups requires S3. `stopDuringBackup(true)` additionally requires deploy and can stop containers. Running a backup requires an existing schedule plus write/deploy permissions; the returned UUID identifies the schedule, not a completed archive.
+
+`deleteBackupScheduleAndArchives(applicationUuid, storageUuid)` deliberately names the endpoint's destructive behavior: it removes the schedule **and local/S3 backup archives**. There is no preserve-archives option on that endpoint. Busy or recovering backups can cause 409. `delete(applicationUuid, storageUuid)` can remove managed files from the server and is blocked for read-only storage or storage with backup schedules. Outside host paths are protected upstream; the SDK does not automatically remove schedules to make deletion succeed. Persistent metadata deletion does not promise removal of the physical Docker volume. No retries, polling, restore, S3 provisioning or real-instance compatibility guarantees are provided. See the [storage contract inventory](docs/api/supported-endpoints.md#application-storage-and-backup-contract-reference).
+
+## Manage application previews
+
+See the [manage application previews contracts and usage](docs/api/application-previews.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
+## Manage application tags
+
+See the [manage application tags contracts and usage](docs/api/application-tags.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
+## Manage additional application destinations
+
+See the [manage additional application destinations contracts and usage](docs/api/application-destinations.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
 
 ## Repository layout
 

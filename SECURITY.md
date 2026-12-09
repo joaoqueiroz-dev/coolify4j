@@ -2,7 +2,9 @@
 
 ## Supported versions
 
-Coolify4j has no published releases. The current `0.1.0-SNAPSHOT` foundation is under development and is not a production-ready SDK. A supported-version policy will be established when releases become available.
+Coolify4j has no published releases. The `0.1.0-alpha.1` candidate is under development and is not a production-ready SDK.
+The intended first release is experimental: its public API may change and no production compatibility is promised.
+Support status and any verified Coolify versions will be recorded when a release is actually published.
 
 ## Reporting a vulnerability
 
