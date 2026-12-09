@@ -38,6 +38,10 @@ The maintainer authorized scaffolding, client configuration, Java HttpClient tra
 
 ## Technical rules
 
+- Prioritize long-term readability and maintenance. Follow `.editorconfig` and the Java conventions in `CONTRIBUTING.md` for production code and tests.
+- Use four spaces, a 120-character line target, explicit imports, and braces for control-flow bodies. Put annotations on separate lines and expand method/constructor bodies; do not compress declarations, statements, or tests into single lines.
+- Use descriptive names and whitespace to separate responsibilities. Reformat and optimize imports before submitting code; do not trade readability for fewer lines.
+
 - Target Java 17. Use Maven and centralize shared configuration in the parent POM.
 - Do not add Spring, Jakarta EE, Lombok, or application frameworks to the SDK.
 - Java HttpClient handles transport and Jackson 3 handles JSON internally. JUnit Jupiter, AssertJ, and WireMock are test dependencies, with compiler and Surefire plugins. JaCoCo remains a candidate for later approved tasks.

@@ -1,10 +1,13 @@
 package dev.joaoqueiroz.coolify4j.exception;
 
-/** An HTTP response that did not match the operation's expected success status. */
+/**
+ * An HTTP response that did not match the operation's expected success status.
+ */
 public final class CoolifyApiException extends CoolifyException {
     private static final long serialVersionUID = 1L;
     /**
      * Received HTTP status, without response content.
+     *
      * @serial
      */
     private final int statusCode;

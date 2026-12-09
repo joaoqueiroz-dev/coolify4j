@@ -5,14 +5,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Internal URI construction; not a supported public SDK contract. */
+/**
+ * Internal URI construction; not a supported public SDK contract.
+ */
 public final class ApiUri {
     private ApiUri() {
     }
 
     /**
      * Appends encoded path segments without changing the origin.
-     * @param baseUrl normalized API base URL
+     *
+     * @param baseUrl  normalized API base URL
      * @param segments unencoded path segments
      * @return URI preserving the base origin and prefix
      */
@@ -29,7 +32,8 @@ public final class ApiUri {
 
     /**
      * Adds separately encoded query keys and values.
-     * @param uri endpoint without query or fragment
+     *
+     * @param uri   endpoint without query or fragment
      * @param query unencoded parameters
      * @return URI preserving the origin and encoded path
      */

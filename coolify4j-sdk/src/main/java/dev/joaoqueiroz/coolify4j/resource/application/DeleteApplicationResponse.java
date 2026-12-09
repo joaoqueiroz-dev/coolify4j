@@ -2,11 +2,13 @@ package dev.joaoqueiroz.coolify4j.resource.application;
 
 /**
  * Queued-operation acknowledgement, not proof of remote completion.
+ *
  * @param message server acknowledgement
  */
 public record DeleteApplicationResponse(String message) {
     /**
      * Validates acknowledgement.
+     *
      * @param message nonblank server message
      */
     public DeleteApplicationResponse {
@@ -14,5 +16,9 @@ public record DeleteApplicationResponse(String message) {
             throw new IllegalArgumentException("Application operation acknowledgement is incomplete.");
         }
     }
-    @Override public String toString() { return "DeleteApplicationResponse[content=redacted]"; }
+
+    @Override
+    public String toString() {
+        return "DeleteApplicationResponse[content=redacted]";
+    }
 }

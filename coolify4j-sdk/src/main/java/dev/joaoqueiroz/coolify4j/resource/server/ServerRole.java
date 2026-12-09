@@ -1,11 +1,19 @@
 package dev.joaoqueiroz.coolify4j.resource.server;
 
-/** Supported ServerRole request values. */
+/**
+ * Supported ServerRole request values.
+ */
 public enum ServerRole {
-    /** Sends deployment. */
+    /**
+     * Sends deployment.
+     */
     DEPLOYMENT,
-    /** Sends build. */
+    /**
+     * Sends build.
+     */
     BUILD,
-    /** Sends both. */
+    /**
+     * Sends both.
+     */
     BOTH
 }

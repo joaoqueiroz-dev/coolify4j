@@ -5,14 +5,16 @@ import java.util.List;
 /**
  * Immutable server-reported outcomes; HTTP 200 does not imply all resources deployed.
  * Requested resources may be skipped and absent from this list.
+ *
  * @param deployments required outcome list
- * @param messages unassociated messages from tag-based responses, potentially sensitive
+ * @param messages    unassociated messages from tag-based responses, potentially sensitive
  */
 public record TriggerDeploymentResponse(List<DeploymentTriggerResult> deployments, List<String> messages) {
     /**
      * Validates the envelope and snapshots its entries.
+     *
      * @param deployments required list without null entries
-     * @param messages required list without null entries
+     * @param messages    required list without null entries
      * @throws IllegalArgumentException if the list is absent or contains null
      */
     public TriggerDeploymentResponse {
@@ -26,6 +28,7 @@ public record TriggerDeploymentResponse(List<DeploymentTriggerResult> deployment
 
     /**
      * Creates outcomes without unassociated tag messages.
+     *
      * @param deployments required outcome list
      */
     public TriggerDeploymentResponse(List<DeploymentTriggerResult> deployments) {

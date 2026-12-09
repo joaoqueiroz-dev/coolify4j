@@ -2,11 +2,13 @@ package dev.joaoqueiroz.coolify4j.resource.application.environmentvariable;
 
 /**
  * Immutable operation acknowledgement without a follow-up read or deployment.
+ *
  * @param message required server acknowledgement
  */
 public record DeleteEnvironmentVariableResponse(String message) {
     /**
      * Validates acknowledgement.
+     *
      * @param message nonblank value
      */
     public DeleteEnvironmentVariableResponse {
@@ -14,5 +16,9 @@ public record DeleteEnvironmentVariableResponse(String message) {
             throw new IllegalArgumentException("Environment variable acknowledgement is incomplete.");
         }
     }
-    @Override public String toString() { return "DeleteEnvironmentVariableResponse[content=redacted]"; }
+
+    @Override
+    public String toString() {
+        return "DeleteEnvironmentVariableResponse[content=redacted]";
+    }
 }

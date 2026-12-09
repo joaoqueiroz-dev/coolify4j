@@ -5,16 +5,49 @@ import java.time.Duration;
 import java.util.stream.Stream;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import org.junit.jupiter.api.*;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerOptions;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.ProxyType;
+import dev.joaoqueiroz.coolify4j.resource.server.Server;
+import dev.joaoqueiroz.coolify4j.resource.server.ServerRole;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerResponse;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.*;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import dev.joaoqueiroz.coolify4j.exception.*;
-import dev.joaoqueiroz.coolify4j.resource.server.*;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.assertj.core.api.Assertions.*;
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.delete;
+import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.patch;
+import static com.github.tomakehurst.wiremock.client.WireMock.patchRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.request;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ServersHttpTest {
     private static final String TOKEN = "42|server-local-secret";
@@ -221,7 +254,8 @@ class ServersHttpTest {
         server.stubFor(request(method(operation), urlPathEqualTo(path(operation))).willReturn(aResponse()
                 .withStatus(expected).withHeader("Content-Type", "application/json").withBody("{remote-secret")));
         assertThatThrownBy(() -> invoke(client(), operation, "srv"))
-                .isInstanceOf(CoolifySerializationException.class).hasNoCause().hasMessageNotContaining("remote-secret");
+                .isInstanceOf(CoolifySerializationException.class).hasNoCause().hasMessageNotContaining("remote" +
+                        "-secret");
     }
 
     @ParameterizedTest

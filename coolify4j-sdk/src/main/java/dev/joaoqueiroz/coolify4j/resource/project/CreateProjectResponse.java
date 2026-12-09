@@ -2,11 +2,13 @@ package dev.joaoqueiroz.coolify4j.resource.project;
 
 /**
  * Immutable acknowledgement returned by the project operation.
+ *
  * @param uuid server-provided uuid
  */
 public record CreateProjectResponse(String uuid) {
     /**
      * Validates the acknowledgement field supplied by the inspected controller.
+     *
      * @param uuid nonblank created project identifier
      * @throws IllegalArgumentException if uuid is absent or blank
      */

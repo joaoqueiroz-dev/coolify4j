@@ -9,7 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class ApiUriTest {
     private final URI base = URI.create("https://coolify.example.com:8443/api/v1");
@@ -18,7 +19,8 @@ class ApiUriTest {
     void encodesQueryKeysAndValuesWithoutChangingTheOriginOrEncodedPath() {
         URI path = ApiUri.append(base, "servers", "a/b");
         URI result = ApiUri.withQuery(path, java.util.Map.of("key &", "a=b?# %é"));
-        assertThat(result).hasToString("https://coolify.example.com:8443/api/v1/servers/a%2Fb?key%20%26=a%3Db%3F%23%20%25%C3%A9");
+        assertThat(result).hasToString("https://coolify.example.com:8443/api/v1/servers/a%2Fb?key%20%26=a%3Db%3F%23" +
+                "%20%25%C3%A9");
         assertThat(result.getHost()).isEqualTo(base.getHost());
         assertThat(result.getRawFragment()).isNull();
         assertThat(ApiUri.withQuery(path, java.util.Map.of())).isEqualTo(path);
@@ -27,7 +29,8 @@ class ApiUriTest {
     @ParameterizedTest
     @ValueSource(strings = {"https://example.com/api/v1?old=true", "https://example.com/api/v1#fragment"})
     void rejectsExistingQueryOrFragmentBeforeAddingParameters(String uri) {
-        assertThatIllegalArgumentException().isThrownBy(() -> ApiUri.withQuery(URI.create(uri), java.util.Map.of("a", "b")));
+        assertThatIllegalArgumentException().isThrownBy(() -> ApiUri.withQuery(URI.create(uri), java.util.Map.of("a",
+                "b")));
     }
 
     @Test

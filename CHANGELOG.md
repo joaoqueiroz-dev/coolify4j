@@ -4,6 +4,10 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ## Unreleased
 
+### Changed
+
+- Standardized Java formatting across SDK sources and tests, with explicit imports, expanded blocks and shared EditorConfig rules for long-term readability.
+
 ### Added
 
 - Application environment-variable listing, creation, key/preview update, bulk upsert and UUID deletion with typed sensitive contracts.

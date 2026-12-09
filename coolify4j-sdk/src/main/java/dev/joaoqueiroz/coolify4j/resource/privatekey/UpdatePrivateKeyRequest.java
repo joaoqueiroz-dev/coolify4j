@@ -30,33 +30,51 @@ public final class UpdatePrivateKeyRequest {
         this.description = builder.description;
     }
 
-    /** @return whether private material was supplied */
-    public boolean hasPrivateKey() { return hasPrivateKey; }
+    /**
+     * @return whether private material was supplied
+     */
+    public boolean hasPrivateKey() {
+        return hasPrivateKey;
+    }
 
-    /** @return sensitive supplied private material, or null when omitted */
-    public String privateKey() { return privateKey; }
+    /**
+     * @return sensitive supplied private material, or null when omitted
+     */
+    public String privateKey() {
+        return privateKey;
+    }
 
-    /** @return a new mutable, non-thread-safe builder */
+    /**
+     * @return a new mutable, non-thread-safe builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** @return whether name is explicitly supplied */
+    /**
+     * @return whether name is explicitly supplied
+     */
     public boolean hasName() {
         return hasName;
     }
 
-    /** @return whether description is explicitly supplied, including null */
+    /**
+     * @return whether description is explicitly supplied, including null
+     */
     public boolean hasDescription() {
         return hasDescription;
     }
 
-    /** @return supplied name, or null; check hasName to distinguish omission */
+    /**
+     * @return supplied name, or null; check hasName to distinguish omission
+     */
     public String name() {
         return name;
     }
 
-    /** @return supplied description, or null; check hasDescription to distinguish omission */
+    /**
+     * @return supplied description, or null; check hasDescription to distinguish omission
+     */
     public String description() {
         return description;
     }
@@ -66,7 +84,9 @@ public final class UpdatePrivateKeyRequest {
         return "UpdatePrivateKeyRequest[content=redacted]";
     }
 
-    /** Mutable partial-update builder; built requests retain independent snapshots. */
+    /**
+     * Mutable partial-update builder; built requests retain independent snapshots.
+     */
     public static final class Builder {
         private boolean hasPrivateKey;
         private String privateKey;
@@ -77,6 +97,7 @@ public final class UpdatePrivateKeyRequest {
 
         /**
          * Replaces private material, transmitted unchanged; base64 creation support does not imply update support.
+         *
          * @param privateKey nonblank sensitive material
          * @return this builder
          */
@@ -91,6 +112,7 @@ public final class UpdatePrivateKeyRequest {
 
         /**
          * Includes name in the update without trimming or local server-rule duplication.
+         *
          * @param name nonblank name; remote normalization applies
          * @return this builder
          */
@@ -102,6 +124,7 @@ public final class UpdatePrivateKeyRequest {
 
         /**
          * Includes description in the update.
+         *
          * @param description new value, or null to send an explicit clearing request
          * @return this builder
          */
@@ -113,6 +136,7 @@ public final class UpdatePrivateKeyRequest {
 
         /**
          * Creates an immutable update.
+         *
          * @return snapshot of supplied fields
          * @throws IllegalArgumentException if no fields were supplied
          */

@@ -21,27 +21,37 @@ public final class UpdateProjectRequest {
         this.description = builder.description;
     }
 
-    /** @return a new mutable, non-thread-safe builder */
+    /**
+     * @return a new mutable, non-thread-safe builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** @return whether name is explicitly supplied, including null */
+    /**
+     * @return whether name is explicitly supplied, including null
+     */
     public boolean hasName() {
         return hasName;
     }
 
-    /** @return whether description is explicitly supplied, including null */
+    /**
+     * @return whether description is explicitly supplied, including null
+     */
     public boolean hasDescription() {
         return hasDescription;
     }
 
-    /** @return supplied name, or null; check hasName to distinguish omission */
+    /**
+     * @return supplied name, or null; check hasName to distinguish omission
+     */
     public String name() {
         return name;
     }
 
-    /** @return supplied description, or null; check hasDescription to distinguish omission */
+    /**
+     * @return supplied description, or null; check hasDescription to distinguish omission
+     */
     public String description() {
         return description;
     }
@@ -51,7 +61,9 @@ public final class UpdateProjectRequest {
         return "UpdateProjectRequest[content=redacted]";
     }
 
-    /** Mutable partial-update builder; built requests retain independent snapshots. */
+    /**
+     * Mutable partial-update builder; built requests retain independent snapshots.
+     */
     public static final class Builder {
         private boolean hasName;
         private boolean hasDescription;
@@ -63,6 +75,7 @@ public final class UpdateProjectRequest {
 
         /**
          * Includes name in the update without trimming or local server-rule duplication.
+         *
          * @param name new value or explicit null; remote normalization applies
          * @return this builder
          */
@@ -74,6 +87,7 @@ public final class UpdateProjectRequest {
 
         /**
          * Includes description in the update.
+         *
          * @param description new value, or null to send an explicit clearing request
          * @return this builder
          */
@@ -85,6 +99,7 @@ public final class UpdateProjectRequest {
 
         /**
          * Creates an immutable update.
+         *
          * @return snapshot of supplied fields
          * @throws IllegalArgumentException if no fields were supplied
          */

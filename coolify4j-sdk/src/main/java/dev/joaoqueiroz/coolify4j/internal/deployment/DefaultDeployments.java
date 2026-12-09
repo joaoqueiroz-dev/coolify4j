@@ -6,14 +6,23 @@ import java.util.Locale;
 import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
-import dev.joaoqueiroz.coolify4j.resource.deployment.*;
+import dev.joaoqueiroz.coolify4j.resource.deployment.CancelDeploymentResponse;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployment;
+import dev.joaoqueiroz.coolify4j.resource.deployment.DeploymentHistory;
+import dev.joaoqueiroz.coolify4j.resource.deployment.DeploymentTriggerResult;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentRequest;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentResponse;
 
-/** Internal deployment operations; not a supported public SDK contract. */
+/**
+ * Internal deployment operations; not a supported public SDK contract.
+ */
 public final class DefaultDeployments implements Deployments {
     private final ApiTransport transport;
 
     /**
      * Creates resource operations sharing the existing transport.
+     *
      * @param transport shared transport
      */
     public DefaultDeployments(ApiTransport transport) {
@@ -91,8 +100,9 @@ public final class DefaultDeployments implements Deployments {
     private static void validateIdentifier(String uuid) {
         if (uuid == null || uuid.isBlank() || uuid.equals(".") || uuid.equals("..")
                 || uuid.codePoints().anyMatch(character -> Character.isWhitespace(character)
-                        || Character.isSpaceChar(character) || Character.isISOControl(character))) {
-            throw new IllegalArgumentException("Deployment/application identifier must be nonblank without whitespace, controls, or dot segments.");
+                || Character.isSpaceChar(character) || Character.isISOControl(character))) {
+            throw new IllegalArgumentException("Deployment/application identifier must be nonblank without " +
+                    "whitespace, controls, or dot segments.");
         }
     }
 

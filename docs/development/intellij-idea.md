@@ -34,6 +34,12 @@ Open **Settings > Build, Execution, Deployment > Build Tools > Maven** (`Ctrl+Al
 
 The JDK running IntelliJ does not automatically configure the project SDK, Maven runner, or terminal PATH. The repository does not include a Maven Wrapper yet.
 
+## Apply the shared Java style
+
+Keep **Editor > Code Style > Enable EditorConfig support** enabled. The root `.editorconfig` defines Java indentation, wrapping, braces and explicit-import conventions for sources and tests. Use **Reformat Code** (`Ctrl+Alt+L`) and **Optimize Imports** (`Ctrl+Alt+O`) before submitting a change. See [Java formatting](../../CONTRIBUTING.md#java-formatting) for the project conventions.
+
+For a full style check, IntelliJ's command-line formatter supports `format -d -allowDefaults -r -m "*.java" coolify4j-sdk/src`; run it through the IntelliJ launcher for your installation. The `-d` option validates without changing files. See the [official command-line formatter documentation](https://www.jetbrains.com/help/idea/command-line-formatter.html). It starts a background IDE instance and normally requires the GUI instance to be closed; isolated IDE configuration is an advanced alternative. Maven does not enforce formatting yet.
+
 ## Run the first build
 
 In the Maven tool window, select **Execute Maven Goal**, choose the root project, and enter:

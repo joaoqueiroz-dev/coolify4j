@@ -1,11 +1,19 @@
 package dev.joaoqueiroz.coolify4j.resource.server;
 
-/** Supported ProxyType request values. */
+/**
+ * Supported ProxyType request values.
+ */
 public enum ProxyType {
-    /** Sends traefik. */
+    /**
+     * Sends traefik.
+     */
     TRAEFIK,
-    /** Sends caddy. */
+    /**
+     * Sends caddy.
+     */
     CADDY,
-    /** Sends none. */
+    /**
+     * Sends none.
+     */
     NONE
 }

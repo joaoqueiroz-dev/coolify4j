@@ -107,227 +107,317 @@ public final class UpdateServerRequest {
         this.hasBackupCompressionCpuPercentage = builder.hasBackupCompressionCpuPercentage;
     }
 
-    /** @return a new mutable, non-thread-safe builder */
+    /**
+     * @return a new mutable, non-thread-safe builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** @return supplied name, possibly null */
+    /**
+     * @return supplied name, possibly null
+     */
     public String name() {
         return name;
     }
 
-    /** @return whether name was explicitly supplied, including null */
+    /**
+     * @return whether name was explicitly supplied, including null
+     */
     public boolean hasName() {
         return hasName;
     }
 
-    /** @return supplied description, possibly null */
+    /**
+     * @return supplied description, possibly null
+     */
     public String description() {
         return description;
     }
 
-    /** @return whether description was explicitly supplied, including null */
+    /**
+     * @return whether description was explicitly supplied, including null
+     */
     public boolean hasDescription() {
         return hasDescription;
     }
 
-    /** @return supplied ip, possibly null */
+    /**
+     * @return supplied ip, possibly null
+     */
     public String ip() {
         return ip;
     }
 
-    /** @return whether ip was explicitly supplied, including null */
+    /**
+     * @return whether ip was explicitly supplied, including null
+     */
     public boolean hasIp() {
         return hasIp;
     }
 
-    /** @return supplied port, possibly null */
+    /**
+     * @return supplied port, possibly null
+     */
     public Integer port() {
         return port;
     }
 
-    /** @return whether port was explicitly supplied, including null */
+    /**
+     * @return whether port was explicitly supplied, including null
+     */
     public boolean hasPort() {
         return hasPort;
     }
 
-    /** @return supplied user, possibly null */
+    /**
+     * @return supplied user, possibly null
+     */
     public String user() {
         return user;
     }
 
-    /** @return whether user was explicitly supplied, including null */
+    /**
+     * @return whether user was explicitly supplied, including null
+     */
     public boolean hasUser() {
         return hasUser;
     }
 
-    /** @return supplied private_key_uuid, possibly null */
+    /**
+     * @return supplied private_key_uuid, possibly null
+     */
     public String privateKeyUuid() {
         return privateKeyUuid;
     }
 
-    /** @return whether private_key_uuid was explicitly supplied, including null */
+    /**
+     * @return whether private_key_uuid was explicitly supplied, including null
+     */
     public boolean hasPrivateKeyUuid() {
         return hasPrivateKeyUuid;
     }
 
-    /** @return supplied server_role, possibly null */
+    /**
+     * @return supplied server_role, possibly null
+     */
     public ServerRole serverRole() {
         return serverRole;
     }
 
-    /** @return whether server_role was explicitly supplied, including null */
+    /**
+     * @return whether server_role was explicitly supplied, including null
+     */
     public boolean hasServerRole() {
         return hasServerRole;
     }
 
-    /** @return supplied instant_validate, possibly null */
+    /**
+     * @return supplied instant_validate, possibly null
+     */
     public Boolean instantValidate() {
         return instantValidate;
     }
 
-    /** @return whether instant_validate was explicitly supplied, including null */
+    /**
+     * @return whether instant_validate was explicitly supplied, including null
+     */
     public boolean hasInstantValidate() {
         return hasInstantValidate;
     }
 
-    /** @return supplied proxy_type, possibly null */
+    /**
+     * @return supplied proxy_type, possibly null
+     */
     public ProxyType proxyType() {
         return proxyType;
     }
 
-    /** @return whether proxy_type was explicitly supplied, including null */
+    /**
+     * @return whether proxy_type was explicitly supplied, including null
+     */
     public boolean hasProxyType() {
         return hasProxyType;
     }
 
-    /** @return supplied concurrent_builds, possibly null */
+    /**
+     * @return supplied concurrent_builds, possibly null
+     */
     public Integer concurrentBuilds() {
         return concurrentBuilds;
     }
 
-    /** @return whether concurrent_builds was explicitly supplied, including null */
+    /**
+     * @return whether concurrent_builds was explicitly supplied, including null
+     */
     public boolean hasConcurrentBuilds() {
         return hasConcurrentBuilds;
     }
 
-    /** @return supplied dynamic_timeout, possibly null */
+    /**
+     * @return supplied dynamic_timeout, possibly null
+     */
     public Integer dynamicTimeoutSeconds() {
         return dynamicTimeoutSeconds;
     }
 
-    /** @return whether dynamic_timeout was explicitly supplied, including null */
+    /**
+     * @return whether dynamic_timeout was explicitly supplied, including null
+     */
     public boolean hasDynamicTimeoutSeconds() {
         return hasDynamicTimeoutSeconds;
     }
 
-    /** @return supplied deployment_queue_limit, possibly null */
+    /**
+     * @return supplied deployment_queue_limit, possibly null
+     */
     public Integer deploymentQueueLimit() {
         return deploymentQueueLimit;
     }
 
-    /** @return whether deployment_queue_limit was explicitly supplied, including null */
+    /**
+     * @return whether deployment_queue_limit was explicitly supplied, including null
+     */
     public boolean hasDeploymentQueueLimit() {
         return hasDeploymentQueueLimit;
     }
 
-    /** @return supplied server_disk_usage_notification_threshold, possibly null */
+    /**
+     * @return supplied server_disk_usage_notification_threshold, possibly null
+     */
     public Integer diskUsageNotificationThreshold() {
         return diskUsageNotificationThreshold;
     }
 
-    /** @return whether server_disk_usage_notification_threshold was explicitly supplied, including null */
+    /**
+     * @return whether server_disk_usage_notification_threshold was explicitly supplied, including null
+     */
     public boolean hasDiskUsageNotificationThreshold() {
         return hasDiskUsageNotificationThreshold;
     }
 
-    /** @return supplied server_disk_usage_check_frequency, possibly null */
+    /**
+     * @return supplied server_disk_usage_check_frequency, possibly null
+     */
     public String diskUsageCheckFrequency() {
         return diskUsageCheckFrequency;
     }
 
-    /** @return whether server_disk_usage_check_frequency was explicitly supplied, including null */
+    /**
+     * @return whether server_disk_usage_check_frequency was explicitly supplied, including null
+     */
     public boolean hasDiskUsageCheckFrequency() {
         return hasDiskUsageCheckFrequency;
     }
 
-    /** @return supplied server_disk_usage_notification_interval_hours, possibly null */
+    /**
+     * @return supplied server_disk_usage_notification_interval_hours, possibly null
+     */
     public Integer diskUsageNotificationIntervalHours() {
         return diskUsageNotificationIntervalHours;
     }
 
-    /** @return whether server_disk_usage_notification_interval_hours was explicitly supplied, including null */
+    /**
+     * @return whether server_disk_usage_notification_interval_hours was explicitly supplied, including null
+     */
     public boolean hasDiskUsageNotificationIntervalHours() {
         return hasDiskUsageNotificationIntervalHours;
     }
 
-    /** @return supplied connection_timeout, possibly null */
+    /**
+     * @return supplied connection_timeout, possibly null
+     */
     public Integer connectionTimeoutSeconds() {
         return connectionTimeoutSeconds;
     }
 
-    /** @return whether connection_timeout was explicitly supplied, including null */
+    /**
+     * @return whether connection_timeout was explicitly supplied, including null
+     */
     public boolean hasConnectionTimeoutSeconds() {
         return hasConnectionTimeoutSeconds;
     }
 
-    /** @return supplied is_terminal_enabled, possibly null */
+    /**
+     * @return supplied is_terminal_enabled, possibly null
+     */
     public Boolean terminalEnabled() {
         return terminalEnabled;
     }
 
-    /** @return whether is_terminal_enabled was explicitly supplied, including null */
+    /**
+     * @return whether is_terminal_enabled was explicitly supplied, including null
+     */
     public boolean hasTerminalEnabled() {
         return hasTerminalEnabled;
     }
 
-    /** @return supplied wildcard_domain, possibly null */
+    /**
+     * @return supplied wildcard_domain, possibly null
+     */
     public String wildcardDomain() {
         return wildcardDomain;
     }
 
-    /** @return whether wildcard_domain was explicitly supplied, including null */
+    /**
+     * @return whether wildcard_domain was explicitly supplied, including null
+     */
     public boolean hasWildcardDomain() {
         return hasWildcardDomain;
     }
 
-    /** @return supplied public_ipv4, possibly null */
+    /**
+     * @return supplied public_ipv4, possibly null
+     */
     public String publicIpv4() {
         return publicIpv4;
     }
 
-    /** @return whether public_ipv4 was explicitly supplied, including null */
+    /**
+     * @return whether public_ipv4 was explicitly supplied, including null
+     */
     public boolean hasPublicIpv4() {
         return hasPublicIpv4;
     }
 
-    /** @return supplied public_ipv6, possibly null */
+    /**
+     * @return supplied public_ipv6, possibly null
+     */
     public String publicIpv6() {
         return publicIpv6;
     }
 
-    /** @return whether public_ipv6 was explicitly supplied, including null */
+    /**
+     * @return whether public_ipv6 was explicitly supplied, including null
+     */
     public boolean hasPublicIpv6() {
         return hasPublicIpv6;
     }
 
-    /** @return supplied server_timezone, possibly null */
+    /**
+     * @return supplied server_timezone, possibly null
+     */
     public String serverTimezone() {
         return serverTimezone;
     }
 
-    /** @return whether server_timezone was explicitly supplied, including null */
+    /**
+     * @return whether server_timezone was explicitly supplied, including null
+     */
     public boolean hasServerTimezone() {
         return hasServerTimezone;
     }
 
-    /** @return supplied backup_compression_cpu_percentage, possibly null */
+    /**
+     * @return supplied backup_compression_cpu_percentage, possibly null
+     */
     public Integer backupCompressionCpuPercentage() {
         return backupCompressionCpuPercentage;
     }
 
-    /** @return whether backup_compression_cpu_percentage was explicitly supplied, including null */
+    /**
+     * @return whether backup_compression_cpu_percentage was explicitly supplied, including null
+     */
     public boolean hasBackupCompressionCpuPercentage() {
         return hasBackupCompressionCpuPercentage;
     }
@@ -337,7 +427,9 @@ public final class UpdateServerRequest {
         return "UpdateServerRequest[content=redacted]";
     }
 
-    /** Mutable builder; built requests retain independent snapshots. */
+    /**
+     * Mutable builder; built requests retain independent snapshots.
+     */
     public static final class Builder {
         private String name;
         private boolean hasName;
@@ -389,6 +481,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies name.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -400,6 +493,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies description.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -411,6 +505,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies ip.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -422,6 +517,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies port.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -433,6 +529,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies user.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -444,6 +541,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies private_key_uuid.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -455,6 +553,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies server_role.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -466,6 +565,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies instant_validate (may queue server validation).
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -477,6 +577,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies proxy_type (a change may start a proxy).
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -488,6 +589,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies concurrent_builds.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -499,6 +601,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies dynamic_timeout.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -510,6 +613,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies deployment_queue_limit.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -521,6 +625,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies server_disk_usage_notification_threshold.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -532,6 +637,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies server_disk_usage_check_frequency.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -543,6 +649,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies server_disk_usage_notification_interval_hours.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -554,6 +661,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies connection_timeout.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -565,6 +673,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies is_terminal_enabled.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -576,6 +685,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies wildcard_domain.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -587,6 +697,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies public_ipv4.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -598,6 +709,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies public_ipv6.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -609,6 +721,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies server_timezone.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -620,6 +733,7 @@ public final class UpdateServerRequest {
 
         /**
          * Supplies backup_compression_cpu_percentage.
+         *
          * @param value new value or explicit null; server rules apply
          * @return this builder
          */
@@ -631,6 +745,7 @@ public final class UpdateServerRequest {
 
         /**
          * Creates an immutable snapshot after local validation.
+         *
          * @return immutable request
          * @throws IllegalArgumentException if local requirements are not satisfied
          */

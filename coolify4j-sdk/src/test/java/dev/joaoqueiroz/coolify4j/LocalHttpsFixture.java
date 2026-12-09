@@ -4,13 +4,17 @@ import java.net.http.HttpClient;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
+import java.time.Duration;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
-import java.time.Duration;
+
 import com.github.tomakehurst.wiremock.WireMockServer;
+
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 
-/** Local HTTPS fixture with an ephemeral certificate and client-scoped trust. */
+/**
+ * Local HTTPS fixture with an ephemeral certificate and client-scoped trust.
+ */
 record LocalHttpsFixture(WireMockServer server, HttpClient httpClient) implements AutoCloseable {
     static LocalHttpsFixture start(Path tlsDirectory) throws Exception {
         Path keyStorePath = tlsDirectory.resolve("local-test.p12");
