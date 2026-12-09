@@ -13,14 +13,14 @@ package dev.joaoqueiroz.coolify4j.resource.server;
 public record DeleteServerOptions(boolean force, boolean deleteFromProvider, boolean removeSshKey,
                                   boolean removeResourcesFromServer) {
     /**
-     * @return conservative SDK defaults with all flags false
+     * {@return conservative SDK defaults with all flags false}
      */
     public static DeleteServerOptions defaults() {
         return new DeleteServerOptions(false, false, false, false);
     }
 
     /**
-     * @return a builder with every flag false
+     * {@return a builder with every flag false}
      */
     public static Builder builder() {
         return new Builder();
@@ -84,7 +84,7 @@ public record DeleteServerOptions(boolean force, boolean deleteFromProvider, boo
         }
 
         /**
-         * @return an immutable snapshot
+         * {@return an immutable snapshot}
          */
         public DeleteServerOptions build() {
             return new DeleteServerOptions(force, deleteFromProvider, removeSshKey, removeResourcesFromServer);

@@ -43,77 +43,77 @@ public final class CreateServerRequest {
     }
 
     /**
-     * @return a new mutable, non-thread-safe builder
+     * {@return a new mutable, non-thread-safe builder}
      */
     public static Builder builder() {
         return new Builder();
     }
 
     /**
-     * @return supplied name, possibly null
+     * {@return supplied name, possibly null}
      */
     public String name() {
         return name;
     }
 
     /**
-     * @return supplied description, possibly null
+     * {@return supplied description, possibly null}
      */
     public String description() {
         return description;
     }
 
     /**
-     * @return supplied ip, possibly null
+     * {@return supplied ip, possibly null}
      */
     public String ip() {
         return ip;
     }
 
     /**
-     * @return supplied port, possibly null
+     * {@return supplied port, possibly null}
      */
     public Integer port() {
         return port;
     }
 
     /**
-     * @return supplied user, possibly null
+     * {@return supplied user, possibly null}
      */
     public String user() {
         return user;
     }
 
     /**
-     * @return supplied private_key_uuid, possibly null
+     * {@return supplied private_key_uuid, possibly null}
      */
     public String privateKeyUuid() {
         return privateKeyUuid;
     }
 
     /**
-     * @return supplied server_role, possibly null
+     * {@return supplied server_role, possibly null}
      */
     public ServerRole serverRole() {
         return serverRole;
     }
 
     /**
-     * @return supplied instant_validate, possibly null
+     * {@return supplied instant_validate, possibly null}
      */
     public Boolean instantValidate() {
         return instantValidate;
     }
 
     /**
-     * @return supplied proxy_type, possibly null
+     * {@return supplied proxy_type, possibly null}
      */
     public ProxyType proxyType() {
         return proxyType;
     }
 
     /**
-     * @return supplied ssh_host_key, possibly null
+     * {@return supplied ssh_host_key, possibly null}
      */
     public String sshHostKey() {
         return sshHostKey;

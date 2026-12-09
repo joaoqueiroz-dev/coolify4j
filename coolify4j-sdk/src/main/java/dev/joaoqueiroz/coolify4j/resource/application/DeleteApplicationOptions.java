@@ -15,7 +15,7 @@ public record DeleteApplicationOptions(boolean deleteConfigurations, boolean del
                                        boolean dockerCleanup, boolean deleteConnectedNetworks,
                                        boolean deleteBackups) {
     /**
-     * @return explicit all-false cleanup choices, not a dry run
+     * {@return explicit all-false cleanup choices, not a dry run}
      */
     public static DeleteApplicationOptions defaults() {
         return new DeleteApplicationOptions(false, false, false, false, false);

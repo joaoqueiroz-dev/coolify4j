@@ -15,32 +15,32 @@ import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
  */
 public interface Applications {
     /**
-     * @return application-scoped previews operations sharing this client's transport
+     * {@return application-scoped previews operations sharing this client's transport}
      */
     ApplicationPreviews previews();
 
     /**
-     * @return application-scoped tags operations sharing this client's transport
+     * {@return application-scoped tags operations sharing this client's transport}
      */
     ApplicationTags tags();
 
     /**
-     * @return application-scoped destinations operations sharing this client's transport
+     * {@return application-scoped destinations operations sharing this client's transport}
      */
     ApplicationDestinations destinations();
 
     /**
-     * @return application-scoped storage and volume-backup operations sharing transport
+     * {@return application-scoped storage and volume-backup operations sharing transport}
      */
     ApplicationStorages storages();
 
     /**
-     * @return application-scoped variable operations sharing this client's transport
+     * {@return application-scoped variable operations sharing this client's transport}
      */
     ApplicationEnvironmentVariables environmentVariables();
 
     /**
-     * @return immutable application metadata list; requires read
+     * {@return immutable application metadata list; requires read}
      */
     List<Application> list();
 

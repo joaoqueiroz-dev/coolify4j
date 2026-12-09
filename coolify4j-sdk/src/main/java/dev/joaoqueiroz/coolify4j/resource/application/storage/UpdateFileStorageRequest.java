@@ -39,35 +39,35 @@ public final class UpdateFileStorageRequest {
     }
 
     /**
-     * @return explicit selector
+     * {@return explicit selector}
      */
     public StorageReference reference() {
         return reference;
     }
 
     /**
-     * @return supplied mountPath, or null when omitted
+     * {@return supplied mountPath, or null when omitted}
      */
     public String mountPath() {
         return mountPath;
     }
 
     /**
-     * @return supplied previewSuffixEnabled, or null when omitted
+     * {@return supplied previewSuffixEnabled, or null when omitted}
      */
     public Boolean previewSuffixEnabled() {
         return previewSuffixEnabled;
     }
 
     /**
-     * @return supplied content; sensitive null can be explicit
+     * {@return supplied content; sensitive null can be explicit}
      */
     public String content() {
         return content;
     }
 
     /**
-     * @return whether content was supplied, including null
+     * {@return whether content was supplied, including null}
      */
     public boolean hasContent() {
         return hasContent;
@@ -127,7 +127,7 @@ public final class UpdateFileStorageRequest {
         }
 
         /**
-         * @return immutable validated update
+         * {@return immutable validated update}
          */
         public UpdateFileStorageRequest build() {
             return new UpdateFileStorageRequest(this);

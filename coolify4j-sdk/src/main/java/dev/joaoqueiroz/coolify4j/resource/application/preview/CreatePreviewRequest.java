@@ -41,6 +41,8 @@ public final class CreatePreviewRequest {
     }
 
     /**
+     * Creates a builder for a preview's pull request identifier.
+     *
      * @param pullRequestId positive preview identifier, at most Integer.MAX_VALUE
      * @return mutable builder; built requests are independent snapshots
      */
@@ -49,49 +51,49 @@ public final class CreatePreviewRequest {
     }
 
     /**
-     * @return positive preview identifier
+     * {@return positive preview identifier}
      */
     public int pullRequestId() {
         return pullRequestId;
     }
 
     /**
-     * @return optional unchanged URL, validated by the server
+     * {@return optional unchanged URL, validated by the server}
      */
     public String pullRequestHtmlUrl() {
         return pullRequestHtmlUrl;
     }
 
     /**
-     * @return optional Git provider
+     * {@return optional Git provider}
      */
     public PreviewGitType gitType() {
         return gitType;
     }
 
     /**
-     * @return optional commit SHA
+     * {@return optional commit SHA}
      */
     public String commit() {
         return commit;
     }
 
     /**
-     * @return optional Docker image tag
+     * {@return optional Docker image tag}
      */
     public String dockerTag() {
         return dockerTag;
     }
 
     /**
-     * @return optional rebuild-without-cache choice; the server defaults to false
+     * {@return optional rebuild-without-cache choice; the server defaults to false}
      */
     public Boolean force() {
         return force;
     }
 
     /**
-     * @return optional deployment choice; the server defaults to true
+     * {@return optional deployment choice; the server defaults to true}
      */
     public Boolean instantDeploy() {
         return instantDeploy;
@@ -131,6 +133,8 @@ public final class CreatePreviewRequest {
         }
 
         /**
+         * Selects the Git provider for preview creation or redeployment.
+         *
          * @param value provider, or null to use the preview/source provider
          * @return this builder
          */
@@ -140,6 +144,8 @@ public final class CreatePreviewRequest {
         }
 
         /**
+         * Selects an explicit Git commit for the preview deployment.
+         *
          * @param value 7 to 40 hexadecimal characters, or null to omit
          * @return this builder
          */
@@ -149,6 +155,8 @@ public final class CreatePreviewRequest {
         }
 
         /**
+         * Selects the image tag for a Docker Image preview.
+         *
          * @param value Docker Image tag, or null to preserve an existing preview tag
          * @return this builder
          */
@@ -158,6 +166,8 @@ public final class CreatePreviewRequest {
         }
 
         /**
+         * Controls whether deployment rebuilds without the existing cache.
+         *
          * @param value rebuild without cache, or null to use the server default
          * @return this builder
          */
@@ -167,6 +177,8 @@ public final class CreatePreviewRequest {
         }
 
         /**
+         * Controls whether preview configuration also requests a deployment.
+         *
          * @param value false to configure without deployment, or null to use the server default
          * @return this builder
          */
@@ -176,7 +188,7 @@ public final class CreatePreviewRequest {
         }
 
         /**
-         * @return validated immutable snapshot
+         * {@return validated immutable snapshot}
          */
         public CreatePreviewRequest build() {
             return new CreatePreviewRequest(this);

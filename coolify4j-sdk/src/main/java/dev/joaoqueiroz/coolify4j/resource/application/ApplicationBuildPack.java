@@ -31,7 +31,7 @@ public enum ApplicationBuildPack {
     }
 
     /**
-     * @return the exact API value
+     * {@return the exact API value}
      */
     public String wireValue() {
         return wireValue;

@@ -44,35 +44,35 @@ public final class CreateFileStorageRequest {
     }
 
     /**
-     * @return mount mode
+     * {@return mount mode}
      */
     public FileMountMode mode() {
         return mode;
     }
 
     /**
-     * @return container path
+     * {@return container path}
      */
     public String mountPath() {
         return mountPath;
     }
 
     /**
-     * @return optional host path
+     * {@return optional host path}
      */
     public String fsPath() {
         return fsPath;
     }
 
     /**
-     * @return whether content was supplied, including null
+     * {@return whether content was supplied, including null}
      */
     public boolean hasContent() {
         return hasContent;
     }
 
     /**
-     * @return sensitive supplied content; null can also mean omission
+     * {@return sensitive supplied content; null can also mean omission}
      */
     public String content() {
         return content;

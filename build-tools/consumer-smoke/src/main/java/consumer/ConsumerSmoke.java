@@ -1,0 +1,38 @@
+package consumer;
+
+import dev.joaoqueiroz.coolify4j.CoolifyClient;
+import dev.joaoqueiroz.coolify4j.resource.application.destination.AddApplicationDestinationRequest;
+import dev.joaoqueiroz.coolify4j.resource.application.preview.CreatePreviewRequest;
+
+/**
+ * Checks the installed SDK and its transitive runtime dependencies outside the SDK reactor.
+ */
+public final class ConsumerSmoke {
+    private ConsumerSmoke() {
+    }
+
+    /**
+     * Creates local contracts only; no operation contacts a Coolify instance.
+     *
+     * @param arguments unused
+     */
+    public static void main(String[] arguments) {
+        CoolifyClient client = CoolifyClient.builder()
+                .baseUrl("https://coolify.example.com")
+                .apiToken("local-smoke-placeholder")
+                .build();
+
+        if (client.projects() == null || client.applications().previews() == null
+                || client.applications().tags() == null || client.applications().destinations() == null) {
+            throw new IllegalStateException("Public resource contracts were not available to the consumer.");
+        }
+
+        CreatePreviewRequest preview = CreatePreviewRequest.builder(42).instantDeploy(false).build();
+        AddApplicationDestinationRequest destination = new AddApplicationDestinationRequest("existing-destination");
+        if (preview.pullRequestId() != 42 || !destination.destinationUuid().equals("existing-destination")) {
+            throw new IllegalStateException("Public request contracts were not available to the consumer.");
+        }
+
+        System.out.println("Standalone SDK consumer passed without contacting Coolify.");
+    }
+}

@@ -63,28 +63,28 @@ public final class CoolifyClient {
     }
 
     /**
-     * @return thread-safe private-key operations sharing this client's transport
+     * {@return thread-safe private-key operations sharing this client's transport}
      */
     public PrivateKeys privateKeys() {
         return privateKeys;
     }
 
     /**
-     * @return thread-safe core application operations sharing this client's transport
+     * {@return thread-safe core application operations sharing this client's transport}
      */
     public Applications applications() {
         return applications;
     }
 
     /**
-     * @return thread-safe deployment operations sharing this client's transport
+     * {@return thread-safe deployment operations sharing this client's transport}
      */
     public Deployments deployments() {
         return deployments;
     }
 
     /**
-     * @return thread-safe server operations sharing this client's transport
+     * {@return thread-safe server operations sharing this client's transport}
      */
     public Servers servers() {
         return servers;

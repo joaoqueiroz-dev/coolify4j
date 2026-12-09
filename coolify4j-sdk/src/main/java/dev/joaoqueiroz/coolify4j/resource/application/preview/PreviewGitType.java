@@ -28,7 +28,7 @@ public enum PreviewGitType {
     }
 
     /**
-     * @return exact API provider value
+     * {@return exact API provider value}
      */
     public String wireValue() {
         return wireValue;

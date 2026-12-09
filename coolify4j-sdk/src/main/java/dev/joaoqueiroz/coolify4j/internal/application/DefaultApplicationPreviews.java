@@ -23,6 +23,8 @@ public final class DefaultApplicationPreviews implements ApplicationPreviews {
     private final ApiTransport transport;
 
     /**
+     * Creates preview operations using the client's shared transport.
+     *
      * @param transport shared client transport
      */
     public DefaultApplicationPreviews(ApiTransport transport) {

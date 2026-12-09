@@ -73,49 +73,49 @@ public final class CreateApplicationRequest {
     }
 
     /**
-     * @return creation origin
+     * {@return creation origin}
      */
     public ApplicationSource source() {
         return source;
     }
 
     /**
-     * @return project UUID
+     * {@return project UUID}
      */
     public String projectUuid() {
         return projectUuid;
     }
 
     /**
-     * @return server UUID
+     * {@return server UUID}
      */
     public String serverUuid() {
         return serverUuid;
     }
 
     /**
-     * @return optional environment name, looked up before UUID upstream
+     * {@return optional environment name, looked up before UUID upstream}
      */
     public String environmentName() {
         return environmentName;
     }
 
     /**
-     * @return optional environment UUID
+     * {@return optional environment UUID}
      */
     public String environmentUuid() {
         return environmentUuid;
     }
 
     /**
-     * @return optional destination UUID
+     * {@return optional destination UUID}
      */
     public String destinationUuid() {
         return destinationUuid;
     }
 
     /**
-     * @return immutable configuration
+     * {@return immutable configuration}
      */
     public ApplicationConfiguration configuration() {
         return configuration;
