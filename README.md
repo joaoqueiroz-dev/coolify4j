@@ -8,12 +8,29 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
-- First release candidate: `0.1.0-alpha.2` (not published).
+- First published alpha: `0.1.0-alpha.2`.
 - Minimum target Java version: 17.
-- No artifacts have been published to Maven Central.
+- The SDK and its parent POM, sources and Javadoc are available on Maven Central.
 - No Coolify versions have been validated through real integration tests.
 
-Further public API design, dependencies, and endpoint coverage require maintainer approval. There is no installable release yet.
+Further public API design, dependencies, and endpoint coverage require maintainer approval.
+
+## Installation and Javadoc
+
+```xml
+<dependency>
+    <groupId>dev.joaoqueiroz.coolify4j</groupId>
+    <artifactId>coolify4j-sdk</artifactId>
+    <version>0.1.0-alpha.2</version>
+</dependency>
+```
+
+The alpha targets Java 17 and is available from Maven Central without an additional repository declaration.
+The [Javadoc site](https://joaoqueiroz-dev.github.io/coolify4j/) is prepared for GitHub Pages; its initial activation and
+deployment are pending. See the [Javadoc publishing guide](docs/development/javadoc-pages.md) for setup, local preview
+and version retention. The published
+[Javadoc JAR](https://repo.maven.apache.org/maven2/dev/joaoqueiroz/coolify4j/coolify4j-sdk/0.1.0-alpha.2/coolify4j-sdk-0.1.0-alpha.2-javadoc.jar)
+can also be downloaded and extracted locally.
 
 ## Release preparation
 

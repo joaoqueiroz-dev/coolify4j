@@ -29,3 +29,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0009: Application storage and volume backups](0009-application-storage-and-backups.md) — Proposed.
 
 - [ADR 0010: First-alpha packaging and publication](0010-first-release-publishing.md) — Proposed implementation policy.
+
+- [ADR 0011: Versioned Javadoc from published artifacts](0011-versioned-javadoc-pages.md) — Proposed implementation policy.
