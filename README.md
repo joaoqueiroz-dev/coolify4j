@@ -332,6 +332,10 @@ Saving file content can initiate immediate or background remote writes. Reads ma
 
 See the [manage application previews contracts and usage](docs/api/application-previews.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
 
+## Manage application tags
+
+See the [manage application tags contracts and usage](docs/api/application-tags.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
 ## Repository layout
 
 ```text

@@ -280,6 +280,10 @@ Errors include 400/401/403/404/409/422/429/5xx. All unexpected statuses are pres
 
 See [the previews endpoint inventory](application-previews.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
 
+## Manage application tags contract reference
+
+See [the tags endpoint inventory](application-tags.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
+
 ## Validation matrix
 
 | Validation | Result |
