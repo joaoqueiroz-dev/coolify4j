@@ -1,0 +1,113 @@
+name: Prepare Maven Central release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Candidate version matching the main POMs and existing v-version tag
+        required: true
+        type: string
+        default: 0.1.0-alpha.1
+      upload:
+        description: Upload for Sonatype validation (final publication remains manual)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the dispatched commit and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate main, version, coordinates and tag
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: >-
+          ./build-tools/release/validate-release.ps1
+          -Version $env:RELEASE_VERSION -Ref $env:GITHUB_REF -Commit $env:GITHUB_SHA
+
+  verify:
+    name: Verify release
+    needs: validate
+    uses: ./.github/workflows/verify.yml
+
+  sign:
+    name: Sign and prepare bundle
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: maven-central
+    steps:
+      - name: Check out the dispatched commit and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recheck the release before signing
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: >-
+          ./build-tools/release/validate-release.ps1
+          -Version $env:RELEASE_VERSION -Ref $env:GITHUB_REF -Commit $env:GITHUB_SHA
+      - name: Set up Java and environment-based Maven credentials
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+      - name: Sign a downloadable bundle without uploading to Sonatype
+        if: ${{ !inputs.upload }}
+        env:
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY_FINGERPRINT: ${{ secrets.MAVEN_GPG_KEY_FINGERPRINT }}
+        run: |
+          for name in MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE MAVEN_GPG_KEY_FINGERPRINT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Required environment secret is missing: $name"
+              exit 1
+            fi
+          done
+          mvn -B -ntp -Prelease -Dgpg.signer=bc -Dgpg.useagent=false -Dcentral.skipUpload=true clean deploy
+      - name: Sign and upload for Sonatype validation
+        if: ${{ inputs.upload }}
+        env:
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+          MAVEN_GPG_KEY_FINGERPRINT: ${{ secrets.MAVEN_GPG_KEY_FINGERPRINT }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          for name in MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE MAVEN_GPG_KEY_FINGERPRINT CENTRAL_USERNAME CENTRAL_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Required environment secret is missing: $name"
+              exit 1
+            fi
+          done
+          mvn -B -ntp -Prelease -Dgpg.signer=bc -Dgpg.useagent=false -Dcentral.skipUpload=false clean deploy
+      - name: Save the signed release bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coolify4j-${{ inputs.version }}-signed-bundle
+          path: target/central-publishing/central-bundle.zip
+          if-no-files-found: error
+          retention-days: 7

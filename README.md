@@ -22,6 +22,9 @@ The [Verify workflow](.github/workflows/verify.yml) checks Java 17 and 21, unsig
 
 The opt-in `release` Maven profile attaches sources and strict Javadocs, signs the parent POM and SDK artifacts,
 and prepares a Central Portal bundle. Upload is disabled by default, and automatic publication is disabled.
+The manual [release workflow](.github/workflows/release.yml) can sign on GitHub using protected environment secrets.
+It checks an existing release tag against the dispatched main commit, reuses Java 17/21 verification, and either saves
+a signed bundle or explicitly uploads for Portal validation. Final publication remains manual in Sonatype.
 See the [release guide](docs/development/releases.md) for `joaoqueiroz.dev` DNS verification, signing, credentials,
 isolated compatibility validation, and the separate maintainer-approved publication steps.
 

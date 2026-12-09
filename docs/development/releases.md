@@ -7,7 +7,8 @@ the same bundle so consumers can resolve inherited dependency versions and metad
 
 This guide separates local preparation, upload for validation and irreversible public publication. A work PR or merge
 does not authorize uploading, creating tags/releases, changing DNS or operating real infrastructure. The maintainer
-performs or explicitly authorizes those steps. CI has no publishing credentials and never runs `deploy`.
+performs or explicitly authorizes those steps. Verification CI has no publishing credentials. A separate manual workflow
+can sign and optionally upload using a maintainer-configured protected environment; final publication stays in the Portal.
 
 ## Verify ownership of joaoqueiroz.dev
 
@@ -79,7 +80,8 @@ Replace `YOUR_FULL_FINGERPRINT` with the public full fingerprint. Confirm that t
 uploading a signed bundle. Never export or share the private key through this repository or chat.
 Use the local GPG agent for interactive passphrase entry. For noninteractive signing, the Maven plugin supports
 `MAVEN_GPG_PASSPHRASE` from a protected process environment; never use `-Dgpg.passphrase=...`.
-An optional `"-Dgpg.keyname=YOUR_FULL_FINGERPRINT"` selects the signing identity without disclosing a secret.
+An optional `"-Dgpg.keyname=YOUR_FULL_FINGERPRINT"` selects the signing identity for the local GPG executable.
+GitHub signing uses the Maven plugin's Java BC signer, with `MAVEN_GPG_KEY_FINGERPRINT` selecting the exported key.
 
 The release profile enables GPG best-practice checks. See [Sonatype's GPG guide](https://central.sonatype.org/publish/requirements/gpg/)
 and the [Maven GPG plugin](https://maven.apache.org/plugins/maven-gpg-plugin/usage.html).
@@ -116,6 +118,73 @@ path printed by the plugin. Inspect the ZIP: it must contain the parent POM, SDK
 `.asc` signatures and checksums. A successful local command is not evidence that Sonatype accepted the namespace,
 metadata or signing key. Never upload a bundle signed with a disposable test key.
 
+## Sign with GitHub Actions
+
+Signing can run on GitHub's Ubuntu runner; release operations do not require Gpg4win on the maintainer's Windows machine.
+A real signing identity must still be created once on a trusted machine, protected and backed up. Reuse that identity
+across releases; do not generate a different production key on every workflow run. Keep the public key available to
+Sonatype as described above. The CI workflow does not generate or publish a key.
+
+### Configure the protected environment
+
+In repository **Settings > Environments**, create **`maven-central`**:
+
+1. Set a required reviewer and restrict deployment branches to **`main`**. If there is only one maintainer, allowing that
+   maintainer to approve their own manual run is necessary; preventing self-review would require a second reviewer.
+2. Add the following **environment secrets**, rather than putting credentials in the workflow or ordinary verification:
+
+   | Secret | Value |
+   | --- | --- |
+   | `MAVEN_GPG_KEY` | ASCII-armored, passphrase-protected private signing key |
+   | `MAVEN_GPG_PASSPHRASE` | Its passphrase |
+   | `MAVEN_GPG_KEY_FINGERPRINT` | Full public fingerprint of the selected signing key |
+   | `CENTRAL_USERNAME` | Sonatype user-token username |
+   | `CENTRAL_PASSWORD` | Sonatype user-token password |
+
+   The first three are required for signing. The Portal pair is needed only when upload is selected. Environment review
+   and branch restrictions must be configured by the maintainer: referencing an environment in YAML does not configure
+   its protection rules. Never run this workflow with an unprotected environment or repository-level publishing secrets.
+
+To transfer an existing private key to the secret, export it outside the repository. For example in PowerShell:
+
+```powershell
+$keyFile = Join-Path $env:TEMP 'coolify4j-signing-key.asc'
+gpg --armor --export-secret-keys YOUR_FULL_FINGERPRINT | Set-Content -LiteralPath $keyFile -Encoding ascii
+```
+
+Replace the fingerprint, confirm the export succeeded, and paste the full armored contents into the GitHub secret input.
+Do not send the exported file or passphrase through chat, commit them or include them in build artifacts. Remove the
+temporary export after saving the secret; preserve the protected original and secure backup. The workflow reads key and
+passphrase only as environment variables in the signing step, uses no GPG agent, and exposes Portal credentials only to
+the optional upload step. It does not cache or upload the private key.
+
+### Dispatch an approved release
+
+The workflow becomes available in **Actions > Prepare Maven Central release > Run workflow** after the approved
+promotion puts it on the default `main` branch. Before dispatch, the exact main commit must already have the approved
+`vVERSION` tag, and the parent, SDK, consumer and SCM tag metadata must match the requested version.
+Creating/pushing that real tag still needs explicit maintainer authorization. Neither workflow creates tags/releases.
+
+Select **main**, enter the candidate version (initially `0.1.0-alpha.1`), and choose:
+
+- **Upload unchecked**: verify Java 17/21, approve the environment job, sign and save the ZIP as a GitHub Actions artifact
+  for seven days. No upload to Sonatype occurs. Download the artifact and inspect its contained Central bundle.
+- **Upload checked**, only after authorization: verify, approve, sign and send for Sonatype validation, waiting for
+  **VALIDATED**. `autoPublish=false` keeps the final **Publish** action manual in Sonatype.
+
+The first job and signing job both verify main/version/coordinates/tag/commit and publication settings. Invalid input,
+missing tags, moved tags or mismatched POMs fail before signing commands. Test cases use only disposable Git fixtures;
+ordinary pull requests do not need secrets or real project tags. Use the same candidate commit throughout the release.
+Do not dispatch a duplicate upload to retry an uncertain result; inspect the existing Portal deployment first.
+
+The reusable [Verify workflow](../../.github/workflows/verify.yml) and
+[manual release workflow](../../.github/workflows/release.yml) use pinned actions and read-only repository permissions.
+This repository does not configure environments or secret values automatically. Signed workflow execution and Portal
+access must be validated by the maintainer after configuration; unsigned verification alone does not exercise them.
+
+See [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+and the [Maven GPG signer options](https://maven.apache.org/plugins/maven-gpg-plugin/sign-mojo.html).
+
 ## Validate an isolated Coolify version
 
 No real Coolify release is currently claimed compatible. Before advertising a tested version, use a dedicated isolated
@@ -139,9 +208,11 @@ not yet include an automated real-instance suite, and local WireMock tests canno
    Keep alpha expectations explicit. Finalize the changelog with the actual publication date only when releasing.
 3. Open and approve a separate promotion PR from `development` to `main`. Freeze the release commit; confirm parent,
    SDK and consumer versions match `0.1.0-alpha.1`, and SCM references the planned `v0.1.0-alpha.1` tag.
-4. On the approved main commit, rerun local verification and signed bundle creation. Create/push the agreed tag and
-   GitHub release only after those actions are authorized; this Maven configuration creates neither automatically.
-5. Obtain explicit authorization to upload. With the verified namespace, real signing key and external token configured:
+4. On the approved main commit, create/push the agreed tag only after authorization. Run verification and signed bundle
+   creation locally or through the manual GitHub workflow with upload unchecked. Keep GitHub release creation separately
+   authorized; neither Maven nor these workflows create tags or releases automatically.
+5. Obtain explicit authorization to upload. Select upload in the manual workflow, or run locally with the verified
+   namespace, real signing key and external token configured:
 
    ```shell
    mvn -Prelease "-Dcentral.skipUpload=false" clean deploy

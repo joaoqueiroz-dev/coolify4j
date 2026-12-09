@@ -6,6 +6,7 @@ on:
   push:
     branches: [development, main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -40,5 +41,8 @@ jobs:
             build-tools/consumer-smoke/pom.xml
       - name: Verify and install unsigned release artifacts locally
         run: mvn -B -ntp -Prelease -Dgpg.skip=true clean install
+      - name: Verify release validation guards
+        shell: pwsh
+        run: ./build-tools/release/test-release-validation.ps1
       - name: Verify standalone Maven consumer
         run: mvn -B -ntp -f build-tools/consumer-smoke/pom.xml clean verify

@@ -72,7 +72,7 @@ Do not invent contracts or assume generated OpenAPI schemas are complete. Mainta
 
 ## Verification and completion
 
-Maven Central preparation, release metadata, sources/Javadoc packaging, GPG configuration, Java 17/21 CI and a standalone consumer check are authorized. Publication, release/tag creation, DNS changes and real infrastructure operations require separate explicit authorization. Follow `docs/development/releases.md`; `central.skipUpload` defaults to true and `autoPublish` is false. CI skips signing only for verification and never uploads a bundle.
+Maven Central preparation, release metadata, sources/Javadoc packaging, GPG configuration, Java 17/21 CI, a standalone consumer check and a manual GitHub signing/upload workflow are authorized. Actual upload/publication, release/tag creation, secret/environment administration, DNS changes and real infrastructure operations require separate explicit authorization. Follow `docs/development/releases.md`; `central.skipUpload` defaults to true and `autoPublish` is false. Verification CI skips signing and has no publishing credentials. The manual release workflow uses a separately configured protected environment, validates main/version/tag, and uploads only when explicitly requested by the operator; final publication remains manual in the Portal.
 
 Run `mvn clean verify` from the root when relevant. Configure Java and Maven, or use IntelliJ's bundled Maven. See `docs/development/intellij-idea.md`.
 
