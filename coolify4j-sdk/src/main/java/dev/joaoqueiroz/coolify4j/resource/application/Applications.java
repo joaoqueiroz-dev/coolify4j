@@ -3,6 +3,7 @@ package dev.joaoqueiroz.coolify4j.resource.application;
 import java.util.List;
 
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
+import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
 
 /**
@@ -11,6 +12,11 @@ import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorage
  * No retries or completion polling are performed. Role/team/resource policy still applies.
  */
 public interface Applications {
+    /**
+     * @return application-scoped previews operations sharing this client's transport
+     */
+    ApplicationPreviews previews();
+
     /**
      * @return application-scoped storage and volume-backup operations sharing transport
      */

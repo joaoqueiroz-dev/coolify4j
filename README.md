@@ -328,6 +328,10 @@ Saving file content can initiate immediate or background remote writes. Reads ma
 
 `deleteBackupScheduleAndArchives(applicationUuid, storageUuid)` deliberately names the endpoint's destructive behavior: it removes the schedule **and local/S3 backup archives**. There is no preserve-archives option on that endpoint. Busy or recovering backups can cause 409. `delete(applicationUuid, storageUuid)` can remove managed files from the server and is blocked for read-only storage or storage with backup schedules. Outside host paths are protected upstream; the SDK does not automatically remove schedules to make deletion succeed. Persistent metadata deletion does not promise removal of the physical Docker volume. No retries, polling, restore, S3 provisioning or real-instance compatibility guarantees are provided. See the [storage contract inventory](docs/api/supported-endpoints.md#application-storage-and-backup-contract-reference).
 
+## Manage application previews
+
+See the [manage application previews contracts and usage](docs/api/application-previews.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
 ## Repository layout
 
 ```text
