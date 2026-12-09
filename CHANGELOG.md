@@ -18,6 +18,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Manual versioned Javadoc publication preparation for GitHub Pages, using verified Maven Central artifacts,
+  a retained version inventory, a documentation index and read-only CI checks.
+
 - Manual GitHub Actions release signing with protected environment secrets, main/version/tag guards, reusable verification and optional upload for Portal validation.
 
 - First-alpha publication preparation with Central metadata, opt-in source/Javadoc artifacts, GPG signing and local-only bundle generation by default.

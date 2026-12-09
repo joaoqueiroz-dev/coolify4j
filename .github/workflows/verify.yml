@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  javadoc:
+    name: Javadoc site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify Javadoc builder behavior
+        shell: pwsh
+        run: ./build-tools/javadoc/test-build-site.ps1
+      - name: Verify the site against published Javadoc
+        shell: pwsh
+        run: |
+          $versions = Get-Content ./build-tools/javadoc/versions.json -Raw | ConvertFrom-Json
+          ./build-tools/javadoc/build-site.ps1 -Version $versions.versions[0] -OutputPath ./target/javadoc-site
+
   verify:
     name: Java ${{ matrix.java }}
     runs-on: ubuntu-latest
