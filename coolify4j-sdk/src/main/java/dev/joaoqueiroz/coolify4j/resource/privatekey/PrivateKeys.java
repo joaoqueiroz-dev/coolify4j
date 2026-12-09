@@ -10,12 +10,14 @@ import java.util.List;
 public interface PrivateKeys {
     /**
      * Lists keys; read permission is required and private material may be redacted.
+     *
      * @return immutable key list
      */
     List<PrivateKey> list();
 
     /**
      * Looks up one key; missing keys fail with HTTP 404.
+     *
      * @param uuid nonblank opaque identifier, without whitespace, controls or dot segments
      * @return key, with nullable redacted properties
      */
@@ -23,6 +25,7 @@ public interface PrivateKeys {
 
     /**
      * Registers an existing private key; requires write and authorized team role.
+     *
      * @param request nonnull registration
      * @return created identifier (201)
      */
@@ -30,7 +33,8 @@ public interface PrivateKeys {
 
     /**
      * Updates supplied fields; key replacement can refresh remote SSH connections.
-     * @param uuid nonblank opaque identifier
+     *
+     * @param uuid    nonblank opaque identifier
      * @param request nonnull partial update
      * @return updated identifier (201), not proof of remote synchronization
      */
@@ -39,6 +43,7 @@ public interface PrivateKeys {
     /**
      * Deletes an unused key; requires delete and authorized team role.
      * The server refuses keys referenced by servers, applications, storage or Git integrations.
+     *
      * @param uuid nonblank opaque identifier
      * @return deletion acknowledgement (200)
      */

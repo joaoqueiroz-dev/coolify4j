@@ -8,9 +8,9 @@ Coolify4j is an independent, community-maintained Java SDK for the Coolify REST 
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP/JSON/query handling, core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, core application management, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP/JSON/query handling, core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, core application management, application environment-variable management, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
 
-The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, core project/environment/server list/get/create/update/delete operations and deployment management, explicit server deletion options, deployment listing/lookup/history/trigger/cancellation, private-key list/get/create/update/delete, core application list/get/create/update/delete/start/stop/restart across six origins, and local WireMock tests. Complete each agreed resource scope in a cohesive PR before moving to another. Server cloud provisioning, proxy maintenance, registries, migrations, shared variables, and nested resource models are separate scopes, not implicitly approved. Earlier discovery recommendations remain proposals. Confirm intended scope for further functionality. Do not create future integration modules without approval.
+The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, core project/environment/server list/get/create/update/delete operations and deployment management, explicit server deletion options, deployment listing/lookup/history/trigger/cancellation, private-key list/get/create/update/delete, core application list/get/create/update/delete/start/stop/restart across six origins, application environment-variable list/create/update/bulk-upsert/delete, and local WireMock tests. Complete each agreed resource scope in a cohesive PR before moving to another. Server cloud provisioning, proxy maintenance, registries, migrations, shared variables, and nested resource models are separate scopes, not implicitly approved. Earlier discovery recommendations remain proposals. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
 ## Communication and decisions
 
@@ -37,6 +37,10 @@ The maintainer authorized scaffolding, client configuration, Java HttpClient tra
 - Report a blocked board update rather than claiming it succeeded. Do not change unrelated issues or project settings.
 
 ## Technical rules
+
+- Prioritize long-term readability and maintenance. Follow `.editorconfig` and the Java conventions in `CONTRIBUTING.md` for production code and tests.
+- Use four spaces, a 120-character line target, explicit imports, and braces for control-flow bodies. Put annotations on separate lines and expand method/constructor bodies; do not compress declarations, statements, or tests into single lines.
+- Use descriptive names and whitespace to separate responsibilities. Reformat and optimize imports before submitting code; do not trade readability for fewer lines.
 
 - Target Java 17. Use Maven and centralize shared configuration in the parent POM.
 - Do not add Spring, Jakarta EE, Lombok, or application frameworks to the SDK.

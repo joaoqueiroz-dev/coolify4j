@@ -13,12 +13,15 @@ import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentRequest;
 import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentResponse;
 
-/** Internal environment implementation; not a supported public SDK contract. */
+/**
+ * Internal environment implementation; not a supported public SDK contract.
+ */
 public final class DefaultEnvironments implements Environments {
     private final ApiTransport transport;
 
     /**
      * Creates environment operations sharing the client's transport.
+     *
      * @param transport shared transport
      */
     public DefaultEnvironments(ApiTransport transport) {
@@ -77,13 +80,15 @@ public final class DefaultEnvironments implements Environments {
     private static void validateProject(String value) {
         if (invalidPathValue(value) || value.codePoints().anyMatch(character ->
                 Character.isWhitespace(character) || Character.isSpaceChar(character))) {
-            throw new IllegalArgumentException("Project identifier must be nonblank and cannot contain whitespace, controls, or dot segments.");
+            throw new IllegalArgumentException("Project identifier must be nonblank and cannot contain whitespace, " +
+                    "controls, or dot segments.");
         }
     }
 
     private static void validateEnvironment(String value) {
         if (invalidPathValue(value)) {
-            throw new IllegalArgumentException("Environment name or identifier must be nonblank without controls or dot segments.");
+            throw new IllegalArgumentException("Environment name or identifier must be nonblank without controls or " +
+                    "dot segments.");
         }
     }
 

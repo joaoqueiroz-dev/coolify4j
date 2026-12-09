@@ -60,7 +60,8 @@ class CoolifyClientTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", " token", "token ", "Bearer token", "token\r\nInjected: value", "token\t", "token\u007f", "tökén"})
+    @ValueSource(strings = {" ", " token", "token ", "Bearer token", "token\r\nInjected: value", "token\t", "token" +
+            "\u007f", "tökén"})
     void rejectsMissingOrUnsafeTokens(String input) {
         assertThatIllegalArgumentException().isThrownBy(() -> validBuilder().apiToken(input).build())
                 .withMessageStartingWith("apiToken");
@@ -109,10 +110,10 @@ class CoolifyClientTest {
         assertThat(builder.build().toString()).doesNotContain(TOKEN);
 
         assertThatIllegalArgumentException().isThrownBy(() ->
-                builder.baseUrl("https://user:" + TOKEN + "@bad host").build())
+                        builder.baseUrl("https://user:" + TOKEN + "@bad host").build())
                 .withMessageNotContaining(TOKEN).withNoCause();
         assertThatIllegalArgumentException().isThrownBy(() ->
-                validBuilder().apiToken(TOKEN + "\r\n").build())
+                        validBuilder().apiToken(TOKEN + "\r\n").build())
                 .withMessageNotContaining(TOKEN).withNoCause();
     }
 }

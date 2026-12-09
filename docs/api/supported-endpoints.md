@@ -206,7 +206,35 @@ Start sends force=false/instant_deploy=false by default. Restart queues restart_
 
 Delete soft-deletes the application and dispatches DeleteResourceJob. The SDK sends all five cleanup options explicitly: delete_configurations=false, delete_volumes=false, docker_cleanup=false, delete_connected_networks=false, delete_backups=false. The first four override upstream true defaults. Explicit options can remove data, networks, configurations and server/S3 backups. Even all-false deletion changes remote state and queues work; it is not a dry run. No preflight, detach orchestration or automatic retry is added.
 
-Create/update can queue DNS work, Compose file loading or deployment and can persist state before a later failure. Timeout/decoding failure never establishes that the write did not occur. No idempotency guarantee, automatic retries or job polling is asserted. Variables, volumes, previews, tags, additional destinations, cloning, move/migration, rollback and logs remain separate resource scopes. No running Coolify release was tested.
+Create/update can queue DNS work, Compose file loading or deployment and can persist state before a later failure. Timeout/decoding failure never establishes that the write did not occur. No idempotency guarantee, automatic retries or job polling is asserted. Volumes, previews, tags, additional destinations, cloning, move/migration, rollback and logs remain separate resource scopes. No running Coolify release was tested.
+
+## Application environment-variable contract reference
+
+Inspected on 2026-12-08 at [0cdea003be0c681baa38021f3e5087125c0ef9d9](https://github.com/coollabsio/coolify/tree/0cdea003be0c681baa38021f3e5087125c0ef9d9): [ApplicationsController](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Http/Controllers/Api/ApplicationsController.php), [EnvironmentVariable model](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Models/EnvironmentVariable.php), [key validation/normalization](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Support/ValidationPatterns.php), [routes](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/routes/api.php), and [OpenAPI](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/openapi.json).
+
+All SDK methods below are under `applications().environmentVariables()`. Paths are relative to `/api/v1`.
+
+| Operation | Method/path | Permission | Success |
+|---|---|---|---|
+| `list(applicationUuid)` | GET /applications/{uuid}/envs | read | 200 array |
+| `create(applicationUuid, request)` | POST /applications/{uuid}/envs | write | 201 uuid |
+| `update(applicationUuid, request)` | PATCH /applications/{uuid}/envs | write | 201 variable metadata |
+| `upsertAll(applicationUuid, requests)` | PATCH /applications/{uuid}/envs/bulk | write | 201 array |
+| `delete(applicationUuid, variableUuid)` | DELETE /applications/{uuid}/envs/{env_uuid} | delete | 200 message |
+
+Official docs: [list](https://coolify.io/docs/api/endpoints/applications/list-envs-by-application-uuid), [create](https://coolify.io/docs/api/endpoints/applications/create-env-by-application-uuid), [update](https://coolify.io/docs/api/endpoints/applications/update-env-by-application-uuid), [bulk](https://coolify.io/docs/api/endpoints/applications/update-envs-by-application-uuid), [delete](https://coolify.io/docs/api/endpoints/applications/delete-env-by-application-uuid).
+
+Bearer authentication and Accept application/json apply throughout; POST/PATCH use JSON. The controller scopes every application by team/token access and authorizes view or manageEnvironment. Sensitive values additionally depend on token/resource permissions; a write token does not imply secret disclosure. DELETE checks variable ownership within the selected application. Shared team/project/environment/server variable endpoints are outside this delivery.
+
+List returns regular variables followed by previews, sorted by id within each group, without documented pagination. SDK metadata includes uuid, key, value, real_value, comment and version (String), plus is_preview/is_literal/is_multiline/is_shown_once/is_runtime/is_buildtime/is_shared (Boolean). Missing/redacted fields remain null. Database/resource linkage IDs, dates and extra fields are ignored. Value and resolved value are sensitive explicit accessors; all text representations are redacted. The SDK does not reconstruct hidden values or resolve shared references.
+
+Key is required by controller validation despite incomplete OpenAPI required declarations. The SDK rejects blank/control-containing keys and otherwise transmits them unchanged. Coolify normalizes spaces and validates syntax/length. Update uses the key and is_preview selector (default false), not env_uuid; it neither renames nor moves a variable between regular and preview scopes. Value is optional/nullable despite the update documentation marking it required. Omitted value/comment are distinct from explicit null/empty. Literal/multiline/shown-once/runtime/buildtime flags are sent only when supplied; explicit false is retained. Server defaults for creation are preview/literal/multiline/shown-once false and runtime/buildtime true; regular creation can also create a preview copy through model hooks. Preview synchronization is not orchestrated by the SDK.
+
+The model preserves an existing shown-once lock even if false is supplied; replacement values remain writable. Locks and shared references can hide value/real_value despite sensitive permissions. Create returns only UUID. Individual update returns a variable object (201); bulk returns an array (201), not a single object or 200 response. Mutation metadata requires UUID acknowledgement; create/delete require nonblank UUID/message. Incompatible known types, missing acknowledgement, invalid roots or non-JSON success content fail safely without retaining sensitive parser causes.
+
+Bulk sends one nonempty `{data:[...]}` object, preserving item order and duplicates. Each item is an upsert by normalized key/preview; omitted fields preserve existing values, while new entries receive server defaults. The controller validates and saves each item sequentially; earlier changes can persist before a later 422/other failure. A batch is not transactional, and responses must not be interpreted as exactly-once execution. Deletion permanently removes the selected variable record and does not automatically delete its counterpart in the other preview scope.
+
+Expected failures include 400 for missing batch data, 401/403 access failures, 404 missing application/variable, 409 duplicate creation, 422 validation errors, 429 rate limiting and 5xx failures. All unexpected statuses are preserved; response bodies are excluded from diagnostics. No SDK retries, deployment/polling, rollback, reference expansion, or real-instance operations are included. These routes save configuration; their acknowledgements do not establish that running containers use new values. A timeout/invalid acknowledgement after a write leaves an uncertain outcome.
 
 ## Validation matrix
 

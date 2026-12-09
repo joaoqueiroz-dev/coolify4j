@@ -1,6 +1,8 @@
 package dev.joaoqueiroz.coolify4j.exception;
 
-/** A request or response could not be processed under the operation's JSON contract. */
+/**
+ * A request or response could not be processed under the operation's JSON contract.
+ */
 public final class CoolifySerializationException extends CoolifyException {
     private static final long serialVersionUID = 1L;
 

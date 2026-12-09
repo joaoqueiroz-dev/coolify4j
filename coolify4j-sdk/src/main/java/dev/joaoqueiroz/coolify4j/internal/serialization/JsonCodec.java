@@ -2,6 +2,7 @@ package dev.joaoqueiroz.coolify4j.internal.serialization;
 
 import java.util.List;
 
+import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
@@ -11,9 +12,9 @@ import tools.jackson.databind.cfg.CoercionInputShape;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.type.LogicalType;
 
-import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
-
-/** Shared immutable JSON decoder; not a supported public SDK contract. */
+/**
+ * Shared immutable JSON decoder; not a supported public SDK contract.
+ */
 public final class JsonCodec {
     private final JsonMapper mapper = JsonMapper.builder()
             .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
@@ -27,12 +28,15 @@ public final class JsonCodec {
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
 
-    /** Creates an immutable decoder with strict known-field types and additive-field tolerance. */
+    /**
+     * Creates an immutable decoder with strict known-field types and additive-field tolerance.
+     */
     public JsonCodec() {
     }
 
     /**
      * Encodes an internal payload without exposing values in parser diagnostics.
+     *
      * @param value internal request payload
      * @return UTF-8 JSON bytes
      */
@@ -49,7 +53,7 @@ public final class JsonCodec {
      *
      * @param body response bytes
      * @param type SDK model class
-     * @param <T> model type
+     * @param <T>  model type
      * @return decoded object
      * @throws CoolifySerializationException if the response is malformed or incompatible
      */
@@ -69,9 +73,9 @@ public final class JsonCodec {
     /**
      * Decodes a JSON array of objects without exposing parser input in diagnostics.
      *
-     * @param body response bytes
+     * @param body        response bytes
      * @param elementType SDK model type
-     * @param <T> model type
+     * @param <T>         model type
      * @return an immutable list
      * @throws CoolifySerializationException if the response is malformed or has an unexpected shape
      */

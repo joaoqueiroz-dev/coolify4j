@@ -5,16 +5,39 @@ import java.time.Duration;
 import java.util.stream.Stream;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import org.junit.jupiter.api.*;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
+import dev.joaoqueiroz.coolify4j.resource.deployment.CancelPreviousDeployments;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployment;
+import dev.joaoqueiroz.coolify4j.resource.deployment.TriggerDeploymentRequest;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.*;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import dev.joaoqueiroz.coolify4j.exception.*;
-import dev.joaoqueiroz.coolify4j.resource.deployment.*;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.assertj.core.api.Assertions.*;
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.request;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DeploymentsHttpTest {
     private static final String TOKEN = "42|deployment-test-secret";
@@ -135,7 +158,8 @@ class DeploymentsHttpTest {
     @Test
     void normalizesTagDetailsWithoutAssigningMessagesToResources() {
         server.stubFor(post("/api/v1/deploy").willReturn(okJson(
-                "{\"message\":[\"Application queued\",\"Service started\"],\"details\":[{\"resource_uuid\":\"app-id\",\"deployment_uuid\":\"dep-id\"}]}")));
+                "{\"message\":[\"Application queued\",\"Service started\"]," +
+                        "\"details\":[{\"resource_uuid\":\"app-id\",\"deployment_uuid\":\"dep-id\"}]}")));
         var result = client().deployments().trigger(TriggerDeploymentRequest.builder()
                 .tags(java.util.List.of("Stage Blue", "Production")).cancelPrevious(CancelPreviousDeployments.QUEUED).build());
         assertThat(result.deployments().get(0).hasDeploymentUuid()).isTrue();
@@ -156,7 +180,8 @@ class DeploymentsHttpTest {
     @Test
     void sendsBodylessCancellationAndPreservesReturnedStatus() {
         server.stubFor(post("/api/v1/deployments/dep-id/cancel").willReturn(okJson(
-                "{\"message\":\"Cancellation accepted\",\"deployment_uuid\":\"dep-id\",\"status\":\"future-cancel-status\"}")));
+                "{\"message\":\"Cancellation accepted\",\"deployment_uuid\":\"dep-id\"," +
+                        "\"status\":\"future-cancel-status\"}")));
         var result = client().deployments().cancel("dep-id");
         assertThat(result.deploymentUuid()).isEqualTo("dep-id");
         assertThat(result.status()).isEqualTo("future-cancel-status");

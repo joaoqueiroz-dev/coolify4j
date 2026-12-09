@@ -5,14 +5,23 @@ import java.util.List;
 import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
-import dev.joaoqueiroz.coolify4j.resource.privatekey.*;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.CreatePrivateKeyRequest;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.CreatePrivateKeyResponse;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.DeletePrivateKeyResponse;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKey;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.UpdatePrivateKeyRequest;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.UpdatePrivateKeyResponse;
 
-/** Internal key implementation; not a supported public SDK contract. */
+/**
+ * Internal key implementation; not a supported public SDK contract.
+ */
 public final class DefaultPrivateKeys implements PrivateKeys {
     private final ApiTransport transport;
 
     /**
      * Shares the client's existing transport.
+     *
      * @param transport shared transport
      */
     public DefaultPrivateKeys(ApiTransport transport) {
@@ -74,8 +83,9 @@ public final class DefaultPrivateKeys implements PrivateKeys {
     private static void validateIdentifier(String uuid) {
         if (uuid == null || uuid.isBlank() || uuid.equals(".") || uuid.equals("..")
                 || uuid.codePoints().anyMatch(c -> Character.isWhitespace(c)
-                        || Character.isSpaceChar(c) || Character.isISOControl(c))) {
-            throw new IllegalArgumentException("Private key identifier must be nonblank without whitespace, controls, or dot segments.");
+                || Character.isSpaceChar(c) || Character.isISOControl(c))) {
+            throw new IllegalArgumentException("Private key identifier must be nonblank without whitespace, controls," +
+                    " or dot segments.");
         }
     }
 }

@@ -47,44 +47,59 @@ public final class TriggerDeploymentRequest {
                     || value.indexOf(',') >= 0 || value.codePoints().anyMatch(Character::isISOControl)
                     || value.codePoints().allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c))
                     || (!allowWhitespace && value.codePoints().anyMatch(c ->
-                            Character.isWhitespace(c) || Character.isSpaceChar(c)))) {
-                throw new IllegalArgumentException("Trigger selections must be nonblank without controls or embedded commas.");
+                    Character.isWhitespace(c) || Character.isSpaceChar(c)))) {
+                throw new IllegalArgumentException("Trigger selections must be nonblank without controls or embedded " +
+                        "commas.");
             }
         }
         return List.copyOf(values);
     }
 
-    /** @return a new mutable, non-thread-safe builder */
+    /**
+     * @return a new mutable, non-thread-safe builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** @return immutable selected resource UUIDs, empty when selecting tags */
+    /**
+     * @return immutable selected resource UUIDs, empty when selecting tags
+     */
     public List<String> resourceUuids() {
         return resourceUuids;
     }
 
-    /** @return immutable selected tags, empty when selecting UUIDs */
+    /**
+     * @return immutable selected tags, empty when selecting UUIDs
+     */
     public List<String> tags() {
         return tags;
     }
 
-    /** @return force-rebuild choice, false by default */
+    /**
+     * @return force-rebuild choice, false by default
+     */
     public boolean force() {
         return force;
     }
 
-    /** @return optional positive preview identifier */
+    /**
+     * @return optional positive preview identifier
+     */
     public Integer pullRequestId() {
         return pullRequestId;
     }
 
-    /** @return optional Docker image preview tag, validated further by the server */
+    /**
+     * @return optional Docker image preview tag, validated further by the server
+     */
     public String dockerTag() {
         return dockerTag;
     }
 
-    /** @return explicit previous-deployment cancellation policy, NONE by default */
+    /**
+     * @return explicit previous-deployment cancellation policy, NONE by default
+     */
     public CancelPreviousDeployments cancelPrevious() {
         return cancelPrevious;
     }
@@ -94,7 +109,9 @@ public final class TriggerDeploymentRequest {
         return "TriggerDeploymentRequest[content=redacted]";
     }
 
-    /** Mutable builder; built selections retain immutable snapshots. */
+    /**
+     * Mutable builder; built selections retain immutable snapshots.
+     */
     public static final class Builder {
         private List<String> resourceUuids;
         private List<String> tags;
@@ -108,6 +125,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Selects one resource UUID.
+         *
          * @param value opaque resource identifier
          * @return this builder
          */
@@ -118,6 +136,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Selects multiple resources.
+         *
          * @param values resource identifiers without embedded commas
          * @return this builder
          */
@@ -128,6 +147,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Selects one tag, potentially matching multiple resources.
+         *
          * @param value exact tag name
          * @return this builder
          */
@@ -138,6 +158,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Selects multiple tags.
+         *
          * @param values exact tag names without embedded commas
          * @return this builder
          */
@@ -148,6 +169,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Sets force rebuild without cache.
+         *
          * @param value explicit force choice
          * @return this builder
          */
@@ -158,6 +180,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Selects a preview using the canonical pull_request_id wire key.
+         *
          * @param value positive preview identifier, or null to omit
          * @return this builder
          */
@@ -168,6 +191,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Sets a Docker image preview tag; may also require write permission.
+         *
          * @param value optional nonblank tag requiring pullRequestId
          * @return this builder
          */
@@ -178,6 +202,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Controls cancellation of matching older deployments on the server.
+         *
          * @param value explicit policy, not null
          * @return this builder
          */
@@ -188,6 +213,7 @@ public final class TriggerDeploymentRequest {
 
         /**
          * Creates an immutable validated request.
+         *
          * @return request snapshot
          * @throws IllegalArgumentException if selection or option combinations are invalid
          */

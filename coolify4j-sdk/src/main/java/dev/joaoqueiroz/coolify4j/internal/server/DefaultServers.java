@@ -6,14 +6,24 @@ import java.util.Locale;
 import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
-import dev.joaoqueiroz.coolify4j.resource.server.*;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.CreateServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerOptions;
+import dev.joaoqueiroz.coolify4j.resource.server.DeleteServerResponse;
+import dev.joaoqueiroz.coolify4j.resource.server.Server;
+import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerRequest;
+import dev.joaoqueiroz.coolify4j.resource.server.UpdateServerResponse;
 
-/** Internal core server operations; not a supported public SDK contract. */
+/**
+ * Internal core server operations; not a supported public SDK contract.
+ */
 public final class DefaultServers implements Servers {
     private final ApiTransport transport;
 
     /**
      * Creates operations sharing a transport.
+     *
      * @param transport shared transport
      */
     public DefaultServers(ApiTransport transport) {
@@ -96,13 +106,15 @@ public final class DefaultServers implements Servers {
             body.put("private_key_uuid", request.privateKeyUuid());
         }
         if (request.hasServerRole()) {
-            body.put("server_role", request.serverRole() == null ? null : request.serverRole().name().toLowerCase(Locale.ROOT));
+            body.put("server_role", request.serverRole() == null ? null :
+                    request.serverRole().name().toLowerCase(Locale.ROOT));
         }
         if (request.hasInstantValidate()) {
             body.put("instant_validate", request.instantValidate());
         }
         if (request.hasProxyType()) {
-            body.put("proxy_type", request.proxyType() == null ? null : request.proxyType().name().toLowerCase(Locale.ROOT));
+            body.put("proxy_type", request.proxyType() == null ? null :
+                    request.proxyType().name().toLowerCase(Locale.ROOT));
         }
         if (request.hasConcurrentBuilds()) {
             body.put("concurrent_builds", request.concurrentBuilds());
@@ -168,8 +180,9 @@ public final class DefaultServers implements Servers {
     private static void validateIdentifier(String uuid) {
         if (uuid == null || uuid.isBlank() || uuid.equals(".") || uuid.equals("..")
                 || uuid.codePoints().anyMatch(character -> Character.isWhitespace(character)
-                        || Character.isSpaceChar(character) || Character.isISOControl(character))) {
-            throw new IllegalArgumentException("Server identifier must be nonblank without whitespace, controls, or dot segments.");
+                || Character.isSpaceChar(character) || Character.isISOControl(character))) {
+            throw new IllegalArgumentException("Server identifier must be nonblank without whitespace, controls, or " +
+                    "dot segments.");
         }
     }
 }

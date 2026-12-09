@@ -1,25 +1,24 @@
 package dev.joaoqueiroz.coolify4j;
 
-import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
-import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
-
 import java.net.URI;
-import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
-import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Locale;
 
-import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
-import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
-import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
-import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
-import dev.joaoqueiroz.coolify4j.resource.project.Projects;
-import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
-import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
 import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
+import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
+import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
+import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
+import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
+import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
+import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
+import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
+import dev.joaoqueiroz.coolify4j.resource.project.Projects;
+import dev.joaoqueiroz.coolify4j.resource.server.Servers;
 
 /**
  * Synchronous Coolify API client with immutable configuration.
@@ -52,7 +51,7 @@ public final class CoolifyClient {
         this.requestTimeout = positiveDuration(builder.requestTimeout, "requestTimeout");
         HttpClient transport = httpClient == null
                 ? HttpClient.newBuilder().connectTimeout(connectTimeout)
-                        .followRedirects(HttpClient.Redirect.NEVER).build()
+                .followRedirects(HttpClient.Redirect.NEVER).build()
                 : httpClient;
         ApiTransport api = new ApiTransport(transport, baseUrl, apiToken, requestTimeout);
         this.privateKeys = new DefaultPrivateKeys(api);
@@ -63,24 +62,37 @@ public final class CoolifyClient {
         this.deployments = new DefaultDeployments(api);
     }
 
-    /** @return thread-safe private-key operations sharing this client's transport */
-    public PrivateKeys privateKeys() { return privateKeys; }
+    /**
+     * @return thread-safe private-key operations sharing this client's transport
+     */
+    public PrivateKeys privateKeys() {
+        return privateKeys;
+    }
 
-    /** @return thread-safe core application operations sharing this client's transport */
-    public Applications applications() { return applications; }
+    /**
+     * @return thread-safe core application operations sharing this client's transport
+     */
+    public Applications applications() {
+        return applications;
+    }
 
-    /** @return thread-safe deployment operations sharing this client's transport */
+    /**
+     * @return thread-safe deployment operations sharing this client's transport
+     */
     public Deployments deployments() {
         return deployments;
     }
 
-    /** @return thread-safe server operations sharing this client's transport */
+    /**
+     * @return thread-safe server operations sharing this client's transport
+     */
     public Servers servers() {
         return servers;
     }
 
     /**
      * Returns environment operations scoped explicitly by project on each call.
+     *
      * @return thread-safe environment operations sharing this client's transport
      */
     public Environments environments() {
@@ -158,7 +170,8 @@ public final class CoolifyClient {
                     || uri.getPort() < -1 || uri.getPort() == 0 || uri.getPort() > 65535
                     || !(path.isEmpty() || path.equals("/")
                     || path.equals("/api/v1") || path.equals("/api/v1/"))) {
-                throw new IllegalArgumentException("baseUrl must be an HTTPS instance URL or /api/v1 URL without credentials, query, or fragment.");
+                throw new IllegalArgumentException("baseUrl must be an HTTPS instance URL or /api/v1 URL without " +
+                        "credentials, query, or fragment.");
             }
             return new URI("https", null, uri.getHost().toLowerCase(Locale.ROOT),
                     uri.getPort(), "/api/v1", null, null);

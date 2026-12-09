@@ -5,16 +5,45 @@ import java.time.Duration;
 import java.util.stream.Stream;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import org.junit.jupiter.api.*;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
+import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentRequest;
+import dev.joaoqueiroz.coolify4j.resource.environment.CreateEnvironmentResponse;
+import dev.joaoqueiroz.coolify4j.resource.environment.DeleteEnvironmentResponse;
+import dev.joaoqueiroz.coolify4j.resource.environment.Environment;
+import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentRequest;
+import dev.joaoqueiroz.coolify4j.resource.environment.UpdateEnvironmentResponse;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.*;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import dev.joaoqueiroz.coolify4j.exception.*;
-import dev.joaoqueiroz.coolify4j.resource.environment.*;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.assertj.core.api.Assertions.*;
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.delete;
+import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.patch;
+import static com.github.tomakehurst.wiremock.client.WireMock.patchRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.request;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EnvironmentsHttpTest {
     private static final String TOKEN = "42|environment-test-secret";

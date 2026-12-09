@@ -16,7 +16,9 @@ import dev.joaoqueiroz.coolify4j.exception.CoolifyConnectionException;
 import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
 import dev.joaoqueiroz.coolify4j.internal.serialization.JsonCodec;
 
-/** Shared synchronous HTTP execution; not a supported public SDK contract. */
+/**
+ * Shared synchronous HTTP execution; not a supported public SDK contract.
+ */
 public final class ApiTransport {
     private final HttpClient client;
     private final URI baseUrl;
@@ -27,9 +29,9 @@ public final class ApiTransport {
     /**
      * Creates a transport using a shared HTTP client.
      *
-     * @param client HTTP client with redirects disabled
-     * @param baseUrl normalized HTTPS API base
-     * @param token complete API token
+     * @param client         HTTP client with redirects disabled
+     * @param baseUrl        normalized HTTPS API base
+     * @param token          complete API token
      * @param requestTimeout per-request timeout
      */
     public ApiTransport(HttpClient client, URI baseUrl, String token, Duration requestTimeout) {
@@ -45,9 +47,9 @@ public final class ApiTransport {
     /**
      * Executes a GET returning a typed JSON list. No SDK retries are performed.
      *
-     * @param type model class
+     * @param type     model class
      * @param segments separately encoded endpoint path segments
-     * @param <T> model type
+     * @param <T>      model type
      * @return immutable results
      */
     public <T> List<T> getList(Class<T> type, String... segments) {
@@ -56,10 +58,11 @@ public final class ApiTransport {
 
     /**
      * Reads a list with explicitly encoded query parameters.
-     * @param type model type
-     * @param query query values
+     *
+     * @param type     model type
+     * @param query    query values
      * @param segments path segments
-     * @param <T> result type
+     * @param <T>      result type
      * @return immutable results
      */
     public <T> List<T> getList(Class<T> type, Map<String, String> query, String... segments) {
@@ -69,26 +72,31 @@ public final class ApiTransport {
 
     /**
      * Decoded internal response retaining the status for endpoint-specific envelopes.
+     *
      * @param status HTTP status
-     * @param value decoded object
-     * @param <T> result type
+     * @param value  decoded object
+     * @param <T>    result type
      */
     public record ObjectResponse<T>(int status, T value) {
-        @Override public String toString() { return "ObjectResponse[content=redacted]"; }
+        @Override
+        public String toString() {
+            return "ObjectResponse[content=redacted]";
+        }
     }
 
     /**
      * Sends a JSON POST accepting the explicit normal and alternate success statuses.
-     * @param type model type
-     * @param body payload
-     * @param expectedStatus normal status
+     *
+     * @param type            model type
+     * @param body            payload
+     * @param expectedStatus  normal status
      * @param alternateStatus documented alternate status
-     * @param segments path segments
-     * @param <T> result type
+     * @param segments        path segments
+     * @param <T>             result type
      * @return decoded object with status
      */
     public <T> ObjectResponse<T> postResponse(Class<T> type, Object body, int expectedStatus,
-                                             int alternateStatus, String... segments) {
+                                              int alternateStatus, String... segments) {
         HttpResponse<byte[]> response = send("POST", expectedStatus, alternateStatus, json.write(body),
                 ApiUri.append(baseUrl, segments));
         return new ObjectResponse<>(response.statusCode(), json.readObject(response.body(), type));
@@ -96,10 +104,11 @@ public final class ApiTransport {
 
     /**
      * Sends a bodyless POST with encoded query options.
-     * @param type model type
-     * @param query query values
+     *
+     * @param type     model type
+     * @param query    query values
      * @param segments path segments
-     * @param <T> result type
+     * @param <T>      result type
      * @return decoded acknowledgement (200)
      */
     public <T> T postWithQuery(Class<T> type, Map<String, String> query, String... segments) {
@@ -110,9 +119,9 @@ public final class ApiTransport {
     /**
      * Executes a GET returning one typed JSON object. No SDK retries are performed.
      *
-     * @param type model class
+     * @param type     model class
      * @param segments separately encoded endpoint path segments
-     * @param <T> model type
+     * @param <T>      model type
      * @return decoded object
      */
     public <T> T getObject(Class<T> type, String... segments) {
@@ -121,10 +130,11 @@ public final class ApiTransport {
 
     /**
      * Executes GET with encoded query parameters and decodes one object.
-     * @param type response model class
-     * @param query unencoded query names and values
+     *
+     * @param type     response model class
+     * @param query    unencoded query names and values
      * @param segments endpoint path segments
-     * @param <T> response type
+     * @param <T>      response type
      * @return decoded response
      */
     public <T> T getObject(Class<T> type, Map<String, String> query, String... segments) {
@@ -134,10 +144,11 @@ public final class ApiTransport {
 
     /**
      * Sends JSON using POST and decodes the expected 201 object response.
-     * @param type response model class
-     * @param body internal request payload
+     *
+     * @param type     response model class
+     * @param body     internal request payload
      * @param segments endpoint path segments
-     * @param <T> response type
+     * @param <T>      response type
      * @return decoded response
      */
     public <T> T postObject(Class<T> type, Object body, String... segments) {
@@ -146,11 +157,12 @@ public final class ApiTransport {
 
     /**
      * Sends POST with the endpoint's expected status; a null body sends no content.
-     * @param type response model class
-     * @param body internal payload, or null for a bodyless POST
+     *
+     * @param type           response model class
+     * @param body           internal payload, or null for a bodyless POST
      * @param expectedStatus documented success status
-     * @param segments endpoint path segments
-     * @param <T> response type
+     * @param segments       endpoint path segments
+     * @param <T>            response type
      * @return decoded response
      */
     public <T> T postObject(Class<T> type, Object body, int expectedStatus, String... segments) {
@@ -160,10 +172,11 @@ public final class ApiTransport {
 
     /**
      * Sends JSON using PATCH and decodes the expected 201 object response.
-     * @param type response model class
-     * @param body internal request payload
+     *
+     * @param type     response model class
+     * @param body     internal request payload
      * @param segments endpoint path segments
-     * @param <T> response type
+     * @param <T>      response type
      * @return decoded response
      */
     public <T> T patchObject(Class<T> type, Object body, String... segments) {
@@ -172,11 +185,12 @@ public final class ApiTransport {
 
     /**
      * Sends JSON using PATCH with the endpoint's explicit expected status.
-     * @param type response model class
-     * @param body internal request payload
+     *
+     * @param type           response model class
+     * @param body           internal request payload
      * @param expectedStatus endpoint success status
-     * @param segments endpoint path segments
-     * @param <T> response type
+     * @param segments       endpoint path segments
+     * @param <T>            response type
      * @return decoded response
      */
     public <T> T patchObject(Class<T> type, Object body, int expectedStatus, String... segments) {
@@ -184,10 +198,25 @@ public final class ApiTransport {
     }
 
     /**
+     * Sends JSON using PATCH and decodes an array acknowledgement.
+     *
+     * @param type           element type
+     * @param body           internal payload
+     * @param expectedStatus documented endpoint status
+     * @param segments       path segments
+     * @param <T>            element type
+     * @return immutable decoded list
+     */
+    public <T> List<T> patchList(Class<T> type, Object body, int expectedStatus, String... segments) {
+        return json.readList(execute("PATCH", expectedStatus, json.write(body), segments), type);
+    }
+
+    /**
      * Sends a bodyless DELETE and decodes the expected 200 object response.
-     * @param type response model class
+     *
+     * @param type     response model class
      * @param segments endpoint path segments
-     * @param <T> response type
+     * @param <T>      response type
      * @return decoded response
      */
     public <T> T deleteObject(Class<T> type, String... segments) {
@@ -196,10 +225,11 @@ public final class ApiTransport {
 
     /**
      * Sends a bodyless DELETE with encoded query options.
-     * @param type response model class
-     * @param query unencoded query names and values
+     *
+     * @param type     response model class
+     * @param query    unencoded query names and values
      * @param segments endpoint path segments
-     * @param <T> response type
+     * @param <T>      response type
      * @return acknowledgement object
      */
     public <T> T deleteObject(Class<T> type, Map<String, String> query, String... segments) {

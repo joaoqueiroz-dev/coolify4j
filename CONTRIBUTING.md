@@ -35,6 +35,20 @@ The build runs configuration and local HTTP tests using JUnit Jupiter, AssertJ, 
 - Do not expose secrets or sensitive bodies in logs or exceptions.
 - Use authorized isolated environments for real API tests. Destructive infrastructure operations require explicit authorization.
 
+## Java formatting
+
+Use the repository's [.editorconfig](.editorconfig) as the shared source of formatting settings for production code and tests:
+
+- Indent with four spaces; target 120 characters per line and wrap long expressions for readability.
+- Keep opening braces on the declaration line. Always use braces for `if`, `else`, `for`, `while`, and `do` bodies.
+- Expand methods and constructors into multiple lines, including getters and builders. Put annotations on their own lines.
+- Put one statement per line and separate methods with a blank line.
+- Use explicit imports, including static imports. Group Java imports, other imports, and static imports separately.
+- Prefer descriptive parameter/local names and clear blocks over compressed expressions.
+- Apply the same conventions to tests. Keep arrange, action, and assertions easy to scan.
+
+In IntelliJ IDEA, enable EditorConfig support under **Editor > Code Style**, then use **Reformat Code** (`Ctrl+Alt+L`) and **Optimize Imports** (`Ctrl+Alt+O`). The default Windows keymap is assumed. See the [official formatting documentation](https://www.jetbrains.com/help/idea/reformat-and-rearrange-code.html). No Maven formatting plugin is configured; `mvn clean verify` checks compilation and behavior, not style enforcement.
+
 ## Pull requests
 
 ### Branch workflow

@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Development version: `0.1.0-SNAPSHOT`.
 - Minimum target Java version: 17.
@@ -257,11 +257,44 @@ client.applications().delete("application-identifier");
 
 Creation supports `PUBLIC_GIT`, `GITHUB_APP`, `GITEA_APP`, `DEPLOY_KEY`, `DOCKERFILE`, and `DOCKER_IMAGE`. Supply project/server UUIDs and an environment name or UUID. Git origins require repository, branch, and build pack; private origins additionally require their source/key UUID. Dockerfile-only creation requires base64-encoded Dockerfile content; image creation requires an image name. Existing source credentials and destination selection remain server-validated. See the [application contract inventory](docs/api/supported-endpoints.md#application-contract-reference).
 
-`ApplicationConfiguration` provides typed fields for source, build/runtime commands, domains, Compose routing, health checks, limits, authentication and application settings. Builders snapshot lists and distinguish omitted fields from explicit null, false, zero, and empty lists. Null clearing is field-specific upstream. Update rejects creation-only private-key selection, tags, automatic domain generation and raw Compose content; separate environment-variable, volume, preview and tag endpoints are outside this delivery. Sensitive values are accessible only through explicitly supplied request accessors; all model/request text representations redact content. Read metadata intentionally ignores credentials, nested settings, logs, and configuration bodies.
+`ApplicationConfiguration` provides typed fields for source, build/runtime commands, domains, Compose routing, health checks, limits, authentication and application settings. Builders snapshot lists and distinguish omitted fields from explicit null, false, zero, and empty lists. Null clearing is field-specific upstream. Update rejects creation-only private-key selection, tags, automatic domain generation and raw Compose content; separate volume, preview and tag endpoints are outside this delivery. Sensitive values are accessible only through explicitly supplied request accessors; all model/request text representations redact content. Read metadata intentionally ignores credentials, nested settings, logs, and configuration bodies.
 
 Creation defaults `instant_deploy` to false. Normal creation returns UUID/domains (201), but an explicitly requested instant deployment can return only a message (200) after creation. Update returns UUID or a skipped-deployment message (200). A missing UUID on those alternate outcomes is preserved, not replaced with a fabricated identifier. Start/restart can return an existing deployment UUID when a request is skipped. Inspect the outcome; an acknowledgement never proves remote completion.
 
 Reads require `read`, creation/update require `write`, deletion requires `delete`, and start/stop/restart require `deploy`. Instant deployment additionally requires deploy; server placement, team credentials, build servers and some configuration changes have further policies. SDK start defaults force/instant-deploy to false. Stop disables conditional Docker cleanup by default; explicit choices use `StartApplicationOptions` and `StopApplicationOptions`. `DeleteApplicationOptions.defaults()` explicitly disables configuration, volume, network, backup removal and Docker cleanup, overriding several upstream defaults. Application deletion and queued work still occur. There are no automatic retries, polling or real-instance compatibility claims.
+
+## Manage application environment variables
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.EnvironmentVariableRequest;
+
+var variables = client.applications().environmentVariables();
+var listedVariables = variables.list("application-identifier");
+
+// Writes require an authorized instance and environment-management permissions.
+var createdVariable = variables.create("application-identifier",
+    EnvironmentVariableRequest.builder("API_TOKEN")
+        .value(System.getenv("APPLICATION_API_TOKEN"))
+        .runtime(true).buildtime(false)
+        .build());
+
+// Update uses key plus preview selection; omitting value preserves it.
+variables.update("application-identifier", EnvironmentVariableRequest.builder("API_TOKEN")
+    .preview(false).comment("Runtime token").build());
+
+variables.upsertAll("application-identifier", List.of(
+    EnvironmentVariableRequest.builder("LOG_LEVEL").value("info").build(),
+    EnvironmentVariableRequest.builder("LOG_LEVEL").preview(true).value("debug").build()));
+
+// Delete only the application-owned variable you intend to remove, by its UUID.
+variables.delete("application-identifier", createdVariable.uuid());
+```
+
+The list includes regular and preview variables. Update identifies a variable by key and `preview` (false by default), while delete uses the variable UUID. Requests preserve key/value content unchanged; Coolify decides key normalization and validation. Creation may also create a preview copy server-side. Shared-variable endpoints and automatic deployment are not part of these operations.
+
+Omitted value/comment differ from explicit null or empty text. Optional literal, multiline, shown-once, runtime and buildtime flags are omitted unless set; explicit false is preserved. When creating a variable, server defaults apply to omitted flags. On update/upsert of an existing variable, omitted values/flags are preserved. `shownOnce(true)` permanently locks value disclosure upstream; false cannot unlock it, although a replacement value can still be saved.
+
+Values and resolved values may be absent because of token permissions, resource policy, locks or shared-reference restrictions. The SDK retains null and never reconstructs a hidden secret. Explicit getters can contain secrets; all variable/request/response text representations redact content, and in-memory strings are not securely erased. Reads require `read` (plus authorized sensitive access to disclose values), writes require `write`, and deletion requires `delete`; environment-management policy also applies. Bulk upsert is one ordered request and is not transactional: earlier items can persist before a later error. No automatic retries, redeployment, or running-instance compatibility guarantee is provided. See the [variable contract inventory](docs/api/supported-endpoints.md#application-environment-variable-contract-reference).
 
 ## Repository layout
 

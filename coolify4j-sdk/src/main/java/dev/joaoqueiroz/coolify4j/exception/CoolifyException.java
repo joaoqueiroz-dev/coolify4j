@@ -1,6 +1,8 @@
 package dev.joaoqueiroz.coolify4j.exception;
 
-/** Base unchecked exception for SDK execution failures. */
+/**
+ * Base unchecked exception for SDK execution failures.
+ */
 public class CoolifyException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
@@ -17,7 +19,7 @@ public class CoolifyException extends RuntimeException {
      * Creates an exception retaining a safe original transport cause.
      *
      * @param message safe diagnostic
-     * @param cause original cause
+     * @param cause   original cause
      */
     public CoolifyException(String message, Throwable cause) {
         super(message, cause);
