@@ -21,6 +21,8 @@ public final class UpdatePreviewDomainsRequest {
     }
 
     /**
+     * Replaces the domains of a regular application preview.
+     *
      * @param value unchanged comma-separated URLs; null or empty removes regular preview domains
      * @return regular application replacement
      */
@@ -49,6 +51,8 @@ public final class UpdatePreviewDomainsRequest {
     }
 
     /**
+     * Copies this replacement with an explicit domain-conflict policy.
+     *
      * @param value true to accept server domain conflicts and their routing consequences
      * @return a new replacement with the explicit conflict choice
      */
@@ -57,21 +61,21 @@ public final class UpdatePreviewDomainsRequest {
     }
 
     /**
-     * @return regular preview URLs, possibly null
+     * {@return regular preview URLs, possibly null}
      */
     public String domains() {
         return domains;
     }
 
     /**
-     * @return immutable Compose entries, or null in regular mode
+     * {@return immutable Compose entries, or null in regular mode}
      */
     public List<PreviewComposeDomainRequest> dockerComposeDomains() {
         return dockerComposeDomains;
     }
 
     /**
-     * @return explicit conflict override choice
+     * {@return explicit conflict override choice}
      */
     public boolean forceDomainOverride() {
         return forceDomainOverride;

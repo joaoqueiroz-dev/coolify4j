@@ -40,28 +40,28 @@ public final class UpdatePersistentStorageRequest {
     }
 
     /**
-     * @return explicit selector
+     * {@return explicit selector}
      */
     public StorageReference reference() {
         return reference;
     }
 
     /**
-     * @return supplied name, or null when omitted
+     * {@return supplied name, or null when omitted}
      */
     public String name() {
         return name;
     }
 
     /**
-     * @return supplied mountPath, or null when omitted
+     * {@return supplied mountPath, or null when omitted}
      */
     public String mountPath() {
         return mountPath;
     }
 
     /**
-     * @return supplied previewSuffixEnabled, or null when omitted
+     * {@return supplied previewSuffixEnabled, or null when omitted}
      */
     public Boolean previewSuffixEnabled() {
         return previewSuffixEnabled;
@@ -120,7 +120,7 @@ public final class UpdatePersistentStorageRequest {
         }
 
         /**
-         * @return immutable validated update
+         * {@return immutable validated update}
          */
         public UpdatePersistentStorageRequest build() {
             return new UpdatePersistentStorageRequest(this);

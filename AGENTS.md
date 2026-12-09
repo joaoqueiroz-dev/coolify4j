@@ -4,11 +4,11 @@
 
 Coolify4j is an independent, community-maintained Java SDK for the Coolify REST API. It is not an official Coolify or coolLabs product.
 
-- Coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-SNAPSHOT`.
+- Candidate coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.1` (not published).
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
-The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP/JSON/query handling, core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, core application management, application environment-variable management, application storage/backups, application previews, application tag associations, additional application destinations, and local tests. CI and published artifacts do not exist yet. Add source directories with real source files rather than placeholder classes.
+The repository is in early development. The parent POM aggregates only `coolify4j-sdk`. The SDK contains immutable client configuration, shared HTTP/JSON/query handling, core project/environment/server list/get/create/update/delete operations, deployment management, private-key management, core application management, application environment-variable management, application storage/backups, application previews, application tag associations, additional application destinations, and local tests. Java 17/21 CI and an opt-in release profile are configured; no artifacts have been published. The standalone consumer under `build-tools/` is a build check, not a future SDK module. Add source directories with real source files rather than placeholder classes.
 
 The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, core project/environment/server list/get/create/update/delete operations and deployment management, explicit server deletion options, deployment listing/lookup/history/trigger/cancellation, private-key list/get/create/update/delete, core application list/get/create/update/delete/start/stop/restart across six origins, application environment-variable list/create/update/bulk-upsert/delete, application persistent/file storage CRUD and backup scheduling/run/schedule-and-archive deletion, application preview list/get/create-or-redeploy/domain-update/delete, application tag list/assign/remove-association, additional application destination list/add/remove-association, and local WireMock tests. Complete each agreed resource scope in a cohesive PR before moving to another. Server cloud provisioning, proxy maintenance, registries, migrations, shared variables, and nested resource models are separate scopes, not implicitly approved. Earlier discovery recommendations remain proposals. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
@@ -71,6 +71,8 @@ Do not invent contracts or assume generated OpenAPI schemas are complete. Mainta
 - Do not publish artifacts, create releases, push tags, or deploy externally without explicit authorization.
 
 ## Verification and completion
+
+Maven Central preparation, release metadata, sources/Javadoc packaging, GPG configuration, Java 17/21 CI, a standalone consumer check and a manual GitHub signing/upload workflow are authorized. Actual upload/publication, release/tag creation, secret/environment administration, DNS changes and real infrastructure operations require separate explicit authorization. Follow `docs/development/releases.md`; `central.skipUpload` defaults to true and `autoPublish` is false. Verification CI skips signing and has no publishing credentials. The manual release workflow uses a separately configured protected environment, validates main/version/tag, and uploads only when explicitly requested by the operator; final publication remains manual in the Portal.
 
 Run `mvn clean verify` from the root when relevant. Configure Java and Maven, or use IntelliJ's bundled Maven. See `docs/development/intellij-idea.md`.
 

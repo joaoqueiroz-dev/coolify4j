@@ -56,49 +56,49 @@ public final class TriggerDeploymentRequest {
     }
 
     /**
-     * @return a new mutable, non-thread-safe builder
+     * {@return a new mutable, non-thread-safe builder}
      */
     public static Builder builder() {
         return new Builder();
     }
 
     /**
-     * @return immutable selected resource UUIDs, empty when selecting tags
+     * {@return immutable selected resource UUIDs, empty when selecting tags}
      */
     public List<String> resourceUuids() {
         return resourceUuids;
     }
 
     /**
-     * @return immutable selected tags, empty when selecting UUIDs
+     * {@return immutable selected tags, empty when selecting UUIDs}
      */
     public List<String> tags() {
         return tags;
     }
 
     /**
-     * @return force-rebuild choice, false by default
+     * {@return force-rebuild choice, false by default}
      */
     public boolean force() {
         return force;
     }
 
     /**
-     * @return optional positive preview identifier
+     * {@return optional positive preview identifier}
      */
     public Integer pullRequestId() {
         return pullRequestId;
     }
 
     /**
-     * @return optional Docker image preview tag, validated further by the server
+     * {@return optional Docker image preview tag, validated further by the server}
      */
     public String dockerTag() {
         return dockerTag;
     }
 
     /**
-     * @return explicit previous-deployment cancellation policy, NONE by default
+     * {@return explicit previous-deployment cancellation policy, NONE by default}
      */
     public CancelPreviousDeployments cancelPrevious() {
         return cancelPrevious;

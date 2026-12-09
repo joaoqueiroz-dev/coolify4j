@@ -7,6 +7,8 @@ package dev.joaoqueiroz.coolify4j.resource.application.preview;
  */
 public record DeletePreviewResponse(String message) {
     /**
+     * Validates the server's cleanup acknowledgement.
+     *
      * @param message nonblank acknowledgement
      */
     public DeletePreviewResponse {

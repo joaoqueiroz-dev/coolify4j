@@ -8,7 +8,7 @@ package dev.joaoqueiroz.coolify4j.resource.application;
  */
 public record StartApplicationOptions(boolean force, boolean instantDeploy) {
     /**
-     * @return force=false and instantDeploy=false
+     * {@return force=false and instantDeploy=false}
      */
     public static StartApplicationOptions defaults() {
         return new StartApplicationOptions(false, false);

@@ -25,7 +25,7 @@ public record DeploymentTriggerResult(String message, String resourceUuid, Strin
     }
 
     /**
-     * @return whether an execution identifier was provided; not a success/completion flag
+     * {@return whether an execution identifier was provided; not a success/completion flag}
      */
     public boolean hasDeploymentUuid() {
         return deploymentUuid != null && !deploymentUuid.isBlank();

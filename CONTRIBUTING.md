@@ -20,7 +20,12 @@ See [IntelliJ IDEA setup](docs/development/intellij-idea.md). From the root Mave
 mvn clean verify
 ```
 
-The build runs configuration and local HTTP tests using JUnit Jupiter, AssertJ, and WireMock. The SDK uses Jackson 3 at runtime. HTTPS tests generate an ephemeral localhost certificate using the JDK's `keytool`; no production credentials or Coolify instance are needed. A Maven Wrapper and CI are not configured yet.
+The build runs configuration and local HTTP tests using JUnit Jupiter, AssertJ, and WireMock. The SDK uses Jackson 3 at runtime. HTTPS tests generate an ephemeral localhost certificate using the JDK's `keytool`; no production credentials or Coolify instance are needed. The [Verify workflow](.github/workflows/verify.yml) runs on Java 17 and 21 and checks unsigned release artifacts plus a standalone consumer. A Maven Wrapper is not configured.
+
+Use `mvn -Prelease "-Dgpg.skip=true" clean install` followed by
+`mvn -f build-tools/consumer-smoke/pom.xml clean verify` to reproduce the CI packaging and consumer checks.
+Skipping signing is only for local/CI verification; such artifacts are not publishable release bundles.
+The [release guide](docs/development/releases.md) describes signing, namespace verification and publication authorization.
 
 ## Engineering conventions
 

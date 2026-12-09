@@ -24,6 +24,8 @@ public final class PreviewComposeDomainRequest {
     }
 
     /**
+     * Replaces a service's domains while preserving its stored redirect policy.
+     *
      * @param name   nonblank service name
      * @param domain unchanged URLs; null or empty removes the service's domains
      * @return immutable entry with redirect omitted
@@ -33,6 +35,8 @@ public final class PreviewComposeDomainRequest {
     }
 
     /**
+     * Copies this entry with a redirect policy, including explicit clearing.
+     *
      * @param value redirect policy, or null to clear it explicitly
      * @return a new entry with an explicit redirect
      */
@@ -41,28 +45,28 @@ public final class PreviewComposeDomainRequest {
     }
 
     /**
-     * @return service name
+     * {@return service name}
      */
     public String name() {
         return name;
     }
 
     /**
-     * @return unchanged URLs, possibly null
+     * {@return unchanged URLs, possibly null}
      */
     public String domain() {
         return domain;
     }
 
     /**
-     * @return nullable redirect policy
+     * {@return nullable redirect policy}
      */
     public ApplicationRedirect redirect() {
         return redirect;
     }
 
     /**
-     * @return whether redirect is explicitly supplied, including null
+     * {@return whether redirect is explicitly supplied, including null}
      */
     public boolean hasRedirect() {
         return hasRedirect;

@@ -7,7 +7,7 @@ package dev.joaoqueiroz.coolify4j.resource.application;
  */
 public record StopApplicationOptions(boolean dockerCleanup) {
     /**
-     * @return cleanup disabled; stopping still affects remote containers
+     * {@return cleanup disabled; stopping still affects remote containers}
      */
     public static StopApplicationOptions defaults() {
         return new StopApplicationOptions(false);

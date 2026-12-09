@@ -6,9 +6,17 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Changed
 
+- Completed Javadoc summaries for strict Java 17/21 release documentation, using standard inline return descriptions where appropriate.
+
 - Standardized Java formatting across SDK sources and tests, with explicit imports, expanded blocks and shared EditorConfig rules for long-term readability.
 
 ### Added
+
+- Manual GitHub Actions release signing with protected environment secrets, main/version/tag guards, reusable verification and optional upload for Portal validation.
+
+- First-alpha publication preparation with Central metadata, opt-in source/Javadoc artifacts, GPG signing and local-only bundle generation by default.
+- Java 17/21 verification workflow and a standalone Maven consumer check, without publication credentials or real Coolify calls.
+- Release and domain-verification guidance for `joaoqueiroz.dev`; no release has been published.
 
 - Additional application destination listing, attachment and detachment with typed immutable contracts and local HTTPS tests.
 

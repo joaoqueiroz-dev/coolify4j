@@ -97,105 +97,105 @@ public final class StorageBackupScheduleRequest {
     }
 
     /**
-     * @return unchanged frequency
+     * {@return unchanged frequency}
      */
     public String frequency() {
         return frequency;
     }
 
     /**
-     * @return supplied enabled, or null when omitted
+     * {@return supplied enabled, or null when omitted}
      */
     public Boolean enabled() {
         return enabled;
     }
 
     /**
-     * @return supplied saveS3, or null when omitted
+     * {@return supplied saveS3, or null when omitted}
      */
     public Boolean saveS3() {
         return saveS3;
     }
 
     /**
-     * @return supplied disableLocalBackup, or null when omitted
+     * {@return supplied disableLocalBackup, or null when omitted}
      */
     public Boolean disableLocalBackup() {
         return disableLocalBackup;
     }
 
     /**
-     * @return supplied stopDuringBackup, or null when omitted
+     * {@return supplied stopDuringBackup, or null when omitted}
      */
     public Boolean stopDuringBackup() {
         return stopDuringBackup;
     }
 
     /**
-     * @return supplied s3StorageUuid, or null when omitted
+     * {@return supplied s3StorageUuid, or null when omitted}
      */
     public String s3StorageUuid() {
         return s3StorageUuid;
     }
 
     /**
-     * @return supplied s3StorageUuids, or null when omitted
+     * {@return supplied s3StorageUuids, or null when omitted}
      */
     public List<String> s3StorageUuids() {
         return s3StorageUuids;
     }
 
     /**
-     * @return supplied retentionAmountLocally, or null when omitted
+     * {@return supplied retentionAmountLocally, or null when omitted}
      */
     public Integer retentionAmountLocally() {
         return retentionAmountLocally;
     }
 
     /**
-     * @return supplied retentionDaysLocally, or null when omitted
+     * {@return supplied retentionDaysLocally, or null when omitted}
      */
     public Integer retentionDaysLocally() {
         return retentionDaysLocally;
     }
 
     /**
-     * @return supplied retentionMaxStorageLocally, or null when omitted
+     * {@return supplied retentionMaxStorageLocally, or null when omitted}
      */
     public BigDecimal retentionMaxStorageLocally() {
         return retentionMaxStorageLocally;
     }
 
     /**
-     * @return supplied retentionAmountS3, or null when omitted
+     * {@return supplied retentionAmountS3, or null when omitted}
      */
     public Integer retentionAmountS3() {
         return retentionAmountS3;
     }
 
     /**
-     * @return supplied retentionDaysS3, or null when omitted
+     * {@return supplied retentionDaysS3, or null when omitted}
      */
     public Integer retentionDaysS3() {
         return retentionDaysS3;
     }
 
     /**
-     * @return supplied retentionMaxStorageS3, or null when omitted
+     * {@return supplied retentionMaxStorageS3, or null when omitted}
      */
     public BigDecimal retentionMaxStorageS3() {
         return retentionMaxStorageS3;
     }
 
     /**
-     * @return supplied timeout, or null when omitted
+     * {@return supplied timeout, or null when omitted}
      */
     public Integer timeout() {
         return timeout;
     }
 
     /**
-     * @return supplied missingBackupNotificationDays, or null when omitted
+     * {@return supplied missingBackupNotificationDays, or null when omitted}
      */
     public Integer missingBackupNotificationDays() {
         return missingBackupNotificationDays;
@@ -385,7 +385,7 @@ public final class StorageBackupScheduleRequest {
         }
 
         /**
-         * @return validated immutable replacement
+         * {@return validated immutable replacement}
          */
         public StorageBackupScheduleRequest build() {
             return new StorageBackupScheduleRequest(this);

@@ -47,77 +47,77 @@ public final class EnvironmentVariableRequest {
     }
 
     /**
-     * @return unchanged variable key
+     * {@return unchanged variable key}
      */
     public String key() {
         return key;
     }
 
     /**
-     * @return preview selection, false by default
+     * {@return preview selection, false by default}
      */
     public boolean preview() {
         return preview;
     }
 
     /**
-     * @return whether value was explicitly supplied, including null
+     * {@return whether value was explicitly supplied, including null}
      */
     public boolean hasValue() {
         return hasValue;
     }
 
     /**
-     * @return sensitive supplied value; null may mean omission
+     * {@return sensitive supplied value; null may mean omission}
      */
     public String value() {
         return value;
     }
 
     /**
-     * @return whether comment was explicitly supplied, including null
+     * {@return whether comment was explicitly supplied, including null}
      */
     public boolean hasComment() {
         return hasComment;
     }
 
     /**
-     * @return supplied comment; null may mean omission
+     * {@return supplied comment; null may mean omission}
      */
     public String comment() {
         return comment;
     }
 
     /**
-     * @return supplied literal flag, or null when omitted
+     * {@return supplied literal flag, or null when omitted}
      */
     public Boolean literal() {
         return literal;
     }
 
     /**
-     * @return supplied multiline flag, or null when omitted
+     * {@return supplied multiline flag, or null when omitted}
      */
     public Boolean multiline() {
         return multiline;
     }
 
     /**
-     * @return supplied shownOnce flag, or null when omitted
+     * {@return supplied shownOnce flag, or null when omitted}
      */
     public Boolean shownOnce() {
         return shownOnce;
     }
 
     /**
-     * @return supplied runtime flag, or null when omitted
+     * {@return supplied runtime flag, or null when omitted}
      */
     public Boolean runtime() {
         return runtime;
     }
 
     /**
-     * @return supplied buildtime flag, or null when omitted
+     * {@return supplied buildtime flag, or null when omitted}
      */
     public Boolean buildtime() {
         return buildtime;

@@ -1,0 +1,25 @@
+# Standalone Maven consumer check
+
+This project deliberately has no parent and is not a reactor module. It resolves the installed SDK POM, its published
+parent POM and transitive runtime dependencies through Maven, compiles public API usage and constructs a client.
+It contacts no Coolify instance and uses no real token. Missing runtime dependencies fail client construction.
+This is a packaging smoke check, not a real-instance compatibility test or a published example artifact.
+
+From the repository root, with Java 17 or 21 and Maven configured:
+
+```shell
+mvn -Prelease "-Dgpg.skip=true" clean install
+mvn -f build-tools/consumer-smoke/pom.xml clean verify
+```
+
+Use the same local Maven repository for both commands. `install` writes to that local cache; it does not upload to Central.
+The consumer's `coolify4j.version` must match the candidate in both release POMs. After publication, repeat the second
+command with a new empty local repository to prove Central resolution rather than reuse the local installation:
+
+```shell
+mvn -f build-tools/consumer-smoke/pom.xml "-Dmaven.repo.local=target/central-consumer-cache" clean verify
+```
+
+Use a fresh cache path outside the consumer's own `target` directory when repeating this check. Do not publish this
+project or include it in the root module list. Signing is intentionally skipped in the first command above; follow the
+[release guide](../../docs/development/releases.md) to build a signed bundle for publication.
