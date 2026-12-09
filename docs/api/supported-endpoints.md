@@ -206,7 +206,7 @@ Start sends force=false/instant_deploy=false by default. Restart queues restart_
 
 Delete soft-deletes the application and dispatches DeleteResourceJob. The SDK sends all five cleanup options explicitly: delete_configurations=false, delete_volumes=false, docker_cleanup=false, delete_connected_networks=false, delete_backups=false. The first four override upstream true defaults. Explicit options can remove data, networks, configurations and server/S3 backups. Even all-false deletion changes remote state and queues work; it is not a dry run. No preflight, detach orchestration or automatic retry is added.
 
-Create/update can queue DNS work, Compose file loading or deployment and can persist state before a later failure. Timeout/decoding failure never establishes that the write did not occur. No idempotency guarantee, automatic retries or job polling is asserted. Volumes, previews, tags, additional destinations, cloning, move/migration, rollback and logs remain separate resource scopes. No running Coolify release was tested.
+Create/update can queue DNS work, Compose file loading or deployment and can persist state before a later failure. Timeout/decoding failure never establishes that the write did not occur. No idempotency guarantee, automatic retries or job polling is asserted. Previews, tags, additional destinations, cloning, move/migration, rollback and logs remain separate resource scopes. No running Coolify release was tested.
 
 ## Application environment-variable contract reference
 
@@ -235,6 +235,46 @@ The model preserves an existing shown-once lock even if false is supplied; repla
 Bulk sends one nonempty `{data:[...]}` object, preserving item order and duplicates. Each item is an upsert by normalized key/preview; omitted fields preserve existing values, while new entries receive server defaults. The controller validates and saves each item sequentially; earlier changes can persist before a later 422/other failure. A batch is not transactional, and responses must not be interpreted as exactly-once execution. Deletion permanently removes the selected variable record and does not automatically delete its counterpart in the other preview scope.
 
 Expected failures include 400 for missing batch data, 401/403 access failures, 404 missing application/variable, 409 duplicate creation, 422 validation errors, 429 rate limiting and 5xx failures. All unexpected statuses are preserved; response bodies are excluded from diagnostics. No SDK retries, deployment/polling, rollback, reference expansion, or real-instance operations are included. These routes save configuration; their acknowledgements do not establish that running containers use new values. A timeout/invalid acknowledgement after a write leaves an uncertain outcome.
+
+## Application storage and backup contract reference
+
+Inspected on 2026-12-08 at [0cdea003be0c681baa38021f3e5087125c0ef9d9](https://github.com/coollabsio/coolify/tree/0cdea003be0c681baa38021f3e5087125c0ef9d9): [ApplicationsController](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Http/Controllers/Api/ApplicationsController.php), [VolumeBackupsController](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Http/Controllers/Api/VolumeBackupsController.php), [LocalPersistentVolume](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Models/LocalPersistentVolume.php), [LocalFileVolume](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Models/LocalFileVolume.php), [ScheduledVolumeBackup](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Models/ScheduledVolumeBackup.php), [archive deletion](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/app/Actions/Shared/DeleteScheduledVolumeBackup.php), [routes](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/routes/api.php), and [OpenAPI](https://github.com/coollabsio/coolify/blob/0cdea003be0c681baa38021f3e5087125c0ef9d9/openapi.json).
+
+Methods below are under `applications().storages()`; paths are relative to `/api/v1`.
+
+| Operation | Method/path | Permission | Success |
+|---|---|---|---|
+| `list(applicationUuid)` | GET /applications/{uuid}/storages | read | 200 persistent_storages/file_storages |
+| `createPersistent` / `createFile` | POST /applications/{uuid}/storages | write; deploy for some file effects | 201 typed storage |
+| `updatePersistent` / `updateFile` | PATCH /applications/{uuid}/storages | write; deploy for changed content | 200 typed storage |
+| `delete(applicationUuid, storageUuid)` | DELETE /applications/{uuid}/storages/{storage_uuid} | delete | 200 message |
+| `setBackupSchedule` | PUT /applications/{uuid}/storages/{storage_uuid}/backups | write; deploy when stopping containers | 201 created or 200 replaced schedule |
+| `runBackup` | POST /applications/{uuid}/storages/{storage_uuid}/backups/run | write and deploy | 200 schedule uuid/message |
+| `deleteBackupScheduleAndArchives` | DELETE /applications/{uuid}/storages/{storage_uuid}/backups | delete | 200 message |
+
+Official docs: [list](https://coolify.io/docs/api/endpoints/applications/list-storages-by-application-uuid), [create](https://coolify.io/docs/api/endpoints/applications/create-storage-by-application-uuid), [update](https://coolify.io/docs/api/endpoints/applications/update-storage-by-application-uuid), [delete](https://coolify.io/docs/api/endpoints/applications/delete-storage-by-application-uuid), [schedule](https://coolify.io/docs/api/endpoints/applications/set-application-storage-backup-schedule), [run](https://coolify.io/docs/api/endpoints/applications/run-application-storage-backup), [delete schedule](https://coolify.io/docs/api/endpoints/applications/delete-application-storage-backup-schedule).
+
+All operations use Bearer authentication, Accept application/json and shared team/token access restrictions. POST/PATCH/PUT with a payload send JSON; run/delete are bodyless. Storage mutations authorize update/delete on the application. Additional deploy permission applies to content changes and paths outside the resource directory, and backup schedules stopping containers. New S3 destinations require useTeamCredentials policy; destinations must be usable and belong to the team. No controller or SDK authorization bypass is assumed.
+
+### Storage contracts
+
+List has no documented pagination and returns two arrays sorted by id. Persistent metadata exposes id (Long), uuid/name/mount_path/host_path (String), is_preview_suffix_enabled (Boolean). File metadata exposes id, uuid/fs_path/mount_path/content and is_directory/is_host_file/is_based_on_git/is_preview_suffix_enabled/is_binary/is_too_large. Unknown fields, linkage IDs and dates are ignored; missing properties remain null. File content can be hidden or replaced with binary/size placeholders. Explicit accessors may be sensitive; all text representations redact content.
+
+Create persistent requires name and mount_path, sends type=persistent, and lets Coolify prefix the name with application UUID. File modes send type=file and explicit is_directory/is_host_file flags. Managed files accept optional content/fs_path; directory and host-file modes require fs_path. The SDK rejects supplied content for nonmanaged modes. The controller also verifies paths, existence, collisions, host permissions and resource restrictions. No caller-local filesystem validation or path normalization is performed.
+
+PATCH selects via uuid or id in the body alongside type, not a path storage UUID. StorageReference enforces exactly one selector. Persistent updates allow name/mount_path/is_preview_suffix_enabled; file updates allow mount_path/content/is_preview_suffix_enabled. Unset fields are omitted and false is preserved. Explicit null/empty content is retained; path/name inputs must be nonblank when supplied. Read-only Compose/Git-managed definitions accept only suffix changes and may reject deletion. Mutation responses require UUID or positive ID evidence; no follow-up GET is performed.
+
+File content changes can persist before ServerStorageSaveJob writes the remote file; 200 is not proof of write completion. Creating a file/directory can inspect or write remote paths. Deletion checks application ownership, read-only policy and absence of scheduled backups. Managed file/directory removal can delete remote data; outside resource paths are protected upstream. Persistent metadata deletion does not guarantee physical Docker-volume removal. The SDK never automatically deletes schedules/archives or orchestrates cleanup to force success.
+
+### Backup contracts
+
+Schedules apply to persistent volumes and directory storages, excluding managed/host single files. Frequency is required and may be cron or a server-supported human expression. PUT replacement supports enabled, save_s3, disable_local_backup, stop_during_backup, primary/list S3 UUIDs, local/S3 amount/day/storage retention, timeout and missing-backup notification days. SDK types are Boolean/Integer/String, snapshotted List<String> destinations and BigDecimal storage limits. Server ranges are checked locally for unambiguous numeric limits; cron/path/remote-state rules remain upstream.
+
+Omitted enabled becomes true, save_s3/disable_local_backup/stop_during_backup false, retention amount 7 and day/storage limits zero. Thus replacement can reset existing options. Timeout and notification fields are applied only when present, retaining existing values/defaults otherwise. save_s3 requires at least one usable destination; a supplied primary must be in a supplied destination list. Disabling local backups requires S3. Replacements synchronize S3 destinations rather than merge lists. Unknown response storage types remain strings; metadata is nullable when omitted while required acknowledgement identifiers/message/frequency are validated. Schedule responses contain no S3 credentials.
+
+Run requires an existing schedule and dispatches VolumeBackupJob. Its uuid identifies the schedule, not a completed backup execution/archive. It can enqueue work even when the regular schedule is disabled; the SDK adds no polling or automatic request repetition. Backup schedule deletion calls DeleteScheduledVolumeBackup with local/S3 archive deletion enabled and no API option to preserve them. It acquires a lock and rejects queued/running/recovery or pending-cleanup work with 409. Cleanup can perform remote file/S3 deletion before a later error, so an error does not imply zero effects. The explicit SDK name is deleteBackupScheduleAndArchives.
+
+Errors include 400/401/403/404/409/422/429/5xx. All unexpected statuses are preserved, and sensitive response bodies/parser causes stay out of diagnostics. No retry, restore, archive browsing, S3 provisioning, database/service backup API, transaction guarantee or real-instance validation is included. Timeouts and invalid responses after writes leave the outcome uncertain.
 
 ## Validation matrix
 

@@ -25,3 +25,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0007: Core application management](0007-application-management.md) — Proposed.
 
 - [ADR 0008: Application environment-variable operations](0008-application-environment-variables.md) — Proposed.
+
+- [ADR 0009: Application storage and volume backups](0009-application-storage-and-backups.md) — Proposed.

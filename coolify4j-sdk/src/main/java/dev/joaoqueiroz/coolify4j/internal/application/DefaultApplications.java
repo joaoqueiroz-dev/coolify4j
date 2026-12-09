@@ -19,12 +19,14 @@ import dev.joaoqueiroz.coolify4j.resource.application.StopApplicationOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.StopApplicationResponse;
 import dev.joaoqueiroz.coolify4j.resource.application.UpdateApplicationResponse;
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
 
 /**
  * Internal application implementation; excluded from the supported public contract.
  */
 public final class DefaultApplications implements Applications {
     private final ApiTransport transport;
+    private final ApplicationStorages storages;
     private final ApplicationEnvironmentVariables environmentVariables;
 
     /**
@@ -34,7 +36,13 @@ public final class DefaultApplications implements Applications {
      */
     public DefaultApplications(ApiTransport transport) {
         this.transport = transport;
+        this.storages = new DefaultApplicationStorages(transport);
         this.environmentVariables = new DefaultApplicationEnvironmentVariables(transport);
+    }
+
+    @Override
+    public ApplicationStorages storages() {
+        return storages;
     }
 
     @Override

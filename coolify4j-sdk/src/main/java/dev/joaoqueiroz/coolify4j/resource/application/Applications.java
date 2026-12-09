@@ -3,6 +3,7 @@ package dev.joaoqueiroz.coolify4j.resource.application;
 import java.util.List;
 
 import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.ApplicationEnvironmentVariables;
+import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
 
 /**
  * Synchronous thread-safe core application operations sharing the client's transport.
@@ -10,6 +11,11 @@ import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.Applic
  * No retries or completion polling are performed. Role/team/resource policy still applies.
  */
 public interface Applications {
+    /**
+     * @return application-scoped storage and volume-backup operations sharing transport
+     */
+    ApplicationStorages storages();
+
     /**
      * @return application-scoped variable operations sharing this client's transport
      */
