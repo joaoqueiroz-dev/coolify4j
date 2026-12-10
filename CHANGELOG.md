@@ -6,6 +6,11 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Standalone database queries and typed creation for PostgreSQL, MySQL, MariaDB, MongoDB, Redis, KeyDB, Dragonfly
+  and ClickHouse; lifecycle management and deletion with explicit cleanup choices.
+- Native database backup schedules, immediate runs, execution history and explicit archive deletion choices,
+  with immutable metadata, secret-safe text representations and local HTTPS contract tests.
+
 - Team listing and ID/token-team lookup, member listing and authenticated-team build fallback updates,
   with immutable typed contracts, shared transport and local HTTPS tests.
 

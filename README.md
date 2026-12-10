@@ -393,6 +393,49 @@ enumerate every team belonging to the user. Member email accessors can contain p
 representations redact values, and membership roles are not inferred from hidden server fields.
 See the [Teams contracts, permissions and limitations](docs/api/teams.md).
 
+## Manage databases and native backups
+
+These APIs are under development for `0.1.0-alpha.3-SNAPSHOT` and are not in published `0.1.0-alpha.2`.
+Consumers such as Boreal must wait for a separately published SDK version before updating their Maven Central dependency.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
+import dev.joaoqueiroz.coolify4j.resource.database.DeleteDatabaseOptions;
+import dev.joaoqueiroz.coolify4j.resource.database.PostgresqlConfiguration;
+import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackupRequest;
+import dev.joaoqueiroz.coolify4j.resource.database.backup.DeleteDatabaseBackupOptions;
+
+var databases = client.databases();
+var listed = databases.list();
+var existing = databases.get("database-uuid");
+
+// Requires write permission and authorized disposable infrastructure.
+var created = databases.create(CreateDatabaseRequest.builder(PostgresqlConfiguration.builder()
+        .user("catalog_owner").database("catalog").build())
+    .projectUuid("project-uuid").environmentUuid("environment-uuid").serverUuid("server-uuid")
+    .name("Catalog").build());
+databases.start(created.uuid()); // Requires deploy; returns a queued-work acknowledgement.
+databases.stop(created.uuid());
+databases.restart(created.uuid());
+
+var backups = databases.backups();
+var schedule = backups.create(created.uuid(), DatabaseBackupRequest.builder().frequency("daily").build());
+backups.run(created.uuid(), schedule.uuid()); // Requires write and deploy; does not wait for an archive.
+var history = backups.executions(created.uuid(), schedule.uuid());
+
+// Destructive: schedule/execution records and reachable local archives are removed; S3 copies stay.
+backups.deleteScheduleAndArchives(created.uuid(), schedule.uuid(), new DeleteDatabaseBackupOptions(false));
+// Deletes the database record and queues cleanup, with all optional cleanup flags explicitly false.
+databases.delete(created.uuid(), DeleteDatabaseOptions.defaults());
+```
+
+Choose the corresponding typed configuration for MySQL, MariaDB, MongoDB, Redis, KeyDB, Dragonfly or ClickHouse.
+Creation is private and does not trigger deployment by default. Status/type strings and environment associations are
+preserved for consumer inventories. Connection URL getters may contain credentials and remain null when hidden by
+permissions or locked values; text representations redact content. Native scheduled backups are available for the five
+supported SQL/document engines, not Redis/KeyDB/Dragonfly. See the [database contract inventory](docs/api/databases.md)
+for every endpoint, permission, configuration option and asynchronous/deletion limitation.
+
 ## Repository layout
 
 ```text
