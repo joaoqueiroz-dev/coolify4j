@@ -25,6 +25,12 @@ list/create/update/immediate-run/history/schedule-and-execution deletion for sup
 authorized SDK publication. Database update, SQLite creation, imports/restores, migration/clone, env vars, storage and
 logs are separate scopes. Keep the agreed database delivery in one cohesive PR.
 
+The maintainer authorized service list/get, one-click or Docker Compose creation, start/stop/restart, deletion with
+explicit cleanup choices, and service environment-variable list/create/update/bulk-upsert/delete in one cohesive PR.
+These APIs target `0.1.0-alpha.3-SNAPSHOT`, not published `0.1.0-alpha.2`. General service updates, nested application/
+database operations, template catalog discovery, storage/backups, tags after creation, logs, migration/clone and shared
+variable management remain separate scopes. No plugin dependency update or publication is implicit in this work.
+
 ## Communication and decisions
 
 - Communicate with the maintainer in Brazilian Portuguese.

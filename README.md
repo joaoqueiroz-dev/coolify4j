@@ -6,7 +6,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. Development also includes team metadata, standalone databases/native backups, and service stacks/environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - First published alpha: `0.1.0-alpha.2`.
 - Current development version: `0.1.0-alpha.3-SNAPSHOT` (not published).
@@ -435,6 +435,55 @@ preserved for consumer inventories. Connection URL getters may contain credentia
 permissions or locked values; text representations redact content. Native scheduled backups are available for the five
 supported SQL/document engines, not Redis/KeyDB/Dragonfly. See the [database contract inventory](docs/api/databases.md)
 for every endpoint, permission, configuration option and asynchronous/deletion limitation.
+
+## Manage services and environment variables
+
+These APIs target `0.1.0-alpha.3-SNAPSHOT` development and are absent from published `0.1.0-alpha.2`.
+Boreal can adopt them through Maven Central after a separately authorized SDK publication.
+
+```java
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
+import dev.joaoqueiroz.coolify4j.resource.service.CreateServiceRequest;
+import dev.joaoqueiroz.coolify4j.resource.service.DeleteServiceOptions;
+import dev.joaoqueiroz.coolify4j.resource.service.ServiceContainerUrl;
+import dev.joaoqueiroz.coolify4j.resource.service.environmentvariable.ServiceEnvironmentVariableRequest;
+
+var services = client.services();
+var stacks = services.list();
+var stack = services.get("service-uuid");
+
+// Requires write permission and authorized disposable infrastructure; no instant deployment by default.
+var created = services.create(CreateServiceRequest.oneClick("n8n")
+    .projectUuid("project-uuid").serverUuid("server-uuid").environmentName("production")
+    .urls(List.of(new ServiceContainerUrl("n8n", "https://workflow.example.com"))).build());
+
+// Alternative: supply a UTF-8 Compose file encoded exactly once.
+String compose = "services:\n  redis:\n    image: redis:7\n";
+var composeRequest = CreateServiceRequest.dockerCompose(Base64.getEncoder()
+        .encodeToString(compose.getBytes(StandardCharsets.UTF_8)))
+    .projectUuid("project-uuid").serverUuid("server-uuid").environmentUuid("environment-uuid").build();
+
+services.start(created.uuid()); // Requires deploy; queue acknowledgement, not completion.
+services.stop(created.uuid());  // Conditional Docker cleanup disabled.
+services.restart(created.uuid()); // Latest-image pull disabled.
+
+var variables = services.environmentVariables();
+var currentVariables = variables.list(created.uuid());
+var variable = variables.create(created.uuid(), ServiceEnvironmentVariableRequest.builder("EXAMPLE")
+    .value("example-value").literal(true).build());
+variables.update(created.uuid(), ServiceEnvironmentVariableRequest.builder("EXAMPLE").comment(null).build());
+variables.upsertAll(created.uuid(), List.of(ServiceEnvironmentVariableRequest.builder("MODE").value("demo").build()));
+variables.delete(created.uuid(), variable.uuid());
+
+// Deletes the service record and queues removal; all optional cleanup flags are explicitly false.
+services.delete(created.uuid(), DeleteServiceOptions.defaults());
+```
+
+One-click types remain open strings and are validated against the server's installed catalog. Compose and variable
+getters can expose secrets when permitted; text representations redact them. Variable batches are not transactional,
+and omitted fields differ from explicit null. See [Services contracts and limitations](docs/api/services.md).
 
 ## Repository layout
 

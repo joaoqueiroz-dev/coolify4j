@@ -301,6 +301,13 @@ start/stop/restart, deletion with explicit cleanup choices and native backup ope
 development for `0.1.0-alpha.3-SNAPSHOT`, not part of published `0.1.0-alpha.2`. Source review and local HTTPS tests
 do not establish real Coolify compatibility.
 
+## Services contract reference
+
+See [the Services endpoint inventory](services.md) for stack list/get, one-click or Docker Compose creation,
+start/stop/restart, explicit deletion choices and service environment-variable management. These contracts target
+`0.1.0-alpha.3-SNAPSHOT` and are absent from published `0.1.0-alpha.2`. Local HTTPS tests and source review do not
+establish real Coolify compatibility.
+
 ## Validation matrix
 
 | Validation | Result |

@@ -35,3 +35,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0012: Team metadata and token-bound updates](0012-team-contracts.md) — Proposed implementation policy.
 
 - [ADR 0013: Typed database creation and native backups](0013-database-and-backup-contracts.md) — Proposed implementation policy.
+
+- [ADR 0014: Service creation and environment-variable contracts](0014-service-management-contracts.md) — Proposed implementation policy.

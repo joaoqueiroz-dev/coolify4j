@@ -7,21 +7,23 @@ import java.time.Duration;
 import java.util.Locale;
 
 import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
-import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
 import dev.joaoqueiroz.coolify4j.internal.database.DefaultDatabases;
+import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
 import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
 import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
 import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
 import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
+import dev.joaoqueiroz.coolify4j.internal.service.DefaultServices;
 import dev.joaoqueiroz.coolify4j.internal.team.DefaultTeams;
 import dev.joaoqueiroz.coolify4j.resource.application.Applications;
-import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 import dev.joaoqueiroz.coolify4j.resource.database.Databases;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.resource.service.Services;
 import dev.joaoqueiroz.coolify4j.resource.team.Teams;
 
 /**
@@ -44,6 +46,7 @@ public final class CoolifyClient {
     private final Deployments deployments;
     private final Teams teams;
     private final Databases databases;
+    private final Services services;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -68,6 +71,14 @@ public final class CoolifyClient {
         this.deployments = new DefaultDeployments(api);
         this.teams = new DefaultTeams(api);
         this.databases = new DefaultDatabases(api);
+        this.services = new DefaultServices(api);
+    }
+
+    /**
+     * {@return thread-safe service and environment-variable operations sharing this transport}
+     */
+    public Services services() {
+        return services;
     }
 
     /**

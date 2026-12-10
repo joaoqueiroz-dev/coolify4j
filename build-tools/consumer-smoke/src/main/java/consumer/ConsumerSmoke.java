@@ -7,6 +7,8 @@ import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
 import dev.joaoqueiroz.coolify4j.resource.database.DatabaseEngine;
 import dev.joaoqueiroz.coolify4j.resource.database.PostgresqlConfiguration;
 import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackupRequest;
+import dev.joaoqueiroz.coolify4j.resource.service.CreateServiceRequest;
+import dev.joaoqueiroz.coolify4j.resource.service.environmentvariable.ServiceEnvironmentVariableRequest;
 import dev.joaoqueiroz.coolify4j.resource.team.UpdateTeamRequest;
 
 /**
@@ -29,7 +31,8 @@ public final class ConsumerSmoke {
 
         if (client.projects() == null || client.applications().previews() == null
                 || client.applications().tags() == null || client.applications().destinations() == null
-                || client.teams() == null || client.databases() == null || client.databases().backups() == null) {
+                || client.teams() == null || client.databases() == null || client.databases().backups() == null
+                || client.services() == null || client.services().environmentVariables() == null) {
             throw new IllegalStateException("Public resource contracts were not available to the consumer.");
         }
 
@@ -39,9 +42,15 @@ public final class ConsumerSmoke {
         CreateDatabaseRequest database = CreateDatabaseRequest.builder(PostgresqlConfiguration.builder().build())
                 .projectUuid("project").serverUuid("server").environmentName("production").build();
         DatabaseBackupRequest backup = DatabaseBackupRequest.builder().frequency("daily").backupNow(false).build();
+        CreateServiceRequest service = CreateServiceRequest.oneClick("n8n").projectUuid("project")
+                .serverUuid("server").environmentName("production").build();
+        ServiceEnvironmentVariableRequest variable = ServiceEnvironmentVariableRequest.builder("EXAMPLE")
+                .value(null).build();
         if (preview.pullRequestId() != 42 || !destination.destinationUuid().equals("existing-destination")
                 || teamUpdate.buildServerFallbackEnabled() || database.configuration().engine() != DatabaseEngine.POSTGRESQL
-                || Boolean.TRUE.equals(database.instantDeploy()) || Boolean.TRUE.equals(backup.backupNow())) {
+                || Boolean.TRUE.equals(database.instantDeploy()) || Boolean.TRUE.equals(backup.backupNow())
+                || service.instantDeploy() || !"n8n".equals(service.type()) || !variable.hasValue()
+                || variable.value() != null) {
             throw new IllegalStateException("Public request contracts were not available to the consumer.");
         }
 
