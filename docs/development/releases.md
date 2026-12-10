@@ -1,14 +1,19 @@
-# First release and Maven Central publishing
+# Releases and Maven Central publishing
 
-The prepared candidate is `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.2`, targeting Java 17.
-It has not been published. The parent `dev.joaoqueiroz.coolify4j:coolify4j:0.1.0-alpha.2` POM must be published in
-the same bundle so consumers can resolve inherited dependency versions and metadata. The planned SCM tag is
-`v0.1.0-alpha.2`; preparing its POM reference does not create that tag.
+The first published alpha is `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.2`, released on 2026-12-09 and targeting
+Java 17. Its parent POM, main/source/Javadoc JARs and signatures are available on Maven Central. The release tag
+`v0.1.0-alpha.2` stays at commit `fa51d1484d7a454ad6db160e43940875979e3f74`.
+Public artifact consumption was verified on Java 17 and 21 with separate empty Maven caches.
+
+Development now uses `0.1.0-alpha.3-SNAPSHOT` in the parent, SDK and standalone consumer, with SCM tag `HEAD`.
+This snapshot is not published. Installation examples and the Javadoc version inventory continue to reference the
+published alpha; do not replace them with a development snapshot. The workflow requires an explicit release version
+and rejects snapshot versions or inconsistent POM/tag metadata before signing.
 
 The existing `v0.1.0-alpha.1` tag stays on its original commit. Its first manual release run stopped during Java 21
 verification, before signing, because a test's HTTPS preparation incorrectly used its short mutation deadline.
-The `0.1.0-alpha.2` candidate corrects that test setup and requires a new approved promotion and tag; rerunning the old
-tag does not include the correction. No alpha has been published to Central.
+The published `0.1.0-alpha.2` corrects that test setup. Neither existing tag should be moved, and an already-published
+version must not be reused for new development or uploaded again.
 
 This guide separates local preparation, upload for validation and irreversible public publication. A work PR or merge
 does not authorize uploading, creating tags/releases, changing DNS or operating real infrastructure. The maintainer
@@ -91,7 +96,18 @@ GitHub signing uses the Maven plugin's Java BC signer, with `MAVEN_GPG_KEY_FINGE
 The release profile enables GPG best-practice checks. See [Sonatype's GPG guide](https://central.sonatype.org/publish/requirements/gpg/)
 and the [Maven GPG plugin](https://maven.apache.org/plugins/maven-gpg-plugin/usage.html).
 
-## Verify the candidate locally
+## Prepare the next release candidate
+
+Complete the agreed changes on work branches and integrate them through `development`. In a reviewed release-preparation
+PR, set the parent version, SDK parent reference and consumer's `coolify4j.version` to the agreed non-snapshot candidate
+(for example `0.1.0-alpha.3`), and set the root SCM tag to `vVERSION`. Review the changelog and release limitations.
+Publish the parent POM with the SDK so consumers can resolve inherited dependency versions and metadata.
+
+This preparation does not create a tag or authorize promotion, signing, uploading or publishing. Follow the separate
+approved steps below. After publication, move all three development versions to the next snapshot and restore SCM `HEAD`.
+Release-guard tests build disposable release metadata independently of the checkout's development version.
+
+## Verify development and candidate builds locally
 
 Use Maven 3.9.x and JDK 17 or 21. Run from the root and do not use parallel Maven builds for the timing-sensitive HTTPS
 tests. The Java target remains 17. PowerShell users should quote `-D` arguments containing dots, as shown below.
@@ -170,7 +186,8 @@ promotion puts it on the default `main` branch. Before dispatch, the exact main 
 `vVERSION` tag, and the parent, SDK, consumer and SCM tag metadata must match the requested version.
 Creating/pushing that real tag still needs explicit maintainer authorization. Neither workflow creates tags/releases.
 
-Select **main**, enter the candidate version (currently `0.1.0-alpha.2`), and choose:
+Select **main**, explicitly enter the new approved non-snapshot candidate version matching the promoted POMs and tag,
+and choose:
 
 - **Upload unchecked**: verify Java 17/21, approve the environment job, sign and save the ZIP as a GitHub Actions artifact
   for seven days. No upload to Sonatype occurs. Download the artifact and inspect its contained Central bundle.
@@ -212,7 +229,7 @@ not yet include an automated real-instance suite, and local WireMock tests canno
 2. Review public API, dependency licenses, known limitations and the exact tested Coolify version or untested status.
    Keep alpha expectations explicit. Finalize the changelog with the actual publication date only when releasing.
 3. Open and approve a separate promotion PR from `development` to `main`. Freeze the release commit; confirm parent,
-   SDK and consumer versions match `0.1.0-alpha.2`, and SCM references the planned `v0.1.0-alpha.2` tag.
+   SDK and consumer versions match the agreed non-snapshot candidate, and SCM references its planned `vVERSION` tag.
 4. On the approved main commit, create/push the agreed tag only after authorization. Run verification and signed bundle
    creation locally or through the manual GitHub workflow with upload unchecked. Keep GitHub release creation separately
    authorized; neither Maven nor these workflows create tags or releases automatically.
@@ -228,9 +245,12 @@ not yet include an automated real-instance suite, and local WireMock tests canno
 6. Inspect the deployment in the Portal, review all coordinates, files and validation results, then use **Publish** only
    with final authorization. Upload may also be performed manually through the Portal using the reviewed local ZIP;
    choose one upload method and avoid duplicate submissions.
-7. Verify resolution from Maven Central using the [standalone consumer and an empty cache](../../build-tools/consumer-smoke/README.md).
+7. Verify resolution from Maven Central using the [standalone consumer and an empty cache](../../build-tools/consumer-smoke/README.md),
+   explicitly selecting the published version when the consumer POM has already moved to a development snapshot.
    Check source/Javadoc downloads, update README installation instructions and SECURITY supported versions, and record the
    publication in the changelog. A separate development task should then move all matching versions to the next snapshot.
+   Add the new published version to the [Javadoc inventory](../../build-tools/javadoc/versions.json) and follow the
+   [Pages publishing guide](javadoc-pages.md) for a separately authorized documentation deployment.
 
 Before public publication, an unpublished Portal deployment can be dropped and rebuilt. Once published, Central
 components are [immutable](https://central.sonatype.org/publish/requirements/immutability/): fix defects in a new version.
