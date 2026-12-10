@@ -247,6 +247,7 @@ not yet include an automated real-instance suite, and local WireMock tests canno
    choose one upload method and avoid duplicate submissions.
 7. Verify resolution from Maven Central using the [standalone consumer and an empty cache](../../build-tools/consumer-smoke/README.md),
    explicitly selecting the published version when the consumer POM has already moved to a development snapshot.
+   Use a checkout of the matching release tag if the development consumer already references newer SDK APIs.
    Check source/Javadoc downloads, update README installation instructions and SECURITY supported versions, and record the
    publication in the changelog. A separate development task should then move all matching versions to the next snapshot.
    Add the new published version to the [Javadoc inventory](../../build-tools/javadoc/versions.json) and follow the

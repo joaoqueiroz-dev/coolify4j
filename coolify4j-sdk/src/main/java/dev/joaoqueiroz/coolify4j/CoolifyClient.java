@@ -13,12 +13,14 @@ import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
 import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
 import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
 import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
+import dev.joaoqueiroz.coolify4j.internal.team.DefaultTeams;
 import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.resource.team.Teams;
 
 /**
  * Synchronous Coolify API client with immutable configuration.
@@ -38,6 +40,7 @@ public final class CoolifyClient {
     private final Environments environments;
     private final Servers servers;
     private final Deployments deployments;
+    private final Teams teams;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -60,6 +63,14 @@ public final class CoolifyClient {
         this.environments = new DefaultEnvironments(api);
         this.servers = new DefaultServers(api);
         this.deployments = new DefaultDeployments(api);
+        this.teams = new DefaultTeams(api);
+    }
+
+    /**
+     * {@return thread-safe team operations sharing this client's transport}
+     */
+    public Teams teams() {
+        return teams;
     }
 
     /**

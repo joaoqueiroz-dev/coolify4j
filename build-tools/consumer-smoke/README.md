@@ -17,6 +17,10 @@ The consumer's `coolify4j.version` defaults to the current development version, 
 both reactor POMs for the local-install check. To verify the already-published alpha, override the dependency version
 and use a new empty local repository to prove Central resolution rather than reuse a local installation:
 
+Run a published-version check from a checkout of that release's tag. The consumer source evolves with development;
+for example, the current Teams contracts do not exist in `0.1.0-alpha.2`. A dependency-version override alone does not
+make consumer source using newer APIs compatible with an older SDK.
+
 ```shell
 mvn -f build-tools/consumer-smoke/pom.xml "-Dcoolify4j.version=0.1.0-alpha.2" "-Dmaven.repo.local=target/central-consumer-cache" clean verify
 ```

@@ -371,6 +371,28 @@ See the [manage application tags contracts and usage](docs/api/application-tags.
 
 See the [manage additional application destinations contracts and usage](docs/api/application-destinations.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
 
+## Manage teams
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.team.UpdateTeamRequest;
+
+var teams = client.teams();
+var visibleTeams = teams.list();
+var tokenTeam = teams.current();
+var members = teams.currentMembers();
+var teamById = teams.get(tokenTeam.id());
+var membersById = teams.members(tokenTeam.id());
+
+// Requires write permission and team owner/admin access; changes future build placement.
+var updatedTeam = teams.updateCurrent(new UpdateTeamRequest(false));
+```
+
+These operations are part of `0.1.0-alpha.3-SNAPSHOT` development and are not included in published `0.1.0-alpha.2`.
+Team IDs are numeric and include zero for the root team. Requests remain scoped to the token's team; listing does not
+enumerate every team belonging to the user. Member email accessors can contain personal information; text
+representations redact values, and membership roles are not inferred from hidden server fields.
+See the [Teams contracts, permissions and limitations](docs/api/teams.md).
+
 ## Repository layout
 
 ```text
