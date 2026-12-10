@@ -222,7 +222,7 @@ TriggerDeploymentResponse tagged = client.deployments().trigger(
 client.deployments().cancel("deployment-identifier");
 ```
 
-Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; logs and configuration snapshots are ignored.
+Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; optional logs/timestamps are described under [deployment observability](docs/api/deployment-observability.md). Configuration snapshots remain ignored.
 
 Trigger accepts exactly one selection: a UUID list or a tag list. Options include force (false by default), cancel-previous policy (NONE by default), positive pull-request ID for UUID previews, and an optional Docker tag requiring a preview. Commas within individual selectors are rejected because the API uses comma-separated selectors. Preview changes can additionally require `write` permission. Server validation remains authoritative.
 
@@ -294,6 +294,38 @@ Creation defaults `instant_deploy` to false. Normal creation returns UUID/domain
 
 Reads require `read`, creation/update require `write`, deletion requires `delete`, and start/stop/restart require `deploy`. Instant deployment additionally requires deploy; server placement, team credentials, build servers and some configuration changes have further policies. SDK start defaults force/instant-deploy to false. Stop disables conditional Docker cleanup by default; explicit choices use `StartApplicationOptions` and `StopApplicationOptions`. `DeleteApplicationOptions.defaults()` explicitly disables configuration, volume, network, backup removal and Docker cleanup, overriding several upstream defaults. Application deletion and queued work still occur. There are no automatic retries, polling or real-instance compatibility claims.
 
+## Runtime logs and deployment observability
+
+Available in `0.1.0-alpha.3-SNAPSHOT` development, not published `0.1.0-alpha.2`.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
+import dev.joaoqueiroz.coolify4j.resource.database.DatabaseLogOptions;
+import dev.joaoqueiroz.coolify4j.resource.log.LogLines;
+
+// Requires read:sensitive or root plus the applicable resource access policy.
+var applicationOutput = client.applications().logs("application-uuid",
+    new ApplicationLogOptions(LogLines.last(200), true, "web"));
+var databaseOutput = client.databases().logs("database-uuid",
+    new DatabaseLogOptions(LogLines.last(200), true));
+
+// Metadata requires read; logs can remain null when sensitive access is unavailable.
+var deployment = client.deployments().get("deployment-uuid");
+String rawBuildLogs = deployment.logs();
+String queuedAt = deployment.createdAt();
+String deployPhaseStartedAt = deployment.deployStartedAt();
+String finishedAt = deployment.finishedAt();
+```
+
+No-options runtime queries explicitly request 100 lines without timestamps. `LogLines.all()` opts into a potentially
+large response; the shared transport buffers it in memory. `serviceName` selects a Compose service only for application
+logs. Coolify sanitizes runtime output and removes ANSI escapes; returned text is preserved, without promised colors.
+Each call reads one snapshot and adds no automatic refresh. See [runtime log contracts](docs/api/runtime-logs.md).
+
+Deployment logs retain the raw upstream string, normally JSON-encoded entries. Timestamp strings and missing/hidden values
+are preserved. `deployStartedAt` marks the deploy phase, not total build start, and `updatedAt` is not a finish time.
+The original six-argument Deployment constructor remains; record reflection/equality now includes the added fields.
+See [deployment observability and compatibility](docs/api/deployment-observability.md).
 ## Manage application environment variables
 
 ```java

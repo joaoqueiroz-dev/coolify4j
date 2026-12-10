@@ -7,6 +7,7 @@ import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.Applic
 import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
 import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
+import dev.joaoqueiroz.coolify4j.resource.log.RuntimeLogs;
 
 /**
  * Synchronous thread-safe core application operations sharing the client's transport.
@@ -59,6 +60,25 @@ public interface Applications {
      * @return metadata; missing resource raises HTTP 404
      */
     Application get(String uuid);
+
+    /**
+     * Reads 100 trailing runtime-log lines with timestamps disabled and no service selector.
+     * Requires read:sensitive or root plus resource view access.
+     *
+     * @param uuid nonblank opaque application identifier without whitespace, controls or dot segments
+     * @return sensitive immutable snapshot, not a stream
+     */
+    RuntimeLogs logs(String uuid);
+
+    /**
+     * Reads a runtime-log snapshot using explicit line/timestamp/Compose service options.
+     * No matching container raises an HTTP error; no SDK polling, parsing or retries are added.
+     *
+     * @param uuid    opaque application identifier
+     * @param options required immutable query options
+     * @return sensitive log text (200), possibly empty
+     */
+    RuntimeLogs logs(String uuid, ApplicationLogOptions options);
 
     /**
      * Creates by the selected origin; requires write, plus deploy for instant deployment.

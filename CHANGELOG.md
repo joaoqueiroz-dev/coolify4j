@@ -10,6 +10,10 @@ Notable changes will be documented here. SDK versions are independent of Coolify
   options, plus service environment-variable creation, key-based updates, bulk upserts and UUID deletion.
 - Immutable service contracts, presence-aware variable requests, sensitive-data redaction and local HTTPS tests.
 
+- Application and standalone database runtime-log reads with typed line selectors, timestamp options and application
+  service-name selection; immutable sensitive responses reuse the existing transport.
+- Deployment raw log snapshots and created/updated/start/finish timestamps, preserving the existing constructor and
+  secret-safe text representation. Record reflection/equality now includes the additional components.
 - Standalone database queries and typed creation for PostgreSQL, MySQL, MariaDB, MongoDB, Redis, KeyDB, Dragonfly
   and ClickHouse; lifecycle management and deletion with explicit cleanup choices.
 - Native database backup schedules, immediate runs, execution history and explicit archive deletion choices,

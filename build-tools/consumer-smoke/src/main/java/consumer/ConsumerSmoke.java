@@ -1,12 +1,17 @@
 package consumer;
 
 import dev.joaoqueiroz.coolify4j.CoolifyClient;
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.destination.AddApplicationDestinationRequest;
 import dev.joaoqueiroz.coolify4j.resource.application.preview.CreatePreviewRequest;
 import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
 import dev.joaoqueiroz.coolify4j.resource.database.DatabaseEngine;
+import dev.joaoqueiroz.coolify4j.resource.database.DatabaseLogOptions;
 import dev.joaoqueiroz.coolify4j.resource.database.PostgresqlConfiguration;
 import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackupRequest;
+import dev.joaoqueiroz.coolify4j.resource.deployment.Deployment;
+import dev.joaoqueiroz.coolify4j.resource.log.LogLines;
+import dev.joaoqueiroz.coolify4j.resource.log.RuntimeLogs;
 import dev.joaoqueiroz.coolify4j.resource.service.CreateServiceRequest;
 import dev.joaoqueiroz.coolify4j.resource.service.environmentvariable.ServiceEnvironmentVariableRequest;
 import dev.joaoqueiroz.coolify4j.resource.team.UpdateTeamRequest;
@@ -54,6 +59,15 @@ public final class ConsumerSmoke {
             throw new IllegalStateException("Public request contracts were not available to the consumer.");
         }
 
+        Deployment legacyDeployment = new Deployment(1L, "deployment", "queued", null, 2L, "application");
+        ApplicationLogOptions applicationLogs = ApplicationLogOptions.defaults();
+        DatabaseLogOptions databaseLogs = new DatabaseLogOptions(LogLines.all(), true);
+        RuntimeLogs logSnapshot = new RuntimeLogs("local-consumer-output");
+        if (legacyDeployment.logs() != null || legacyDeployment.createdAt() != null
+                || applicationLogs.lines().count() != 100 || !databaseLogs.lines().isAll()
+                || !"local-consumer-output".equals(logSnapshot.logs())) {
+            throw new IllegalStateException("Observability contracts were not available to the consumer.");
+        }
         System.out.println("Standalone SDK consumer passed without contacting Coolify.");
     }
 }

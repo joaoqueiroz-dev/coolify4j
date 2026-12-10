@@ -74,7 +74,7 @@ class DeploymentsHttpTest {
     }
 
     @Test
-    void listsActiveMetadataAndPreservesUnknownStatusWithoutExposingLogs() {
+    void listsActiveMetadataAndPreservesUnknownStatusWithRedactedLogRepresentations() {
         server.stubFor(get("/api/v1/deployments").willReturn(okJson("""
                 [{"id":3,"deployment_uuid":"dep-id","application_id":"8","server_id":2,
                   "status":"future-state","commit":"abc","logs":"remote-secret",
@@ -82,7 +82,8 @@ class DeploymentsHttpTest {
                 """)));
         CoolifyClient client = client();
         var list = client.deployments().list();
-        assertThat(list).containsExactly(new Deployment(3L, "dep-id", "future-state", "abc", 2L, "8"));
+        assertThat(list).containsExactly(new Deployment(3L, "dep-id", "future-state", "abc", 2L, "8",
+                "remote-secret", null, null, null, null));
         assertThatThrownBy(list::clear).isInstanceOf(UnsupportedOperationException.class);
         assertThat(client.deployments()).isSameAs(client.deployments());
         assertThat(list.get(0).toString()).doesNotContain("remote-secret", "hidden");
