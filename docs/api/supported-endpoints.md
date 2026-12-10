@@ -294,6 +294,13 @@ See [the Teams endpoint inventory](teams.md) for the six approved operations, fi
 numeric/root-team identifiers and fixed official contract references. These operations are under development for
 `0.1.0-alpha.3-SNAPSHOT`, not part of published `0.1.0-alpha.2`. Local HTTPS tests validate SDK behavior only.
 
+## Standalone database contract reference
+
+See [the database endpoint inventory](databases.md) for the eight approved creation engines, list/get,
+start/stop/restart, deletion with explicit cleanup choices and native backup operations. These contracts are under
+development for `0.1.0-alpha.3-SNAPSHOT`, not part of published `0.1.0-alpha.2`. Source review and local HTTPS tests
+do not establish real Coolify compatibility.
+
 ## Validation matrix
 
 | Validation | Result |

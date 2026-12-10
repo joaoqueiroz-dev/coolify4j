@@ -18,6 +18,13 @@ the authenticated team's build-server fallback update. These contracts are in de
 and are not part of published `0.1.0-alpha.2`. Team image-scanning settings, general editing, invitations, membership/role
 changes and team creation/deletion remain separate scopes.
 
+The maintainer authorized standalone database list/get and creation for PostgreSQL, MySQL, MariaDB, MongoDB, Redis,
+KeyDB, Dragonfly and ClickHouse, start/stop/restart, deletion with explicit cleanup options, and native backup schedule
+list/create/update/immediate-run/history/schedule-and-execution deletion for supported engines. These APIs are in
+`0.1.0-alpha.3-SNAPSHOT`; Boreal currently consumes published `0.1.0-alpha.2` and will update only after a separately
+authorized SDK publication. Database update, SQLite creation, imports/restores, migration/clone, env vars, storage and
+logs are separate scopes. Keep the agreed database delivery in one cohesive PR.
+
 ## Communication and decisions
 
 - Communicate with the maintainer in Brazilian Portuguese.

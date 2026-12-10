@@ -8,6 +8,7 @@ import java.util.Locale;
 
 import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
 import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
+import dev.joaoqueiroz.coolify4j.internal.database.DefaultDatabases;
 import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
 import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
@@ -16,6 +17,7 @@ import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
 import dev.joaoqueiroz.coolify4j.internal.team.DefaultTeams;
 import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
+import dev.joaoqueiroz.coolify4j.resource.database.Databases;
 import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
@@ -41,6 +43,7 @@ public final class CoolifyClient {
     private final Servers servers;
     private final Deployments deployments;
     private final Teams teams;
+    private final Databases databases;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -64,6 +67,14 @@ public final class CoolifyClient {
         this.servers = new DefaultServers(api);
         this.deployments = new DefaultDeployments(api);
         this.teams = new DefaultTeams(api);
+        this.databases = new DefaultDatabases(api);
+    }
+
+    /**
+     * {@return thread-safe standalone database and backup operations sharing this transport}
+     */
+    public Databases databases() {
+        return databases;
     }
 
     /**
