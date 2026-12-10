@@ -37,7 +37,8 @@ public final class ConsumerSmoke {
         if (client.projects() == null || client.applications().previews() == null
                 || client.applications().tags() == null || client.applications().destinations() == null
                 || client.teams() == null || client.databases() == null || client.databases().backups() == null
-                || client.services() == null || client.services().environmentVariables() == null) {
+                || client.services() == null || client.services().environmentVariables() == null
+                || client.resources() == null) {
             throw new IllegalStateException("Public resource contracts were not available to the consumer.");
         }
 

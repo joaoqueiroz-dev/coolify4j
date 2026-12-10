@@ -19,6 +19,8 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 - Native database backup schedules, immediate runs, execution history and explicit archive deletion choices,
   with immutable metadata, secret-safe text representations and local HTTPS contract tests.
 
+- Unified resource inventory through `client.resources().list()`, with immutable common metadata, open resource types,
+  environment associations and timestamps for application/service/database trees.
 - Team listing and ID/token-team lookup, member listing and authenticated-team build fallback updates,
   with immutable typed contracts, shared transport and local HTTPS tests.
 

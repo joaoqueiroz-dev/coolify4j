@@ -288,6 +288,12 @@ See [the tags endpoint inventory](application-tags.md) for implemented operation
 
 See [the destinations endpoint inventory](application-destinations.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
 
+## Unified inventory contract reference
+
+See [the unified inventory endpoint](resources.md) for `client.resources().list()`, its immutable common metadata,
+open application/service/database types, environment associations and timestamps. The contract targets
+`0.1.0-alpha.3-SNAPSHOT`, not published alpha.2; documentation review and local HTTPS tests do not establish real-instance
+compatibility.
 ## Teams contract reference
 
 See [the Teams endpoint inventory](teams.md) for the six approved operations, field coverage, permissions,

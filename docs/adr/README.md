@@ -38,4 +38,6 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 
 - [ADR 0014: Service creation and environment-variable contracts](0014-service-management-contracts.md) — Proposed implementation policy.
 
+- [ADR 0015: Unified resource inventory metadata](0015-resource-inventory.md) — Proposed implementation policy.
+
 - [ADR 0016: Runtime logs and deployment observability](0016-runtime-deployment-observability.md) — Proposed implementation policy.
