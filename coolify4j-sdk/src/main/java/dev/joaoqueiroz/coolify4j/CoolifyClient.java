@@ -11,6 +11,7 @@ import dev.joaoqueiroz.coolify4j.internal.database.DefaultDatabases;
 import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
 import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.inventory.DefaultResources;
 import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
 import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
 import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
@@ -20,6 +21,7 @@ import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import dev.joaoqueiroz.coolify4j.resource.database.Databases;
 import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
+import dev.joaoqueiroz.coolify4j.resource.inventory.Resources;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 import dev.joaoqueiroz.coolify4j.resource.server.Servers;
@@ -47,6 +49,7 @@ public final class CoolifyClient {
     private final Teams teams;
     private final Databases databases;
     private final Services services;
+    private final Resources resources;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -72,6 +75,14 @@ public final class CoolifyClient {
         this.teams = new DefaultTeams(api);
         this.databases = new DefaultDatabases(api);
         this.services = new DefaultServices(api);
+        this.resources = new DefaultResources(api);
+    }
+
+    /**
+     * {@return thread-safe unified resource inventory sharing this transport}
+     */
+    public Resources resources() {
+        return resources;
     }
 
     /**
