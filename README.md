@@ -436,6 +436,24 @@ permissions or locked values; text representations redact content. Native schedu
 supported SQL/document engines, not Redis/KeyDB/Dragonfly. See the [database contract inventory](docs/api/databases.md)
 for every endpoint, permission, configuration option and asynchronous/deletion limitation.
 
+## Unified resource inventory
+
+Available in `0.1.0-alpha.3-SNAPSHOT` development, not published `0.1.0-alpha.2`.
+
+```java
+var resources = client.resources().list();
+for (var resource : resources) {
+    String uuid = resource.uuid();
+    String type = resource.type();
+    String status = resource.status();
+    Long environmentId = resource.environmentId();
+}
+```
+
+One request returns common metadata for visible applications, services and standalone databases. The immutable model
+preserves unknown types/statuses, environment associations and server timestamp strings, while ignoring resource-specific
+and sensitive nested fields. Consumers can group results by environment and use the existing resource APIs for details
+and actions. See [the inventory contract](docs/api/resources.md) for permissions, limitations and verified references.
 ## Manage services and environment variables
 
 These APIs target `0.1.0-alpha.3-SNAPSHOT` development and are absent from published `0.1.0-alpha.2`.
