@@ -6,6 +6,10 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Service list/lookup, one-click and Docker Compose creation, lifecycle controls and deletion with explicit cleanup
+  options, plus service environment-variable creation, key-based updates, bulk upserts and UUID deletion.
+- Immutable service contracts, presence-aware variable requests, sensitive-data redaction and local HTTPS tests.
+
 - Standalone database queries and typed creation for PostgreSQL, MySQL, MariaDB, MongoDB, Redis, KeyDB, Dragonfly
   and ClickHouse; lifecycle management and deletion with explicit cleanup choices.
 - Native database backup schedules, immediate runs, execution history and explicit archive deletion choices,
