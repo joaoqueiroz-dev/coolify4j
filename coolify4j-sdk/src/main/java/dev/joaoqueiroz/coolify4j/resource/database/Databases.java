@@ -4,6 +4,7 @@ import java.util.List;
 
 import dev.joaoqueiroz.coolify4j.exception.CoolifyException;
 import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackups;
+import dev.joaoqueiroz.coolify4j.resource.log.RuntimeLogs;
 
 /**
  * Synchronous, thread-safe standalone database operations sharing the client
@@ -29,6 +30,28 @@ public interface Databases {
      * @throws CoolifyException         if execution or response decoding fails
      */
     Database get(String uuid);
+
+    /**
+     * Reads 100 trailing runtime-log lines with timestamps disabled.
+     * Requires read:sensitive or root; ordinary metadata read permission is insufficient.
+     *
+     * @param uuid database identifier, validated as in get
+     * @return sensitive immutable snapshot, not a stream
+     * @throws CoolifyException if execution or response decoding fails
+     */
+    RuntimeLogs logs(String uuid);
+
+    /**
+     * Reads runtime logs with explicit line/timestamp options. No service selector is supported for databases.
+     * No matching container raises an HTTP error; no SDK polling, parsing or retries are added.
+     *
+     * @param uuid    database identifier
+     * @param options required immutable query options
+     * @return sensitive log text (200), possibly empty
+     * @throws IllegalArgumentException if the identifier or options are invalid
+     * @throws CoolifyException         if execution or response decoding fails
+     */
+    RuntimeLogs logs(String uuid, DatabaseLogOptions options);
 
     /**
      * Creates one of the eight typed engines. Default requests explicitly disable

@@ -20,3 +20,9 @@ Keep selection and preview validation local only where unambiguous. Default forc
 Separate UUID/tag response types would mirror wire shapes but complicate a single trigger operation. A generic map would sacrifice typed contracts. Normalization provides one result model while preserving messages and avoiding fabricated per-resource success. Source changes to either envelope require explicit implementation and tests.
 
 Global internal snake_case naming avoids repetitive mapping records but requires regression tests for existing resources. No dependencies, endpoint registry, polling, retries, or automatic cleanup orchestration are introduced. Local HTTPS fixtures validate serialization, errors, pagination, and partial outcomes; real-instance compatibility remains unverified.
+
+## Approved observability extension
+
+The initial exclusion of logs is superseded within the newly approved scope by
+[ADR 0016](0016-runtime-deployment-observability.md). Its additive raw-log/timestamp contracts preserve the existing
+constructor and shared transport while documenting sensitive-read restrictions and record-component compatibility.

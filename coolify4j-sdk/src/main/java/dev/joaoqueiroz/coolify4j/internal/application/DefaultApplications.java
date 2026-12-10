@@ -6,9 +6,11 @@ import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.exception.CoolifySerializationException;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.log.RuntimeLogQueries;
 import dev.joaoqueiroz.coolify4j.resource.application.Application;
 import dev.joaoqueiroz.coolify4j.resource.application.ApplicationConfiguration;
 import dev.joaoqueiroz.coolify4j.resource.application.ApplicationDeploymentResponse;
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.Applications;
 import dev.joaoqueiroz.coolify4j.resource.application.CreateApplicationRequest;
 import dev.joaoqueiroz.coolify4j.resource.application.CreateApplicationResponse;
@@ -23,6 +25,7 @@ import dev.joaoqueiroz.coolify4j.resource.application.environmentvariable.Applic
 import dev.joaoqueiroz.coolify4j.resource.application.preview.ApplicationPreviews;
 import dev.joaoqueiroz.coolify4j.resource.application.storage.ApplicationStorages;
 import dev.joaoqueiroz.coolify4j.resource.application.tag.ApplicationTags;
+import dev.joaoqueiroz.coolify4j.resource.log.RuntimeLogs;
 
 /**
  * Internal application implementation; excluded from the supported public contract.
@@ -91,6 +94,18 @@ public final class DefaultApplications implements Applications {
     public Application get(String uuid) {
         validate(uuid);
         return transport.getObject(Application.class, "applications", uuid);
+    }
+
+    @Override
+    public RuntimeLogs logs(String uuid) {
+        return logs(uuid, ApplicationLogOptions.defaults());
+    }
+
+    @Override
+    public RuntimeLogs logs(String uuid, ApplicationLogOptions options) {
+        validate(uuid);
+        return transport.getObject(RuntimeLogs.class, RuntimeLogQueries.application(options),
+                "applications", uuid, "logs");
     }
 
     @Override

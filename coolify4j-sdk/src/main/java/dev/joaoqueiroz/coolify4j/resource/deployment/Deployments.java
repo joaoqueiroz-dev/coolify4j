@@ -11,16 +11,16 @@ public interface Deployments {
     /**
      * Lists currently active executions, not all historical deployments.
      *
-     * @return immutable execution metadata; requires read permission
+     * @return immutable executions with optional timestamps/logs; read is required and logs require sensitive access
      * @throws CoolifyException if execution or decoding fails
      */
     List<Deployment> list();
 
     /**
-     * Gets an execution without exposing logs or configuration snapshots.
+     * Gets an execution with optional timestamps and permission-dependent logs, without configuration snapshots.
      *
      * @param uuid nonblank deployment identifier without whitespace, controls, or dot segments
-     * @return execution metadata; requires read permission
+     * @return execution metadata; read is required and logs require sensitive access
      * @throws IllegalArgumentException if the identifier is invalid
      * @throws CoolifyException         if execution or decoding fails
      */
@@ -30,7 +30,7 @@ public interface Deployments {
      * Gets the first history page with skip 0 and take 10.
      *
      * @param applicationUuid opaque application identifier
-     * @return history page; requires read permission
+     * @return history page with optional timestamps/logs; read is required and logs require sensitive access
      * @throws IllegalArgumentException if the identifier is invalid
      * @throws CoolifyException         if execution or decoding fails
      */
@@ -42,7 +42,7 @@ public interface Deployments {
      * @param applicationUuid opaque application identifier
      * @param skip            nonnegative offset
      * @param take            positive page size
-     * @return history page and total count
+     * @return history page and total count; log visibility remains permission-dependent
      * @throws IllegalArgumentException if identifier or pagination is invalid
      * @throws CoolifyException         if execution or decoding fails
      */

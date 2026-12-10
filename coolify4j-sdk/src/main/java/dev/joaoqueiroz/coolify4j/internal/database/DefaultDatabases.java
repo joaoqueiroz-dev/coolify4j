@@ -4,14 +4,17 @@ import java.util.List;
 import java.util.Map;
 
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.log.RuntimeLogQueries;
 import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
 import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseResponse;
 import dev.joaoqueiroz.coolify4j.resource.database.Database;
+import dev.joaoqueiroz.coolify4j.resource.database.DatabaseLogOptions;
 import dev.joaoqueiroz.coolify4j.resource.database.DatabaseOperationResponse;
 import dev.joaoqueiroz.coolify4j.resource.database.Databases;
 import dev.joaoqueiroz.coolify4j.resource.database.DeleteDatabaseOptions;
 import dev.joaoqueiroz.coolify4j.resource.database.StopDatabaseOptions;
 import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackups;
+import dev.joaoqueiroz.coolify4j.resource.log.RuntimeLogs;
 
 /**
  * Internal database implementation, outside the supported public API.
@@ -39,6 +42,17 @@ public final class DefaultDatabases implements Databases {
     public Database get(String uuid) {
         DatabaseValidation.identifier(uuid);
         return transport.getObject(Database.class, "databases", uuid);
+    }
+
+    @Override
+    public RuntimeLogs logs(String uuid) {
+        return logs(uuid, DatabaseLogOptions.defaults());
+    }
+
+    @Override
+    public RuntimeLogs logs(String uuid, DatabaseLogOptions options) {
+        DatabaseValidation.identifier(uuid);
+        return transport.getObject(RuntimeLogs.class, RuntimeLogQueries.database(options), "databases", uuid, "logs");
     }
 
     @Override

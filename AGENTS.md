@@ -35,6 +35,11 @@ These APIs target `0.1.0-alpha.3-SNAPSHOT`, not published `0.1.0-alpha.2`. Gener
 database operations, template catalog discovery, storage/backups, tags after creation, logs, migration/clone and shared
 variable management remain separate scopes. No plugin dependency update or publication is implicit in this work.
 
+The maintainer additionally authorized application and standalone database runtime-log reads with verified query options,
+and deployment logs plus created/updated/start/finish timestamps through existing deployment reads. These contracts target
+`0.1.0-alpha.3-SNAPSHOT` and may be developed in parallel with unified inventory using subagents and separate cohesive PRs.
+Preserve the existing Deployment constructor while documenting added record components. No automatic refresh, log streaming,
+shared-variable management, service runtime logs, IDE changes, real infrastructure access or publication is included.
 ## Communication and decisions
 
 - Communicate with the maintainer in Brazilian Portuguese.
