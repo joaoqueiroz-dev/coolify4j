@@ -4,6 +4,11 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ## Unreleased
 
+## 0.1.0-alpha.3 — Release candidate
+
+Not published. Publication date and real-instance compatibility remain unverified; see the
+[candidate notes](docs/releases/0.1.0-alpha.3.md). The latest Maven Central version remains `0.1.0-alpha.2`.
+
 ### Added
 
 - Service list/lookup, one-click and Docker Compose creation, lifecycle controls and deletion with explicit cleanup
@@ -28,6 +33,10 @@ Notable changes will be documented here. SDK versions are independent of Coolify
   a retained version inventory, a documentation index and read-only CI checks.
 
 ### Changed
+
+- Prepared the `0.1.0-alpha.3` candidate with matching parent/SDK/consumer versions and SCM tag `v0.1.0-alpha.3`.
+- Retained the original six-argument `Deployment` constructor; record reflection, equality and hashing now include
+  logs and four timestamp components. This can affect consumers comparing or reflecting deployment records.
 
 - Started `0.1.0-alpha.3-SNAPSHOT` development with SCM `HEAD`, retaining published installation and Javadoc versions.
 - Made release-guard fixtures independent of the current development version and required an explicit release-workflow version.

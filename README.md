@@ -9,7 +9,7 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. Development also includes team metadata, standalone databases/native backups, and service stacks/environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - First published alpha: `0.1.0-alpha.2`.
-- Current development version: `0.1.0-alpha.3-SNAPSHOT` (not published).
+- Current release candidate: `0.1.0-alpha.3` (not published); see the [candidate notes](docs/releases/0.1.0-alpha.3.md).
 - Minimum target Java version: 17.
 - The SDK and its parent POM, sources and Javadoc are available on Maven Central.
 - No Coolify versions have been validated through real integration tests.
@@ -296,7 +296,7 @@ Reads require `read`, creation/update require `write`, deletion requires `delete
 
 ## Runtime logs and deployment observability
 
-Available in `0.1.0-alpha.3-SNAPSHOT` development, not published `0.1.0-alpha.2`.
+Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
 
 ```java
 import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
@@ -419,7 +419,7 @@ var membersById = teams.members(tokenTeam.id());
 var updatedTeam = teams.updateCurrent(new UpdateTeamRequest(false));
 ```
 
-These operations are part of `0.1.0-alpha.3-SNAPSHOT` development and are not included in published `0.1.0-alpha.2`.
+These operations are included in the `0.1.0-alpha.3` candidate and are not included in published `0.1.0-alpha.2`.
 Team IDs are numeric and include zero for the root team. Requests remain scoped to the token's team; listing does not
 enumerate every team belonging to the user. Member email accessors can contain personal information; text
 representations redact values, and membership roles are not inferred from hidden server fields.
@@ -427,7 +427,7 @@ See the [Teams contracts, permissions and limitations](docs/api/teams.md).
 
 ## Manage databases and native backups
 
-These APIs are under development for `0.1.0-alpha.3-SNAPSHOT` and are not in published `0.1.0-alpha.2`.
+These APIs are included in candidate `0.1.0-alpha.3` and are not in published `0.1.0-alpha.2`.
 Consumers such as Boreal must wait for a separately published SDK version before updating their Maven Central dependency.
 
 ```java
@@ -470,7 +470,7 @@ for every endpoint, permission, configuration option and asynchronous/deletion l
 
 ## Unified resource inventory
 
-Available in `0.1.0-alpha.3-SNAPSHOT` development, not published `0.1.0-alpha.2`.
+Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
 
 ```java
 var resources = client.resources().list();
@@ -488,7 +488,7 @@ and sensitive nested fields. Consumers can group results by environment and use 
 and actions. See [the inventory contract](docs/api/resources.md) for permissions, limitations and verified references.
 ## Manage services and environment variables
 
-These APIs target `0.1.0-alpha.3-SNAPSHOT` development and are absent from published `0.1.0-alpha.2`.
+These APIs target the `0.1.0-alpha.3` candidate and are absent from published `0.1.0-alpha.2`.
 Boreal can adopt them through Maven Central after a separately authorized SDK publication.
 
 ```java

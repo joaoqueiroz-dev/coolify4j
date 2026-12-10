@@ -13,7 +13,7 @@ mvn -f build-tools/consumer-smoke/pom.xml clean verify
 ```
 
 Use the same local Maven repository for both commands. `install` writes to that local cache; it does not upload to Central.
-The consumer's `coolify4j.version` defaults to the current development version, `0.1.0-alpha.3-SNAPSHOT`, and must match
+The consumer's `coolify4j.version` defaults to the current release candidate, `0.1.0-alpha.3`, and must match
 both reactor POMs for the local-install check. To verify the already-published alpha, override the dependency version
 and use a new empty local repository to prove Central resolution rather than reuse a local installation:
 
