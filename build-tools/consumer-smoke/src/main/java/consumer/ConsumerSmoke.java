@@ -3,6 +3,7 @@ package consumer;
 import dev.joaoqueiroz.coolify4j.CoolifyClient;
 import dev.joaoqueiroz.coolify4j.resource.application.destination.AddApplicationDestinationRequest;
 import dev.joaoqueiroz.coolify4j.resource.application.preview.CreatePreviewRequest;
+import dev.joaoqueiroz.coolify4j.resource.team.UpdateTeamRequest;
 
 /**
  * Checks the installed SDK and its transitive runtime dependencies outside the SDK reactor.
@@ -23,13 +24,16 @@ public final class ConsumerSmoke {
                 .build();
 
         if (client.projects() == null || client.applications().previews() == null
-                || client.applications().tags() == null || client.applications().destinations() == null) {
+                || client.applications().tags() == null || client.applications().destinations() == null
+                || client.teams() == null) {
             throw new IllegalStateException("Public resource contracts were not available to the consumer.");
         }
 
         CreatePreviewRequest preview = CreatePreviewRequest.builder(42).instantDeploy(false).build();
         AddApplicationDestinationRequest destination = new AddApplicationDestinationRequest("existing-destination");
-        if (preview.pullRequestId() != 42 || !destination.destinationUuid().equals("existing-destination")) {
+        UpdateTeamRequest teamUpdate = new UpdateTeamRequest(false);
+        if (preview.pullRequestId() != 42 || !destination.destinationUuid().equals("existing-destination")
+                || teamUpdate.buildServerFallbackEnabled()) {
             throw new IllegalStateException("Public request contracts were not available to the consumer.");
         }
 

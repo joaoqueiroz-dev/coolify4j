@@ -13,6 +13,11 @@ The repository is in early development. The parent POM aggregates only `coolify4
 
 The maintainer authorized scaffolding, client configuration, Java HttpClient transport, Jackson, core project/environment/server list/get/create/update/delete operations and deployment management, explicit server deletion options, deployment listing/lookup/history/trigger/cancellation, private-key list/get/create/update/delete, core application list/get/create/update/delete/start/stop/restart across six origins, application environment-variable list/create/update/bulk-upsert/delete, application persistent/file storage CRUD and backup scheduling/run/schedule-and-archive deletion, application preview list/get/create-or-redeploy/domain-update/delete, application tag list/assign/remove-association, additional application destination list/add/remove-association, and local WireMock tests. Complete each agreed resource scope in a cohesive PR before moving to another. Server cloud provisioning, proxy maintenance, registries, migrations, shared variables, and nested resource models are separate scopes, not implicitly approved. Earlier discovery recommendations remain proposals. Confirm intended scope for further functionality. Do not create future integration modules without approval.
 
+The maintainer also authorized team listing/ID lookup, member listing by team ID, token-bound team/member lookup and
+the authenticated team's build-server fallback update. These contracts are in development for `0.1.0-alpha.3-SNAPSHOT`
+and are not part of published `0.1.0-alpha.2`. Team image-scanning settings, general editing, invitations, membership/role
+changes and team creation/deletion remain separate scopes.
+
 ## Communication and decisions
 
 - Communicate with the maintainer in Brazilian Portuguese.

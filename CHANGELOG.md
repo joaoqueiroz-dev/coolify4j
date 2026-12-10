@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- Team listing and ID/token-team lookup, member listing and authenticated-team build fallback updates,
+  with immutable typed contracts, shared transport and local HTTPS tests.
+
 - Manual versioned Javadoc publication preparation for GitHub Pages, using verified Maven Central artifacts,
   a retained version inventory, a documentation index and read-only CI checks.
 

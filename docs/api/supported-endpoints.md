@@ -288,6 +288,12 @@ See [the tags endpoint inventory](application-tags.md) for implemented operation
 
 See [the destinations endpoint inventory](application-destinations.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
 
+## Teams contract reference
+
+See [the Teams endpoint inventory](teams.md) for the six approved operations, field coverage, permissions,
+numeric/root-team identifiers and fixed official contract references. These operations are under development for
+`0.1.0-alpha.3-SNAPSHOT`, not part of published `0.1.0-alpha.2`. Local HTTPS tests validate SDK behavior only.
+
 ## Validation matrix
 
 | Validation | Result |

@@ -31,3 +31,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0010: First-alpha packaging and publication](0010-first-release-publishing.md) — Proposed implementation policy.
 
 - [ADR 0011: Versioned Javadoc from published artifacts](0011-versioned-javadoc-pages.md) — Proposed implementation policy.
+
+- [ADR 0012: Team metadata and token-bound updates](0012-team-contracts.md) — Proposed implementation policy.
