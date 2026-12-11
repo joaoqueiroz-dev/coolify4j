@@ -6,7 +6,7 @@ The latest published version is `0.1.0-alpha.2`. Vulnerability reports for this 
 the private channels described below. The public API may change, and no production compatibility is promised.
 No Coolify version has been validated through real integration tests.
 
-Development continues as `0.1.0-alpha.3-SNAPSHOT`; it is not a published release. Security fixes may require upgrading
+The current release candidate is `0.1.0-alpha.3`; it is not a published release. Security fixes may require upgrading
 to a newer release rather than receiving a patch to an older alpha. Published Maven Central artifacts are not replaced.
 
 ## Reporting a vulnerability

@@ -5,10 +5,10 @@ Java 17. Its parent POM, main/source/Javadoc JARs and signatures are available o
 `v0.1.0-alpha.2` stays at commit `fa51d1484d7a454ad6db160e43940875979e3f74`.
 Public artifact consumption was verified on Java 17 and 21 with separate empty Maven caches.
 
-Development now uses `0.1.0-alpha.3-SNAPSHOT` in the parent, SDK and standalone consumer, with SCM tag `HEAD`.
-This snapshot is not published. Installation examples and the Javadoc version inventory continue to reference the
-published alpha; do not replace them with a development snapshot. The workflow requires an explicit release version
-and rejects snapshot versions or inconsistent POM/tag metadata before signing.
+The current checkout prepares `0.1.0-alpha.3` in the parent, SDK and standalone consumer, with SCM tag `v0.1.0-alpha.3`.
+This candidate is not published and its tag has not been created by preparation. Installation examples and the Javadoc
+version inventory continue to reference the published alpha. See the [candidate notes and validation plan](../releases/0.1.0-alpha.3.md).
+The workflow requires an explicit release version and rejects snapshot versions or inconsistent POM/tag metadata before signing.
 
 The existing `v0.1.0-alpha.1` tag stays on its original commit. Its first manual release run stopped during Java 21
 verification, before signing, because a test's HTTPS preparation incorrectly used its short mutation deadline.

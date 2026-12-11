@@ -54,7 +54,7 @@ Alternatively, from a terminal with Java and Maven on PATH:
 mvn clean verify
 ```
 
-Expected result: both reactor projects succeed, configuration and local HTTPS tests pass, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-alpha.3-SNAPSHOT.jar`. No Coolify instance is needed. Tests use the JDK's `keytool` to generate an ephemeral localhost certificate and trust it only in the test client. Keep the `release` profile disabled for ordinary development; see [release preparation](releases.md) for unsigned packaging checks and signing.
+Expected result: both reactor projects succeed, configuration and local HTTPS tests pass, and Maven produces `coolify4j-sdk/target/coolify4j-sdk-0.1.0-alpha.3.jar`. No Coolify instance is needed. Tests use the JDK's `keytool` to generate an ephemeral localhost certificate and trust it only in the test client. Keep the `release` profile disabled for ordinary development; see [release preparation](releases.md) for unsigned packaging checks and signing.
 
 This is a library: there is no `main` method, application run configuration, or Spring Boot server to start. Start development by importing and building the Maven reactor.
 
