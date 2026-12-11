@@ -132,7 +132,7 @@ Official docs: [active list](https://coolify.io/docs/api/endpoints/deployments/l
 
 Bearer authentication and Accept application/json apply throughout. Trigger uses a JSON body supported by the controller's input handling although OpenAPI omits requestBody. Cancel sends no body. GET /deploy is deliberately unused because mutation requires POST. Resource/team access restrictions remain server-side.
 
-The active list includes queued/in_progress only. History uses skip>=0 and take>=1 (defaults 0/10), with count representing the total before pagination and newest entries first. No undocumented upper bound is imposed. Metadata exposes id (Long), deployment_uuid, status, commit, server_id (Long), and application_id (String). Missing metadata remains null; unknown statuses are preserved. Logs, dates with unspecified formats, and configuration snapshots are ignored, including sensitive fields available under read:sensitive.
+The active list includes queued/in_progress only. History uses skip>=0 and take>=1 (defaults 0/10), with count representing the total before pagination and newest entries first. No undocumented upper bound is imposed. Metadata exposes id (Long), deployment_uuid, status, commit, server_id (Long), and application_id (String). Missing metadata remains null; unknown statuses are preserved. The original metadata-only model ignored logs and timestamps. The approved observability extension now exposes raw logs and nullable timestamp strings; see [deployment observability](deployment-observability.md) for its newer source reference and compatibility policy. Configuration snapshots remain ignored.
 
 Trigger requires exactly one comma-separated uuid or tag selection. The SDK accepts immutable selector lists and rejects embedded commas. It sends force=false and cancel_previous=none by default; supported cancellation policies are none/queued/building. Positive pull_request_id applies only to UUID previews; docker_tag requires that preview and applies upstream only to Docker-image applications. Preview creation/changes can additionally require write. No client-side Docker syntax or complete server-validation replica is provided.
 
@@ -288,6 +288,38 @@ See [the tags endpoint inventory](application-tags.md) for implemented operation
 
 See [the destinations endpoint inventory](application-destinations.md) for implemented operations and fixed official contract references. Local HTTPS tests validate SDK behavior only; no running Coolify release is claimed compatible.
 
+## Unified inventory contract reference
+
+See [the unified inventory endpoint](resources.md) for `client.resources().list()`, its immutable common metadata,
+open application/service/database types, environment associations and timestamps. The contract targets
+`0.1.0-alpha.3`, not published alpha.2; documentation review and local HTTPS tests do not establish real-instance
+compatibility.
+## Teams contract reference
+
+See [the Teams endpoint inventory](teams.md) for the six approved operations, field coverage, permissions,
+numeric/root-team identifiers and fixed official contract references. These operations are included in candidate
+`0.1.0-alpha.3`, not part of published `0.1.0-alpha.2`. Local HTTPS tests validate SDK behavior only.
+
+## Standalone database contract reference
+
+See [the database endpoint inventory](databases.md) for the eight approved creation engines, list/get,
+start/stop/restart, deletion with explicit cleanup choices and native backup operations. These contracts are included in
+candidate `0.1.0-alpha.3`, not part of published `0.1.0-alpha.2`. Source review and local HTTPS tests
+do not establish real Coolify compatibility.
+
+## Services contract reference
+
+See [the Services endpoint inventory](services.md) for stack list/get, one-click or Docker Compose creation,
+start/stop/restart, explicit deletion choices and service environment-variable management. These contracts target
+`0.1.0-alpha.3` and are absent from published `0.1.0-alpha.2`. Local HTTPS tests and source review do not
+establish real Coolify compatibility.
+
+## Runtime logs and deployment observability
+
+See [runtime log contracts](runtime-logs.md) for application/database log reads and supported line/timestamp/container
+selection. See [deployment observability](deployment-observability.md) for raw log snapshots, nullable upstream timestamps,
+permissions and compatibility details. These APIs target `0.1.0-alpha.3`, not published alpha.2, and do not implement
+automatic refresh or claim real-instance compatibility.
 ## Validation matrix
 
 | Validation | Result |

@@ -6,9 +6,10 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. Development also includes team metadata, standalone databases/native backups, and service stacks/environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - First published alpha: `0.1.0-alpha.2`.
+- Current release candidate: `0.1.0-alpha.3` (not published); see the [candidate notes](docs/releases/0.1.0-alpha.3.md).
 - Minimum target Java version: 17.
 - The SDK and its parent POM, sources and Javadoc are available on Maven Central.
 - No Coolify versions have been validated through real integration tests.
@@ -221,7 +222,7 @@ TriggerDeploymentResponse tagged = client.deployments().trigger(
 client.deployments().cancel("deployment-identifier");
 ```
 
-Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; logs and configuration snapshots are ignored.
+Reads require `read`. The active list contains queued/in-progress executions; application history returns a total `count` and an immutable page. Its default skip/take is 0/10; explicit skip must be nonnegative and take positive. Deployment metadata exposes id, deployment UUID, status, commit, server ID, and application ID. Unknown statuses remain strings; optional logs/timestamps are described under [deployment observability](docs/api/deployment-observability.md). Configuration snapshots remain ignored.
 
 Trigger accepts exactly one selection: a UUID list or a tag list. Options include force (false by default), cancel-previous policy (NONE by default), positive pull-request ID for UUID previews, and an optional Docker tag requiring a preview. Commas within individual selectors are rejected because the API uses comma-separated selectors. Preview changes can additionally require `write` permission. Server validation remains authoritative.
 
@@ -293,6 +294,38 @@ Creation defaults `instant_deploy` to false. Normal creation returns UUID/domain
 
 Reads require `read`, creation/update require `write`, deletion requires `delete`, and start/stop/restart require `deploy`. Instant deployment additionally requires deploy; server placement, team credentials, build servers and some configuration changes have further policies. SDK start defaults force/instant-deploy to false. Stop disables conditional Docker cleanup by default; explicit choices use `StartApplicationOptions` and `StopApplicationOptions`. `DeleteApplicationOptions.defaults()` explicitly disables configuration, volume, network, backup removal and Docker cleanup, overriding several upstream defaults. Application deletion and queued work still occur. There are no automatic retries, polling or real-instance compatibility claims.
 
+## Runtime logs and deployment observability
+
+Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
+import dev.joaoqueiroz.coolify4j.resource.database.DatabaseLogOptions;
+import dev.joaoqueiroz.coolify4j.resource.log.LogLines;
+
+// Requires read:sensitive or root plus the applicable resource access policy.
+var applicationOutput = client.applications().logs("application-uuid",
+    new ApplicationLogOptions(LogLines.last(200), true, "web"));
+var databaseOutput = client.databases().logs("database-uuid",
+    new DatabaseLogOptions(LogLines.last(200), true));
+
+// Metadata requires read; logs can remain null when sensitive access is unavailable.
+var deployment = client.deployments().get("deployment-uuid");
+String rawBuildLogs = deployment.logs();
+String queuedAt = deployment.createdAt();
+String deployPhaseStartedAt = deployment.deployStartedAt();
+String finishedAt = deployment.finishedAt();
+```
+
+No-options runtime queries explicitly request 100 lines without timestamps. `LogLines.all()` opts into a potentially
+large response; the shared transport buffers it in memory. `serviceName` selects a Compose service only for application
+logs. Coolify sanitizes runtime output and removes ANSI escapes; returned text is preserved, without promised colors.
+Each call reads one snapshot and adds no automatic refresh. See [runtime log contracts](docs/api/runtime-logs.md).
+
+Deployment logs retain the raw upstream string, normally JSON-encoded entries. Timestamp strings and missing/hidden values
+are preserved. `deployStartedAt` marks the deploy phase, not total build start, and `updatedAt` is not a finish time.
+The original six-argument Deployment constructor remains; record reflection/equality now includes the added fields.
+See [deployment observability and compatibility](docs/api/deployment-observability.md).
 ## Manage application environment variables
 
 ```java
@@ -369,6 +402,138 @@ See the [manage application tags contracts and usage](docs/api/application-tags.
 ## Manage additional application destinations
 
 See the [manage additional application destinations contracts and usage](docs/api/application-destinations.md) for the complete approved operations, source references, permissions and asynchronous effects. These operations share the existing client transport and do not perform completion polling or automatic retries.
+
+## Manage teams
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.team.UpdateTeamRequest;
+
+var teams = client.teams();
+var visibleTeams = teams.list();
+var tokenTeam = teams.current();
+var members = teams.currentMembers();
+var teamById = teams.get(tokenTeam.id());
+var membersById = teams.members(tokenTeam.id());
+
+// Requires write permission and team owner/admin access; changes future build placement.
+var updatedTeam = teams.updateCurrent(new UpdateTeamRequest(false));
+```
+
+These operations are included in the `0.1.0-alpha.3` candidate and are not included in published `0.1.0-alpha.2`.
+Team IDs are numeric and include zero for the root team. Requests remain scoped to the token's team; listing does not
+enumerate every team belonging to the user. Member email accessors can contain personal information; text
+representations redact values, and membership roles are not inferred from hidden server fields.
+See the [Teams contracts, permissions and limitations](docs/api/teams.md).
+
+## Manage databases and native backups
+
+These APIs are included in candidate `0.1.0-alpha.3` and are not in published `0.1.0-alpha.2`.
+Consumers such as Boreal must wait for a separately published SDK version before updating their Maven Central dependency.
+
+```java
+import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
+import dev.joaoqueiroz.coolify4j.resource.database.DeleteDatabaseOptions;
+import dev.joaoqueiroz.coolify4j.resource.database.PostgresqlConfiguration;
+import dev.joaoqueiroz.coolify4j.resource.database.backup.DatabaseBackupRequest;
+import dev.joaoqueiroz.coolify4j.resource.database.backup.DeleteDatabaseBackupOptions;
+
+var databases = client.databases();
+var listed = databases.list();
+var existing = databases.get("database-uuid");
+
+// Requires write permission and authorized disposable infrastructure.
+var created = databases.create(CreateDatabaseRequest.builder(PostgresqlConfiguration.builder()
+        .user("catalog_owner").database("catalog").build())
+    .projectUuid("project-uuid").environmentUuid("environment-uuid").serverUuid("server-uuid")
+    .name("Catalog").build());
+databases.start(created.uuid()); // Requires deploy; returns a queued-work acknowledgement.
+databases.stop(created.uuid());
+databases.restart(created.uuid());
+
+var backups = databases.backups();
+var schedule = backups.create(created.uuid(), DatabaseBackupRequest.builder().frequency("daily").build());
+backups.run(created.uuid(), schedule.uuid()); // Requires write and deploy; does not wait for an archive.
+var history = backups.executions(created.uuid(), schedule.uuid());
+
+// Destructive: schedule/execution records and reachable local archives are removed; S3 copies stay.
+backups.deleteScheduleAndArchives(created.uuid(), schedule.uuid(), new DeleteDatabaseBackupOptions(false));
+// Deletes the database record and queues cleanup, with all optional cleanup flags explicitly false.
+databases.delete(created.uuid(), DeleteDatabaseOptions.defaults());
+```
+
+Choose the corresponding typed configuration for MySQL, MariaDB, MongoDB, Redis, KeyDB, Dragonfly or ClickHouse.
+Creation is private and does not trigger deployment by default. Status/type strings and environment associations are
+preserved for consumer inventories. Connection URL getters may contain credentials and remain null when hidden by
+permissions or locked values; text representations redact content. Native scheduled backups are available for the five
+supported SQL/document engines, not Redis/KeyDB/Dragonfly. See the [database contract inventory](docs/api/databases.md)
+for every endpoint, permission, configuration option and asynchronous/deletion limitation.
+
+## Unified resource inventory
+
+Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
+
+```java
+var resources = client.resources().list();
+for (var resource : resources) {
+    String uuid = resource.uuid();
+    String type = resource.type();
+    String status = resource.status();
+    Long environmentId = resource.environmentId();
+}
+```
+
+One request returns common metadata for visible applications, services and standalone databases. The immutable model
+preserves unknown types/statuses, environment associations and server timestamp strings, while ignoring resource-specific
+and sensitive nested fields. Consumers can group results by environment and use the existing resource APIs for details
+and actions. See [the inventory contract](docs/api/resources.md) for permissions, limitations and verified references.
+## Manage services and environment variables
+
+These APIs target the `0.1.0-alpha.3` candidate and are absent from published `0.1.0-alpha.2`.
+Boreal can adopt them through Maven Central after a separately authorized SDK publication.
+
+```java
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
+import dev.joaoqueiroz.coolify4j.resource.service.CreateServiceRequest;
+import dev.joaoqueiroz.coolify4j.resource.service.DeleteServiceOptions;
+import dev.joaoqueiroz.coolify4j.resource.service.ServiceContainerUrl;
+import dev.joaoqueiroz.coolify4j.resource.service.environmentvariable.ServiceEnvironmentVariableRequest;
+
+var services = client.services();
+var stacks = services.list();
+var stack = services.get("service-uuid");
+
+// Requires write permission and authorized disposable infrastructure; no instant deployment by default.
+var created = services.create(CreateServiceRequest.oneClick("n8n")
+    .projectUuid("project-uuid").serverUuid("server-uuid").environmentName("production")
+    .urls(List.of(new ServiceContainerUrl("n8n", "https://workflow.example.com"))).build());
+
+// Alternative: supply a UTF-8 Compose file encoded exactly once.
+String compose = "services:\n  redis:\n    image: redis:7\n";
+var composeRequest = CreateServiceRequest.dockerCompose(Base64.getEncoder()
+        .encodeToString(compose.getBytes(StandardCharsets.UTF_8)))
+    .projectUuid("project-uuid").serverUuid("server-uuid").environmentUuid("environment-uuid").build();
+
+services.start(created.uuid()); // Requires deploy; queue acknowledgement, not completion.
+services.stop(created.uuid());  // Conditional Docker cleanup disabled.
+services.restart(created.uuid()); // Latest-image pull disabled.
+
+var variables = services.environmentVariables();
+var currentVariables = variables.list(created.uuid());
+var variable = variables.create(created.uuid(), ServiceEnvironmentVariableRequest.builder("EXAMPLE")
+    .value("example-value").literal(true).build());
+variables.update(created.uuid(), ServiceEnvironmentVariableRequest.builder("EXAMPLE").comment(null).build());
+variables.upsertAll(created.uuid(), List.of(ServiceEnvironmentVariableRequest.builder("MODE").value("demo").build()));
+variables.delete(created.uuid(), variable.uuid());
+
+// Deletes the service record and queues removal; all optional cleanup flags are explicitly false.
+services.delete(created.uuid(), DeleteServiceOptions.defaults());
+```
+
+One-click types remain open strings and are validated against the server's installed catalog. Compose and variable
+getters can expose secrets when permitted; text representations redact them. Variable batches are not transactional,
+and omitted fields differ from explicit null. See [Services contracts and limitations](docs/api/services.md).
 
 ## Repository layout
 

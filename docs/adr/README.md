@@ -31,3 +31,13 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0010: First-alpha packaging and publication](0010-first-release-publishing.md) — Proposed implementation policy.
 
 - [ADR 0011: Versioned Javadoc from published artifacts](0011-versioned-javadoc-pages.md) — Proposed implementation policy.
+
+- [ADR 0012: Team metadata and token-bound updates](0012-team-contracts.md) — Proposed implementation policy.
+
+- [ADR 0013: Typed database creation and native backups](0013-database-and-backup-contracts.md) — Proposed implementation policy.
+
+- [ADR 0014: Service creation and environment-variable contracts](0014-service-management-contracts.md) — Proposed implementation policy.
+
+- [ADR 0015: Unified resource inventory metadata](0015-resource-inventory.md) — Proposed implementation policy.
+
+- [ADR 0016: Runtime logs and deployment observability](0016-runtime-deployment-observability.md) — Proposed implementation policy.

@@ -7,18 +7,26 @@ import java.time.Duration;
 import java.util.Locale;
 
 import dev.joaoqueiroz.coolify4j.internal.application.DefaultApplications;
+import dev.joaoqueiroz.coolify4j.internal.database.DefaultDatabases;
 import dev.joaoqueiroz.coolify4j.internal.deployment.DefaultDeployments;
 import dev.joaoqueiroz.coolify4j.internal.environment.DefaultEnvironments;
 import dev.joaoqueiroz.coolify4j.internal.http.ApiTransport;
+import dev.joaoqueiroz.coolify4j.internal.inventory.DefaultResources;
 import dev.joaoqueiroz.coolify4j.internal.privatekey.DefaultPrivateKeys;
 import dev.joaoqueiroz.coolify4j.internal.project.DefaultProjects;
 import dev.joaoqueiroz.coolify4j.internal.server.DefaultServers;
+import dev.joaoqueiroz.coolify4j.internal.service.DefaultServices;
+import dev.joaoqueiroz.coolify4j.internal.team.DefaultTeams;
 import dev.joaoqueiroz.coolify4j.resource.application.Applications;
+import dev.joaoqueiroz.coolify4j.resource.database.Databases;
 import dev.joaoqueiroz.coolify4j.resource.deployment.Deployments;
 import dev.joaoqueiroz.coolify4j.resource.environment.Environments;
+import dev.joaoqueiroz.coolify4j.resource.inventory.Resources;
 import dev.joaoqueiroz.coolify4j.resource.privatekey.PrivateKeys;
 import dev.joaoqueiroz.coolify4j.resource.project.Projects;
 import dev.joaoqueiroz.coolify4j.resource.server.Servers;
+import dev.joaoqueiroz.coolify4j.resource.service.Services;
+import dev.joaoqueiroz.coolify4j.resource.team.Teams;
 
 /**
  * Synchronous Coolify API client with immutable configuration.
@@ -38,6 +46,10 @@ public final class CoolifyClient {
     private final Environments environments;
     private final Servers servers;
     private final Deployments deployments;
+    private final Teams teams;
+    private final Databases databases;
+    private final Services services;
+    private final Resources resources;
 
     private CoolifyClient(Builder builder) {
         this(builder, null);
@@ -60,6 +72,38 @@ public final class CoolifyClient {
         this.environments = new DefaultEnvironments(api);
         this.servers = new DefaultServers(api);
         this.deployments = new DefaultDeployments(api);
+        this.teams = new DefaultTeams(api);
+        this.databases = new DefaultDatabases(api);
+        this.services = new DefaultServices(api);
+        this.resources = new DefaultResources(api);
+    }
+
+    /**
+     * {@return thread-safe unified resource inventory sharing this transport}
+     */
+    public Resources resources() {
+        return resources;
+    }
+
+    /**
+     * {@return thread-safe service and environment-variable operations sharing this transport}
+     */
+    public Services services() {
+        return services;
+    }
+
+    /**
+     * {@return thread-safe standalone database and backup operations sharing this transport}
+     */
+    public Databases databases() {
+        return databases;
+    }
+
+    /**
+     * {@return thread-safe team operations sharing this client's transport}
+     */
+    public Teams teams() {
+        return teams;
     }
 
     /**

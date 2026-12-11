@@ -2,9 +2,12 @@
 
 ## Supported versions
 
-Coolify4j has no published releases. The `0.1.0-alpha.2` candidate is under development and is not a production-ready SDK.
-The intended first release is experimental: its public API may change and no production compatibility is promised.
-Support status and any verified Coolify versions will be recorded when a release is actually published.
+The latest published version is `0.1.0-alpha.2`. Vulnerability reports for this experimental alpha are welcome through
+the private channels described below. The public API may change, and no production compatibility is promised.
+No Coolify version has been validated through real integration tests.
+
+The current release candidate is `0.1.0-alpha.3`; it is not a published release. Security fixes may require upgrading
+to a newer release rather than receiving a patch to an older alpha. Published Maven Central artifacts are not replaced.
 
 ## Reporting a vulnerability
 
