@@ -2,8 +2,8 @@
 
 Inspected on 2026-12-10 at upstream commit
 [`1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb`](https://github.com/coollabsio/coolify/tree/1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb).
-This is a source reference, not a tested Coolify release. These APIs target the `0.1.0-alpha.3` candidate and
-are absent from published `0.1.0-alpha.2`. No real service, Docker host or secret was operated during development.
+This is a source reference, not a tested Coolify release. These APIs are available since `0.1.0-alpha.3`.
+See the [validation matrix](supported-endpoints.md#validation-matrix) for the maintainer's local test report and its limits.
 
 ## References
 
@@ -167,8 +167,8 @@ segment; no RFC UUID shape is imposed.
 Local WireMock HTTPS tests cover both creation modes, exact methods/paths/authentication/statuses, explicit defaults,
 cleanup choices, immutable collections, variable presence/flags/batches/redaction, strict response decoding, path encoding,
 HTTP errors, redirects, write timeouts without extra SDK attempts and concurrent use. A standalone consumer checks public
-contracts without calling Coolify. No real Coolify version has been tested or declared compatible.
+contracts without calling Coolify. No version-specific Coolify compatibility is declared.
 
 General stack updates, nested application/database operations, template discovery, URLs after creation, logs, storage/
-backups, post-creation tags, migration/clone and shared variables remain separate scopes. Publishing this work and updating
-Boreal's Maven Central dependency require a separately authorized release; published alpha.2 remains unchanged.
+backups, post-creation tags, migration/clone and shared variables remain separate scopes. These service contracts are
+published in alpha.3; updating Boreal's Maven Central dependency requires its own development workflow.

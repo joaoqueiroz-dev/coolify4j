@@ -6,13 +6,18 @@ Coolify4j is an independent, community-maintained Java SDK project for the Cooli
 
 ## Project status
 
-The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers, plus deployment, SSH private-key and core application management including environment variables, storage/backups, previews, tag associations, and additional destinations. Development also includes team metadata, standalone databases/native backups, and service stacks/environment variables. See [supported endpoints and contract references](docs/api/supported-endpoints.md).
+The repository is in early development. The `coolify4j-sdk` module provides immutable client configuration, shared HTTP
+transport, and core list/get/create/update/delete operations for projects, project-scoped environments, and servers,
+plus deployment, SSH private-key and core application management including environment variables, storage/backups,
+previews, tag associations, and additional destinations. It also includes team metadata, standalone databases/native
+backups, service stacks/environment variables, unified inventory, runtime logs and deployment observability.
+See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
-- First published alpha: `0.1.0-alpha.2`.
-- Current release candidate: `0.1.0-alpha.3` (not published); see the [candidate notes](docs/releases/0.1.0-alpha.3.md).
+- Latest published alpha: `0.1.0-alpha.3` (2026-12-11); see the [release notes](docs/releases/0.1.0-alpha.3.md).
 - Minimum target Java version: 17.
 - The SDK and its parent POM, sources and Javadoc are available on Maven Central.
-- No Coolify versions have been validated through real integration tests.
+- Local real-instance testing was reported by the maintainer; version-specific compatibility remains undocumented.
+  See the [validation matrix](docs/api/supported-endpoints.md#validation-matrix).
 
 Further public API design, dependencies, and endpoint coverage require maintainer approval.
 
@@ -22,7 +27,7 @@ Further public API design, dependencies, and endpoint coverage require maintaine
 <dependency>
     <groupId>dev.joaoqueiroz.coolify4j</groupId>
     <artifactId>coolify4j-sdk</artifactId>
-    <version>0.1.0-alpha.2</version>
+    <version>0.1.0-alpha.3</version>
 </dependency>
 ```
 
@@ -30,7 +35,7 @@ The alpha targets Java 17 and is available from Maven Central without an additio
 The [Javadoc site](https://joaoqueiroz-dev.github.io/coolify4j/) is prepared for GitHub Pages; its initial activation and
 deployment are pending. See the [Javadoc publishing guide](docs/development/javadoc-pages.md) for setup, local preview
 and version retention. The published
-[Javadoc JAR](https://repo.maven.apache.org/maven2/dev/joaoqueiroz/coolify4j/coolify4j-sdk/0.1.0-alpha.2/coolify4j-sdk-0.1.0-alpha.2-javadoc.jar)
+[Javadoc JAR](https://repo.maven.apache.org/maven2/dev/joaoqueiroz/coolify4j/coolify4j-sdk/0.1.0-alpha.3/coolify4j-sdk-0.1.0-alpha.3-javadoc.jar)
 can also be downloaded and extracted locally.
 
 ## Release preparation
@@ -296,7 +301,7 @@ Reads require `read`, creation/update require `write`, deletion requires `delete
 
 ## Runtime logs and deployment observability
 
-Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
+Available since `0.1.0-alpha.3`.
 
 ```java
 import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
@@ -419,7 +424,7 @@ var membersById = teams.members(tokenTeam.id());
 var updatedTeam = teams.updateCurrent(new UpdateTeamRequest(false));
 ```
 
-These operations are included in the `0.1.0-alpha.3` candidate and are not included in published `0.1.0-alpha.2`.
+These operations are available since `0.1.0-alpha.3`.
 Team IDs are numeric and include zero for the root team. Requests remain scoped to the token's team; listing does not
 enumerate every team belonging to the user. Member email accessors can contain personal information; text
 representations redact values, and membership roles are not inferred from hidden server fields.
@@ -427,8 +432,8 @@ See the [Teams contracts, permissions and limitations](docs/api/teams.md).
 
 ## Manage databases and native backups
 
-These APIs are included in candidate `0.1.0-alpha.3` and are not in published `0.1.0-alpha.2`.
-Consumers such as Boreal must wait for a separately published SDK version before updating their Maven Central dependency.
+These APIs are available since `0.1.0-alpha.3`.
+Consumers such as Boreal can adopt this version through their own dependency-update workflow.
 
 ```java
 import dev.joaoqueiroz.coolify4j.resource.database.CreateDatabaseRequest;
@@ -470,7 +475,7 @@ for every endpoint, permission, configuration option and asynchronous/deletion l
 
 ## Unified resource inventory
 
-Available in the `0.1.0-alpha.3` candidate, not published `0.1.0-alpha.2`.
+Available since `0.1.0-alpha.3`.
 
 ```java
 var resources = client.resources().list();
@@ -488,8 +493,8 @@ and sensitive nested fields. Consumers can group results by environment and use 
 and actions. See [the inventory contract](docs/api/resources.md) for permissions, limitations and verified references.
 ## Manage services and environment variables
 
-These APIs target the `0.1.0-alpha.3` candidate and are absent from published `0.1.0-alpha.2`.
-Boreal can adopt them through Maven Central after a separately authorized SDK publication.
+These APIs are available since `0.1.0-alpha.3`.
+Boreal can adopt this published version through its own dependency-update workflow.
 
 ```java
 import java.nio.charset.StandardCharsets;
