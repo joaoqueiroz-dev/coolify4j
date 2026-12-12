@@ -17,7 +17,7 @@ Run with PowerShell 7, from the repository root:
 
 ```powershell
 ./build-tools/javadoc/test-build-site.ps1
-./build-tools/javadoc/build-site.ps1 -Version 0.1.0-alpha.2 -OutputPath ./target/javadoc-preview
+./build-tools/javadoc/build-site.ps1 -Version 0.1.0-alpha.3 -OutputPath ./target/javadoc-preview
 ```
 
 Open `target/javadoc-preview/index.html` in a browser. Choose a fresh output directory for another build; the script
@@ -41,7 +41,7 @@ After the approved work is merged into `development` and separately promoted to 
 1. In repository **Settings > Pages**, choose **GitHub Actions** as the build and deployment source.
 2. Configure the **github-pages** environment to allow deployments only from `main`. Add a required reviewer if desired.
    Keep this environment separate from `maven-central`; Javadoc publication uses no Sonatype or GPG secrets.
-3. In **Actions > Publish Javadoc > Run workflow**, select **main**, enter `0.1.0-alpha.2`, and run the workflow.
+3. In **Actions > Publish Javadoc > Run workflow**, select **main**, enter `0.1.0-alpha.3`, and run the workflow.
 4. Approve the environment deployment if a reviewer is configured. Check the reported site URL, its version index,
    `CoolifyClient` documentation, stylesheet and navigation/search links.
 

@@ -2,8 +2,8 @@
 
 Inspected on 2026-12-10 at Coolify commit
 [`1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb`](https://github.com/coollabsio/coolify/tree/1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb).
-This is an upstream source reference, not a tested Coolify release. SDK operations below are included in candidate
-`0.1.0-alpha.3`; the published `0.1.0-alpha.2` does not include them.
+This is an upstream source reference, not a tested Coolify release. SDK operations below are available since
+`0.1.0-alpha.3`. See the [validation matrix](supported-endpoints.md#validation-matrix) for the maintainer's local test report.
 
 ## Official references
 

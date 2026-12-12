@@ -2,8 +2,8 @@
 
 Inspected on 2026-12-10 at upstream commit
 [`1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb`](https://github.com/coollabsio/coolify/tree/1d26d4347b130c754e5bd2bb0e7f22ce5a54f9fb).
-This is a source reference, not a tested Coolify release. These APIs are new in the `0.1.0-alpha.3` candidate
-and are absent from published `0.1.0-alpha.2`. No database or real infrastructure was operated during development.
+This is a source reference, not a tested Coolify release. These APIs are available since `0.1.0-alpha.3`.
+See the [validation matrix](supported-endpoints.md#validation-matrix) for the maintainer's local test report and its limits.
 
 ## References
 
@@ -158,8 +158,7 @@ imports/restores, migrations, cloning, environment-variable/storage APIs and run
 
 ## Boreal adoption
 
-Boreal currently resolves published `0.1.0-alpha.2` from Maven Central. This PR does not change that plugin dependency or
-publish a new artifact. After review, integration and a separately approved SDK release, update the plugin to the newly
-published version and verify it against its target Coolify version. Development compilation can use a local snapshot
-installation, but that is not a Maven Central publication or evidence of real-instance compatibility. See the
+Boreal's dependency can be updated to published `0.1.0-alpha.3` through its own development workflow; SDK publication
+does not change the plugin repository. Verify the plugin against its target Coolify version. Development compilation
+can use a local snapshot installation, but that is not a Maven Central publication or evidence of real-instance compatibility. See the
 [release guide](../development/releases.md) and [compatibility matrix](supported-endpoints.md#validation-matrix).

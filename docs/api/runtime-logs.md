@@ -1,6 +1,6 @@
 # Application and standalone database runtime logs
 
-These operations target the `0.1.0-alpha.3` candidate and are absent from published `0.1.0-alpha.2`.
+These operations are available since `0.1.0-alpha.3`.
 They read snapshots on demand; they do not stream, follow or poll. No real Coolify installation was contacted.
 
 ## References

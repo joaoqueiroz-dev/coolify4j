@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-The latest published version is `0.1.0-alpha.2`. Vulnerability reports for this experimental alpha are welcome through
+The latest published version is `0.1.0-alpha.3`. Vulnerability reports for this experimental alpha are welcome through
 the private channels described below. The public API may change, and no production compatibility is promised.
-No Coolify version has been validated through real integration tests.
+The maintainer reports local real-instance testing; exact version and operation evidence remain pending. No
+version-specific compatibility is declared. See the [validation matrix](docs/api/supported-endpoints.md#validation-matrix).
 
-The current release candidate is `0.1.0-alpha.3`; it is not a published release. Security fixes may require upgrading
-to a newer release rather than receiving a patch to an older alpha. Published Maven Central artifacts are not replaced.
+Security fixes may require upgrading to a newer release rather than receiving a patch to an older alpha.
+Published Maven Central artifacts are not replaced.
 
 ## Reporting a vulnerability
 

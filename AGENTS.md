@@ -4,8 +4,8 @@
 
 Coolify4j is an independent, community-maintained Java SDK for the Coolify REST API. It is not an official Coolify or coolLabs product.
 
-- Release candidate coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.3`.
-- Published alpha: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.2`.
+- Current checkout coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.3`.
+- Latest published alpha: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.3` (2026-12-11).
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
 
@@ -18,20 +18,20 @@ open resource/status types without nested resource models. This targets `0.1.0-a
 filtering, caching, real-instance compatibility or publication is implied. Inventory and runtime/deployment observability
 may be developed in parallel through separate issues and cohesive PRs, as explicitly approved by the maintainer.
 The maintainer also authorized team listing/ID lookup, member listing by team ID, token-bound team/member lookup and
-the authenticated team's build-server fallback update. These contracts are included in the `0.1.0-alpha.3` candidate
-and are not part of published `0.1.0-alpha.2`. Team image-scanning settings, general editing, invitations, membership/role
+the authenticated team's build-server fallback update. These contracts are published since `0.1.0-alpha.3`.
+Team image-scanning settings, general editing, invitations, membership/role
 changes and team creation/deletion remain separate scopes.
 
 The maintainer authorized standalone database list/get and creation for PostgreSQL, MySQL, MariaDB, MongoDB, Redis,
 KeyDB, Dragonfly and ClickHouse, start/stop/restart, deletion with explicit cleanup options, and native backup schedule
 list/create/update/immediate-run/history/schedule-and-execution deletion for supported engines. These APIs are in
-`0.1.0-alpha.3`; Boreal currently consumes published `0.1.0-alpha.2` and will update only after a separately
-authorized SDK publication. Database update, SQLite creation, imports/restores, migration/clone, env vars, storage and
+published `0.1.0-alpha.3`; Boreal's dependency update requires its own development workflow.
+Database update, SQLite creation, imports/restores, migration/clone, env vars, storage and
 logs are separate scopes. Keep the agreed database delivery in one cohesive PR.
 
 The maintainer authorized service list/get, one-click or Docker Compose creation, start/stop/restart, deletion with
 explicit cleanup choices, and service environment-variable list/create/update/bulk-upsert/delete in one cohesive PR.
-These APIs target `0.1.0-alpha.3`, not published `0.1.0-alpha.2`. General service updates, nested application/
+These APIs are published since `0.1.0-alpha.3`. General service updates, nested application/
 database operations, template catalog discovery, storage/backups, tags after creation, logs, migration/clone and shared
 variable management remain separate scopes. No plugin dependency update or publication is implicit in this work.
 
@@ -41,9 +41,14 @@ and deployment logs plus created/updated/start/finish timestamps through existin
 Preserve the existing Deployment constructor while documenting added record components. No automatic refresh, log streaming,
 shared-variable management, service runtime logs, IDE changes, real infrastructure access or publication is included.
 
-The maintainer authorized preparation of the `0.1.0-alpha.3` candidate, release metadata, compatibility notes and
-isolated-instance validation once a dedicated environment and explicit test scope are supplied. Candidate preparation
-does not imply real writes/deletions, tag creation, artifact upload, public publication or a Boreal dependency change.
+The maintainer authorized preparation, promotion, tagging and Maven Central publication of `0.1.0-alpha.3`.
+The immutable `v0.1.0-alpha.3` tag identifies main commit `985656619fd7853f6e1981f9909ee9798eced2e9`.
+Release workflow 48829419216 passed protected signing/upload; the maintainer performed final Portal publication.
+Public parent/SDK/source/Javadoc files match the signed bundle, and independent Java 17/21 consumers passed using
+separate initially empty caches. The maintainer reports local real-instance testing on 2026-12-11; exact Coolify version
+and operation evidence remain pending, so no version-specific compatibility is claimed. Further agent-run real-instance
+tests require a dedicated authorized environment and explicit scope. This release authorization does not extend to future
+releases, a GitHub Pages deployment, production infrastructure operations or a Boreal dependency change.
 
 ## Communication and decisions
 

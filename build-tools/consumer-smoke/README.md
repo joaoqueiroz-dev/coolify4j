@@ -13,7 +13,7 @@ mvn -f build-tools/consumer-smoke/pom.xml clean verify
 ```
 
 Use the same local Maven repository for both commands. `install` writes to that local cache; it does not upload to Central.
-The consumer's `coolify4j.version` defaults to the current release candidate, `0.1.0-alpha.3`, and must match
+The consumer's `coolify4j.version` defaults to the checkout version, currently `0.1.0-alpha.3`, and must match
 both reactor POMs for the local-install check. To verify the already-published alpha, override the dependency version
 and use a new empty local repository to prove Central resolution rather than reuse a local installation:
 
@@ -22,7 +22,7 @@ for example, the current Teams contracts do not exist in `0.1.0-alpha.2`. A depe
 make consumer source using newer APIs compatible with an older SDK.
 
 ```shell
-mvn -f build-tools/consumer-smoke/pom.xml "-Dcoolify4j.version=0.1.0-alpha.2" "-Dmaven.repo.local=target/central-consumer-cache" clean verify
+mvn -f build-tools/consumer-smoke/pom.xml "-Dcoolify4j.version=0.1.0-alpha.3" "-Dmaven.repo.local=target/central-consumer-cache" clean verify
 ```
 
 Use a fresh cache path outside the consumer's own `target` directory when repeating this check. Do not publish this

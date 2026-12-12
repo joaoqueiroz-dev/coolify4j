@@ -4,10 +4,12 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ## Unreleased
 
-## 0.1.0-alpha.3 — Release candidate
+## 0.1.0-alpha.3 — 2026-12-11
 
-Not published. Publication date and real-instance compatibility remain unverified; see the
-[candidate notes](docs/releases/0.1.0-alpha.3.md). The latest Maven Central version remains `0.1.0-alpha.2`.
+Published on Maven Central with parent/SDK POMs, main/source/Javadoc JARs and signatures. Independent consumers passed
+on Java 17 and 21 using separate initially empty Maven caches; all 30 public files match the signed CI bundle.
+The maintainer reports local real-instance testing; version and operation evidence remain pending. See the
+[release notes](docs/releases/0.1.0-alpha.3.md).
 
 ### Added
 

@@ -5,9 +5,13 @@ Java 17. Its parent POM, main/source/Javadoc JARs and signatures are available o
 `v0.1.0-alpha.2` stays at commit `fa51d1484d7a454ad6db160e43940875979e3f74`.
 Public artifact consumption was verified on Java 17 and 21 with separate empty Maven caches.
 
-The current checkout prepares `0.1.0-alpha.3` in the parent, SDK and standalone consumer, with SCM tag `v0.1.0-alpha.3`.
-This candidate is not published and its tag has not been created by preparation. Installation examples and the Javadoc
-version inventory continue to reference the published alpha. See the [candidate notes and validation plan](../releases/0.1.0-alpha.3.md).
+The latest published alpha is `0.1.0-alpha.3`, released on 2026-12-11. The immutable `v0.1.0-alpha.3` tag identifies
+main commit `985656619fd7853f6e1981f9909ee9798eced2e9`. Protected release workflow
+[48829419216](https://github.com/joaoqueiroz-dev/coolify4j/actions/runs/48829419216) passed Java 17/21 verification,
+signed the bundle and uploaded it for validation; the maintainer performed final publication in the Portal.
+All 30 public files match the signed bundle, and independent consumers resolved the parent and SDK from Central on
+Java 17 and 21 using separate initially empty caches. See the [release notes and validation plan](../releases/0.1.0-alpha.3.md).
+The checkout retains release versions until a separate next-development-cycle task updates them.
 The workflow requires an explicit release version and rejects snapshot versions or inconsistent POM/tag metadata before signing.
 
 The existing `v0.1.0-alpha.1` tag stays on its original commit. Its first manual release run stopped during Java 21

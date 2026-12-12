@@ -291,34 +291,34 @@ See [the destinations endpoint inventory](application-destinations.md) for imple
 ## Unified inventory contract reference
 
 See [the unified inventory endpoint](resources.md) for `client.resources().list()`, its immutable common metadata,
-open application/service/database types, environment associations and timestamps. The contract targets
-`0.1.0-alpha.3`, not published alpha.2; documentation review and local HTTPS tests do not establish real-instance
+open application/service/database types, environment associations and timestamps. The contract is available since
+`0.1.0-alpha.3`; documentation review and local HTTPS tests do not establish real-instance
 compatibility.
 ## Teams contract reference
 
 See [the Teams endpoint inventory](teams.md) for the six approved operations, field coverage, permissions,
-numeric/root-team identifiers and fixed official contract references. These operations are included in candidate
-`0.1.0-alpha.3`, not part of published `0.1.0-alpha.2`. Local HTTPS tests validate SDK behavior only.
+numeric/root-team identifiers and fixed official contract references. These operations are available since
+`0.1.0-alpha.3`. Local HTTPS tests validate SDK behavior only.
 
 ## Standalone database contract reference
 
 See [the database endpoint inventory](databases.md) for the eight approved creation engines, list/get,
-start/stop/restart, deletion with explicit cleanup choices and native backup operations. These contracts are included in
-candidate `0.1.0-alpha.3`, not part of published `0.1.0-alpha.2`. Source review and local HTTPS tests
+start/stop/restart, deletion with explicit cleanup choices and native backup operations. These contracts are available
+since `0.1.0-alpha.3`. Source review and local HTTPS tests
 do not establish real Coolify compatibility.
 
 ## Services contract reference
 
 See [the Services endpoint inventory](services.md) for stack list/get, one-click or Docker Compose creation,
-start/stop/restart, explicit deletion choices and service environment-variable management. These contracts target
-`0.1.0-alpha.3` and are absent from published `0.1.0-alpha.2`. Local HTTPS tests and source review do not
+start/stop/restart, explicit deletion choices and service environment-variable management. These contracts are available
+since `0.1.0-alpha.3`. Local HTTPS tests and source review do not
 establish real Coolify compatibility.
 
 ## Runtime logs and deployment observability
 
 See [runtime log contracts](runtime-logs.md) for application/database log reads and supported line/timestamp/container
 selection. See [deployment observability](deployment-observability.md) for raw log snapshots, nullable upstream timestamps,
-permissions and compatibility details. These APIs target `0.1.0-alpha.3`, not published alpha.2, and do not implement
+permissions and compatibility details. These APIs are available since `0.1.0-alpha.3` and do not implement
 automatic refresh or claim real-instance compatibility.
 ## Validation matrix
 
@@ -326,7 +326,8 @@ automatic refresh or claim real-instance compatibility.
 |---|---|
 | Official source/OpenAPI review | Separate fixed read/write references above |
 | Local contract tests | WireMock over HTTPS, including authentication, errors, malformed responses, timeout, interruption, TLS rejection, redirects, and concurrency |
-| Real Coolify installation | Not tested |
-| Tested Coolify releases | None |
+| Maintainer-reported local instance | Testing reported on 2026-12-11; exact Coolify version and operation coverage not supplied |
+| Documented version-specific compatibility | None; awaiting version and operation evidence |
 
 Local mock tests validate SDK behavior against inspected contracts; they do not establish real-instance compatibility.
+The maintainer's local test report is separate from CI evidence and does not establish coverage of every SDK operation.
