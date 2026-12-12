@@ -14,6 +14,7 @@ backups, service stacks/environment variables, unified inventory, runtime logs a
 See [supported endpoints and contract references](docs/api/supported-endpoints.md).
 
 - Latest published alpha: `0.1.0-alpha.3` (2026-12-11); see the [release notes](docs/releases/0.1.0-alpha.3.md).
+- Current development version: `0.1.0-alpha.4-SNAPSHOT` (not published).
 - Minimum target Java version: 17.
 - The SDK and its parent POM, sources and Javadoc are available on Maven Central.
 - Local real-instance testing was reported by the maintainer; version-specific compatibility remains undocumented.
@@ -99,7 +100,17 @@ This performs an authenticated `GET /api/v1/projects`, requiring read permission
 
 `get(uuid)` performs `GET /api/v1/projects/{uuid}` and returns the same project metadata model. Nested environments and other additional fields are ignored. The identifier must be nonblank, cannot contain whitespace or control characters, and cannot be `.` or `..`; it is encoded as one path segment without requiring RFC 4122 UUID syntax. Invalid identifiers fail locally with `IllegalArgumentException`. A missing project produces `CoolifyApiException` with status 404, not a null result.
 
-HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw `CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types, and unexpected success-response shapes or content types throw `CoolifySerializationException`. Error bodies and parser causes are intentionally excluded from diagnostics. No SDK retries are performed; redirects are not followed and normal JDK TLS verification remains enabled.
+HTTP failures throw `CoolifyApiException` with `statusCode()`. Connection failures, timeouts, and interruptions throw
+`CoolifyConnectionException`, preserving the transport cause and interrupt flag. Invalid JSON, incompatible field types,
+and unexpected success-response shapes or content types throw `CoolifySerializationException`. Raw error bodies,
+headers and parser causes are not retained. No SDK retries are performed; redirects are not followed and normal JDK TLS
+verification remains enabled.
+
+Development `0.1.0-alpha.4-SNAPSHOT` adds explicit `apiMessage()` and immutable `validationErrors()` accessors for
+supported JSON error responses. The published alpha.3 exposes status only. Exception messages, stack traces and Java
+serialization exclude remote details. The explicit accessors return untrusted text that may echo secrets; review it
+before using it in a UI and keep it out of logs and telemetry. See [HTTP error diagnostics](docs/api/errors.md) for usage,
+supported shapes and best-effort decoding limits.
 
 ## Manage projects
 

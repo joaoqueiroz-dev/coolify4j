@@ -4,7 +4,7 @@
 
 Coolify4j is an independent, community-maintained Java SDK for the Coolify REST API. It is not an official Coolify or coolLabs product.
 
-- Current checkout coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.3`.
+- Current checkout coordinates: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.4-SNAPSHOT`.
 - Latest published alpha: `dev.joaoqueiroz.coolify4j:coolify4j-sdk:0.1.0-alpha.3` (2026-12-11).
 - Base package: `dev.joaoqueiroz.coolify4j`.
 - License: Apache License 2.0.
@@ -49,6 +49,14 @@ separate initially empty caches. The maintainer reports local real-instance test
 and operation evidence remain pending, so no version-specific compatibility is claimed. Further agent-run real-instance
 tests require a dedicated authorized environment and explicit scope. This release authorization does not extend to future
 releases, a GitHub Pages deployment, production infrastructure operations or a Boreal dependency change.
+
+The maintainer authorized runtime HTTP error diagnostics. Development alpha.4 adds explicit apiMessage() and immutable
+validationErrors() accessors to CoolifyApiException while preserving its status-only constructor and generic exception
+text. Structured server text is untrusted and potentially sensitive: keep it out of logs, stack traces, telemetry and
+Java serialization. Do not retain raw response bodies/headers or parser causes. Diagnostic decoding is best effort and
+must not replace the original HTTP failure. See docs/api/errors.md and ADR 0017. No production calls, plugin edits or
+new publication are included. The reported production server is Coolify v4.7.10; its database-creation 422 cause remains
+unconfirmed, and this report does not establish version-specific runtime compatibility.
 
 ## Communication and decisions
 

@@ -1,5 +1,9 @@
 # Supported endpoints and compatibility
 
+Shared HTTP failures and development alpha.4's structured message/field-error accessors are documented in
+[HTTP error diagnostics](errors.md). References below to excluded error bodies mean raw response bodies and generic
+exception output; selected JSON diagnostics are available only through explicit, potentially sensitive accessors.
+
 ## Reference
 
 Inspected on 2026-12-07 at upstream commit [d79e91c97e90f9dbf2de907a9a2708fbdba9544b](https://github.com/coollabsio/coolify/tree/d79e91c97e90f9dbf2de907a9a2708fbdba9544b). This is a source reference, not a tested Coolify release.

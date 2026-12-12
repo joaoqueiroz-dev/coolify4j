@@ -1,6 +1,10 @@
 package consumer;
 
+import java.util.List;
+import java.util.Map;
+
 import dev.joaoqueiroz.coolify4j.CoolifyClient;
+import dev.joaoqueiroz.coolify4j.exception.CoolifyApiException;
 import dev.joaoqueiroz.coolify4j.resource.application.ApplicationLogOptions;
 import dev.joaoqueiroz.coolify4j.resource.application.destination.AddApplicationDestinationRequest;
 import dev.joaoqueiroz.coolify4j.resource.application.preview.CreatePreviewRequest;
@@ -53,7 +57,8 @@ public final class ConsumerSmoke {
         ServiceEnvironmentVariableRequest variable = ServiceEnvironmentVariableRequest.builder("EXAMPLE")
                 .value(null).build();
         if (preview.pullRequestId() != 42 || !destination.destinationUuid().equals("existing-destination")
-                || teamUpdate.buildServerFallbackEnabled() || database.configuration().engine() != DatabaseEngine.POSTGRESQL
+                || teamUpdate.buildServerFallbackEnabled()
+                || database.configuration().engine() != DatabaseEngine.POSTGRESQL
                 || Boolean.TRUE.equals(database.instantDeploy()) || Boolean.TRUE.equals(backup.backupNow())
                 || service.instantDeploy() || !"n8n".equals(service.type()) || !variable.hasValue()
                 || variable.value() != null) {
@@ -68,6 +73,13 @@ public final class ConsumerSmoke {
                 || applicationLogs.lines().count() != 100 || !databaseLogs.lines().isAll()
                 || !"local-consumer-output".equals(logSnapshot.logs())) {
             throw new IllegalStateException("Observability contracts were not available to the consumer.");
+        }
+        CoolifyApiException failure = new CoolifyApiException(422, "Validation failed.",
+                Map.of("name", List.of("The name is invalid.")));
+        if (failure.statusCode() != 422 || !"Validation failed.".equals(failure.apiMessage())
+                || !failure.validationErrors().containsKey("name")
+                || !"Coolify returned HTTP status 422.".equals(failure.getMessage())) {
+            throw new IllegalStateException("Structured error contracts were not available to the consumer.");
         }
         System.out.println("Standalone SDK consumer passed without contacting Coolify.");
     }
