@@ -293,13 +293,15 @@ public final class ApiTransport {
         } catch (IOException exception) {
             throw new CoolifyConnectionException("Could not communicate with Coolify.", exception);
         }
-        if (response.statusCode() != expectedStatus && response.statusCode() != alternateStatus) {
-            throw new CoolifyApiException(response.statusCode());
-        }
         String mediaType = response.headers().firstValue("Content-Type").orElse("")
                 .split(";", 2)[0].strip().toLowerCase(Locale.ROOT);
-        if (!mediaType.equals("application/json") && !(mediaType.startsWith("application/")
-                && mediaType.endsWith("+json"))) {
+        boolean isJson = mediaType.equals("application/json")
+                || (mediaType.startsWith("application/") && mediaType.endsWith("+json"));
+        if (response.statusCode() != expectedStatus && response.statusCode() != alternateStatus) {
+            throw isJson ? json.readApiError(response.statusCode(), response.body())
+                    : new CoolifyApiException(response.statusCode());
+        }
+        if (!isJson) {
             throw new CoolifySerializationException();
         }
         return response;

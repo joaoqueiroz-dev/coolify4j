@@ -41,3 +41,5 @@ Statuses: `Proposed`, `Accepted`, `Deprecated`, or `Superseded`. Link superseded
 - [ADR 0015: Unified resource inventory metadata](0015-resource-inventory.md) — Proposed implementation policy.
 
 - [ADR 0016: Runtime logs and deployment observability](0016-runtime-deployment-observability.md) — Proposed implementation policy.
+
+- [ADR 0017: Structured HTTP error diagnostics](0017-http-error-diagnostics.md) — Proposed refinement of ADR 0002.

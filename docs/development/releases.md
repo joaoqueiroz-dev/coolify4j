@@ -11,7 +11,8 @@ main commit `985656619fd7853f6e1981f9909ee9798eced2e9`. Protected release workfl
 signed the bundle and uploaded it for validation; the maintainer performed final publication in the Portal.
 All 30 public files match the signed bundle, and independent consumers resolved the parent and SDK from Central on
 Java 17 and 21 using separate initially empty caches. See the [release notes and validation plan](../releases/0.1.0-alpha.3.md).
-The checkout retains release versions until a separate next-development-cycle task updates them.
+The current development checkout uses `0.1.0-alpha.4-SNAPSHOT` in the parent, SDK and consumer, with SCM `HEAD`.
+Do not publish these changes under the already released alpha.3 coordinates or move its tag.
 The workflow requires an explicit release version and rejects snapshot versions or inconsistent POM/tag metadata before signing.
 
 The existing `v0.1.0-alpha.1` tag stays on its original commit. Its first manual release run stopped during Java 21

@@ -19,6 +19,9 @@ Start with GET list support only. Encode each path segment separately, send comp
 
 Use four exception types: base SDK error, HTTP error with status, connection error retaining cause, and serialization error. Do not retain remote error bodies, headers, or parser causes that could expose response content. Preserve the interrupt flag on interruption.
 
+Follow-up: [ADR 0017](0017-http-error-diagnostics.md) proposes explicit structured error accessors in alpha.4, while
+keeping generic exception text and Java serialization free of remote diagnostic content.
+
 ## Alternatives
 
 - Put HTTP logic in each resource: initially convenient, but duplicates security and error policies.

@@ -4,6 +4,17 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ## Unreleased
 
+### Added
+
+- Explicit `CoolifyApiException.apiMessage()` and immutable `validationErrors()` for structured HTTP error diagnostics,
+  shared by every resource and HTTP verb. Retained diagnostics may be sensitive; exception text and Java serialization
+  exclude them. Non-JSON, malformed or oversized error responses preserve the HTTP failure without parser causes.
+
+### Changed
+
+- Started `0.1.0-alpha.4-SNAPSHOT` development with matching parent/SDK/consumer versions and SCM `HEAD`, preserving
+  published alpha.3 coordinates and the immutable release tag.
+
 ## 0.1.0-alpha.3 — 2026-12-11
 
 Published on Maven Central with parent/SDK POMs, main/source/Javadoc JARs and signatures. Independent consumers passed
