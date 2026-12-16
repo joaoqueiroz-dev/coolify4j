@@ -6,6 +6,9 @@ Notable changes will be documented here. SDK versions are independent of Coolify
 
 ### Added
 
+- An opt-in, isolated Docker Desktop Coolify v4.7.10 lab with local HTTPS, a dedicated SSH/Docker target, ignored runtime
+  credentials and a loopback-restricted standalone SDK read check. Ordinary verification remains offline.
+
 - Explicit `CoolifyApiException.apiMessage()` and immutable `validationErrors()` for structured HTTP error diagnostics,
   shared by every resource and HTTP verb. Retained diagnostics may be sensitive; exception text and Java serialization
   exclude them. Non-JSON, malformed or oversized error responses preserve the HTTP failure without parser causes.
