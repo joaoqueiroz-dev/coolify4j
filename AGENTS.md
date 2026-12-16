@@ -58,6 +58,13 @@ must not replace the original HTTP failure. See docs/api/errors.md and ADR 0017.
 new publication are included. The reported production server is Coolify v4.7.10; its database-creation 422 cause remains
 unconfirmed, and this report does not establish version-specific runtime compatibility.
 
+The maintainer authorized a local-only validation instance. The opt-in build-tools/local-coolify lab uses Docker Desktop's
+desktop-linux context, loopback ports, generated ignored credentials, a dedicated SSH/Docker-in-Docker target and
+process-scoped Java TLS trust. Do not mount the host Docker socket, reuse production credentials, modify global trust
+or perform automatic destructive cleanup. Verified on 2026-12-16: Coolify v4.7.10 health and project/server/inventory list
+reads over HTTPS with Java 17/21, using SDK commit fefc58bd20251f284b9a0d8644e9e67414074f4d. No database creation,
+lifecycle, deletion or backup flow is claimed validated. Further real-operation testing requires explicit scope.
+
 ## Communication and decisions
 
 - Communicate with the maintainer in Brazilian Portuguese.

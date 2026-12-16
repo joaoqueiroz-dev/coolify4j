@@ -331,7 +331,13 @@ automatic refresh or claim real-instance compatibility.
 | Official source/OpenAPI review | Separate fixed read/write references above |
 | Local contract tests | WireMock over HTTPS, including authentication, errors, malformed responses, timeout, interruption, TLS rejection, redirects, and concurrency |
 | Maintainer-reported local instance | Testing reported on 2026-12-11; exact Coolify version and operation coverage not supplied |
-| Documented version-specific compatibility | None; awaiting version and operation evidence |
+| Documented version-specific coverage | Limited v4.7.10 local reads below; no blanket compatibility claim |
+
+Limited local evidence recorded on 2026-12-16: the [opt-in lab](../../build-tools/local-coolify/README.md) ran Coolify
+v4.7.10 with SDK `0.1.0-alpha.4-SNAPSHOT` at integrated commit `fefc58bd20251f284b9a0d8644e9e67414074f4d`.
+Authenticated `GET /projects`, `GET /servers` and `GET /resources` decoded successfully over verified HTTPS on Java
+17.0.2 and Microsoft OpenJDK 21.0.12. Public health returned 200. This establishes only the listed read coverage;
+database creation, all-engine coverage, lifecycle, deletion, deployment and backup flows remain unverified.
 
 Local mock tests validate SDK behavior against inspected contracts; they do not establish real-instance compatibility.
 The maintainer's local test report is separate from CI evidence and does not establish coverage of every SDK operation.

@@ -17,8 +17,11 @@ See [supported endpoints and contract references](docs/api/supported-endpoints.m
 - Current development version: `0.1.0-alpha.4-SNAPSHOT` (not published).
 - Minimum target Java version: 17.
 - The SDK and its parent POM, sources and Javadoc are available on Maven Central.
-- Local real-instance testing was reported by the maintainer; version-specific compatibility remains undocumented.
-  See the [validation matrix](docs/api/supported-endpoints.md#validation-matrix).
+- Verified Coolify coverage is limited to the operations recorded in the
+  [validation matrix](docs/api/supported-endpoints.md#validation-matrix).
+
+An [optional local Coolify v4.7.10 lab](build-tools/local-coolify/README.md) now provides limited real-instance HTTPS
+read validation on Java 17/21. See its recorded scope before assuming compatibility with other operations.
 
 Further public API design, dependencies, and endpoint coverage require maintainer approval.
 

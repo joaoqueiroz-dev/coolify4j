@@ -5,6 +5,10 @@ parent POM and transitive runtime dependencies through Maven, compiles public AP
 It contacts no Coolify instance and uses no real token. Missing runtime dependencies fail client construction.
 This is a packaging smoke check, not a real-instance compatibility test or a published example artifact.
 
+The additional `consumer.LocalCoolifySmoke` main is invoked only by the
+[opt-in local lab helper](../local-coolify/README.md). It is not run by this project's ordinary verify lifecycle and
+refuses every URL except the lab's fixed HTTPS loopback address.
+
 From the repository root, with Java 17 or 21 and Maven configured:
 
 ```shell

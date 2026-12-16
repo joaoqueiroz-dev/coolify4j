@@ -1,0 +1,108 @@
+name: coolify4j-validation
+
+services:
+  postgres:
+    image: postgres:15-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d
+    environment:
+      POSTGRES_USER: coolify
+      POSTGRES_DB: coolify
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Use lab.ps1 to generate local secrets}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "coolify", "-d", "coolify"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+    command: ["sh", "-c", "exec redis-server --save 20 1 --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Use lab.ps1 to generate local secrets}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  target:
+    build:
+      context: .
+      dockerfile: target.Dockerfile
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - docker-data:/var/lib/docker
+      - host-key-data:/lab-host-key
+      - ssh-data:/lab-ssh
+      - application-data:/data/coolify/applications
+      - database-data:/data/coolify/databases
+      - service-data:/data/coolify/services
+      - backup-data:/data/coolify/backups
+      - image-data:/data/coolify/images
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/lab-ready && docker info >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  coolify:
+    image: ghcr.io/coollabsio/coolify:4.7.10@sha256:3fa2d560cb41a1761c1dc3ad2ef83f0171993041e3609a9369dda9bc381094f0
+    env_file: .state/.env
+    extra_hosts:
+      - host.docker.internal:${LAB_DOCKER_HOST_IP:-127.0.0.1}
+    volumes:
+      - ./.state/.env:/var/www/html/.env:ro
+      - ssh-data:/var/www/html/storage/app/ssh
+      - application-data:/var/www/html/storage/app/applications
+      - database-data:/var/www/html/storage/app/databases
+      - service-data:/var/www/html/storage/app/services
+      - backup-data:/var/www/html/storage/app/backups
+      - image-data:/var/www/html/storage/app/images
+      - ./bootstrap.php:/lab/bootstrap.php:ro
+      - ./.state:/lab/state
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      target:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 30
+
+  https:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "127.0.0.1:18443:443"
+    depends_on:
+      coolify:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  docker-data:
+  host-key-data:
+  ssh-data:
+  application-data:
+  database-data:
+  service-data:
+  backup-data:
+  image-data:
+  caddy-data:
+  caddy-config:
